@@ -96,6 +96,8 @@ const heroTallestEm = Math.min(...heroWords.map(w => w.em));
 // enablejsapi lets the page play and pause it by postMessage.
 const youtube = "https://www.youtube-nocookie.com";
 const reducedMotionQuery = "(prefers-reduced-motion: reduce)";
+// How long the cover waits for the runway film to start before showing the runway photos instead.
+const FILM_WAIT_MS = 4000;
 const heroShow = { id: "Hm2zrWSdbjY", start: 197, title: "Thom Browne Fall/Winter 2017 show", credit: "Thom Browne FW17 · FF Channel", url: "https://www.youtube.com/watch?v=Hm2zrWSdbjY" };
 const heroShowSrc = `${youtube}/embed/${heroShow.id}?autoplay=1&mute=1&loop=1&playlist=${heroShow.id}&start=${heroShow.start}&controls=0&playsinline=1&rel=0&disablekb=1&iv_load_policy=3&modestbranding=1&enablejsapi=1`;
 // Only once the embed has loaded: before that its window is still a blank page on this site, and a message addressed to
@@ -186,6 +188,18 @@ function ListenHero({ onPlayMix, onNotes, onFilmSound, children }: { onPlayMix: 
   const cover = useRef<HTMLDivElement>(null);
   useHeroParallax(cover);
   const shown = on && playing;
+  // The film comes first: while it is starting, the cover stays plum with no photo, so the photos never flash up before it.
+  // They come in only if it cannot play: YouTube refuses it, it is stopped, or it has not started within FILM_WAIT_MS
+  // (autoplay blocked, as in Low Power Mode, or a slow or blocked network).
+  // Until the page knows whether motion is allowed (the server cannot), it waits too, so no photo flashes before hydration.
+  const [filmLate, setFilmLate] = useState(false);
+  const [decided, setDecided] = useState(false);
+  const waitingForFilm = !decided || (on && !playing && !refused && !filmLate);
+  useEffect(() => {
+    if (!on || playing || refused) return;
+    const id = window.setTimeout(() => setFilmLate(true), FILM_WAIT_MS);
+    return () => window.clearTimeout(id);
+  }, [on, playing, refused]);
   const wanted = useRef(on);
   const soundWanted = useRef(false);
   const silent = useSilentMode();
@@ -206,6 +220,7 @@ function ListenHero({ onPlayMix, onNotes, onFilmSound, children }: { onPlayMix: 
 
   useEffect(() => {
     if (!window.matchMedia(reducedMotionQuery).matches) setOn(true);
+    setDecided(true);
   }, []);
 
   useEffect(() => {
@@ -246,7 +261,7 @@ function ListenHero({ onPlayMix, onNotes, onFilmSound, children }: { onPlayMix: 
   return (
     <div className="ls-hero-wrap">
       <section className="ls-hero" aria-labelledby="ls-hero-title">
-        <div className="ls-hero-cover" ref={cover}>
+        <div className="ls-hero-cover" ref={cover} data-film={waitingForFilm ? "waiting" : undefined}>
           <DuotoneFilter id="ls-hero-duotone" />
           {/* The back layer: the runway photos and the film together, so the parallax reads with the film on as well. */}
           <div className="ls-hero-depth">
