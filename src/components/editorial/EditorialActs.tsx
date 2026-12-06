@@ -55,7 +55,7 @@ export function ActMasthead({ onSearch, searchOpen }: { onSearch: () => void; se
       </div>
     </div>
     <h1 className="eh-mark" aria-label="Melody Lust">MELODYLUST</h1>
-    <p className="eh-submark"><span>The fashion &amp; sound compendium</span></p>
+    <p className="eh-submark"><span>Fashion runway soundtracks</span></p>
   </header>;
 }
 
