@@ -4667,6 +4667,9 @@ input::placeholder, textarea::placeholder { color: color-mix(in oklab, var(--col
 .eh-dock-meta { display: flex; flex-direction: column; gap: 2px; }
 .eh-dock-kicker { display: flex; align-items: center; gap: 8px; font-size: 10px; text-transform: uppercase; letter-spacing: var(--tracking-kicker); color: var(--color-ink-muted); white-space: nowrap; }
 .eh-dock-house { overflow: hidden; text-overflow: ellipsis; }
+.eh-dock-up, .eh-dock-next { font-size: 18px; line-height: 1; letter-spacing: .02em; color: var(--color-ink-mark); font-weight: 400; }
+.eh-dock-up { font-family: var(--font-hammer); }
+.eh-dock-next { font-family: var(--font-hammer-xxx); }
 .eh-dock-title { font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .eh-dock-title b { font-family: var(--font-bodoni); font-weight: 500; font-size: 15px; }
 .eh-dock-clock { font-size: 11px; font-variant-numeric: tabular-nums; color: var(--color-ink-muted); letter-spacing: .04em; }

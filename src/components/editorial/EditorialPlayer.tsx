@@ -102,7 +102,7 @@ export function PlayerDock() {
       {playing ? <Pause aria-hidden /> : <Play aria-hidden />}
     </Button>
     <div className="eh-dock-meta">
-      <span className="eh-dock-kicker"><Waveform playing={playing} />{playing ? "Now playing" : positionMs > 0 ? "Paused" : "Up next"}<span className="eh-dock-house">· {track.house}</span></span>
+      <span className="eh-dock-kicker"><Waveform playing={playing} />{playing ? "Now playing" : positionMs > 0 ? "Paused" : <span className="eh-dock-upnext"><span className="eh-dock-up">Up</span> <span className="eh-dock-next">next</span></span>}<span className="eh-dock-house">· {track.house}</span></span>
       <span className="eh-dock-title"><b>{track.title}</b> — {track.artist}</span>
     </div>
     <span className="eh-dock-clock" aria-hidden="true">{clock(positionMs)} / {clock(durationMs)}</span>
