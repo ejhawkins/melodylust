@@ -1,0 +1,38 @@
+import { describe, expect, it } from "vitest";
+import { clock, deckOf, featureLooks, featureTrack, homeQueue, leadStory, nn, spotifyUri } from "./editorial-home";
+
+describe("editorial home edit", () => {
+  it("leads with the runway story", () => {
+    expect(leadStory.category).toBe("Runway");
+  });
+
+  it("cuts a deck to two sentences, keeping closing quotes", () => {
+    expect(deckOf("One. Two “three.” Four.")).toBe("One. Two “three.”");
+    expect(deckOf("No full stop")).toBe("No full stop");
+  });
+
+  it("dresses the record in three garments", () => {
+    expect(featureLooks).toHaveLength(3);
+    for (const look of featureLooks) expect(look.price).toMatch(/^\$\d+/);
+  });
+
+  it("queues playable tracks with the Shop the Sound record once, last", () => {
+    const queue = homeQueue();
+    expect(queue.length).toBeGreaterThan(3);
+    expect(queue.at(-1)).toEqual(featureTrack);
+    expect(queue.filter(t => t.link === featureTrack.link)).toHaveLength(1);
+    for (const t of queue) expect(spotifyUri(t.link)).toMatch(/^spotify:track:[A-Za-z0-9]{22}$/);
+  });
+
+  it("reads Spotify track links only", () => {
+    expect(spotifyUri("https://open.spotify.com/track/0Vtvich3vkhne7Pzum3tXF")).toBe("spotify:track:0Vtvich3vkhne7Pzum3tXF");
+    expect(spotifyUri("https://example.com/track/0Vtvich3vkhne7Pzum3tXF")).toBeNull();
+  });
+
+  it("formats clocks and running numbers", () => {
+    expect(clock(0)).toBe("0:00");
+    expect(clock(NaN)).toBe("0:00");
+    expect(clock(61_500)).toBe("1:01");
+    expect(nn(4)).toBe("04");
+  });
+});
