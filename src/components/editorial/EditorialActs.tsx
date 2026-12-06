@@ -42,7 +42,7 @@ export function ActMasthead({ onSearch, searchOpen }: { onSearch: () => void; se
   const wants = useWishlist();
   return <header className="eh-act eh-masthead">
     <div className="eh-rail">
-      <span className="eh-rail-issue">Issue 04 <span aria-hidden>//</span> Paris — New York</span>
+      <span className="eh-rail-issue">Issue 01 <span aria-hidden>//</span> Paris — New York</span>
       <button type="button" className="eh-rail-now" onClick={() => play(index)} aria-label={`${playing ? "Pause" : "Play"} ${track.title} by ${track.artist}`}>
         <Waveform playing={playing} />
         <span className="eh-rail-now-label">{playing ? "Now playing" : "Up next"}:</span>
