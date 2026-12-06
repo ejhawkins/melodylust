@@ -4759,3 +4759,19 @@ input::placeholder, textarea::placeholder { color: color-mix(in oklab, var(--col
 .eh .wishlist :is(.wish-export, .want-email) button:hover { background: var(--color-ink-mark); color: var(--color-chalk-white); }
 .eh .want-footer { border-top-color: var(--color-ink-body); color: var(--color-ink-muted); }
 .eh .wishlist :is(input, button, a, textarea, summary):focus-visible { outline-color: var(--color-ink-mark); }
+
+/* Styling Notes on the Editorial Home: headings only, in the home's system. The title takes Hammer XXX at the same
+   size and left alignment as STYLIST AI and WANT LIST; titles below it are Bodoni, small labels Isidora caps. The
+   section keeps its own dark ground, so its headings stay chalk. */
+.eh .styling-notes { padding-inline: var(--eh-pad); }
+.eh .styling-notes-head { max-width: var(--eh-max); margin-inline: auto; }
+.eh .styling-kicker, .eh :is(.styling-note-folio, .styling-section-label, .styling-state, .styling-empty > span) { font-family: var(--font-isidora); font-weight: 500; font-size: 11px; letter-spacing: var(--tracking-kicker); text-transform: uppercase; }
+.eh .styling-notes-head h2 { margin: clamp(16px, 2vw, 28px) 0; text-align: left; font-family: var(--font-hammer-xxx); font-weight: 400; font-size: clamp(56px, 7vw, 132px); line-height: .8; letter-spacing: 0; text-transform: uppercase; color: var(--color-chalk-white); }
+.eh .styling-notes-head > div p { font-family: var(--font-bodoni); font-style: normal; font-size: clamp(22px, 2.2vw, 36px); line-height: 1.15; letter-spacing: -.01em; }
+.eh .styling-wipe span { font-family: var(--font-hammer-xxx); font-weight: 400; letter-spacing: 0; }
+.eh :is(.styling-empty h3, .styling-note h3, .styling-submission-list h4) { font-family: var(--font-bodoni); font-weight: 400; text-transform: none; letter-spacing: -.01em; line-height: 1.05; }
+.eh .styling-empty h3 { font-size: clamp(32px, 3.4vw, 64px); }
+.eh .styling-note h3 { font-size: clamp(28px, 2.6vw, 48px); }
+.eh .styling-empty p { font-family: var(--font-bodoni); }
+/* One line, like STYLIST AI and WANT LIST (the markup keeps a space before the break for this). */
+.eh .styling-notes-head h2 br { display: none; }
