@@ -4777,3 +4777,7 @@ input::placeholder, textarea::placeholder { color: color-mix(in oklab, var(--col
 .eh .styling-empty p { font-family: var(--font-bodoni); }
 /* One line, like STYLIST AI and WANT LIST (the markup keeps a space before the break for this). */
 .eh .styling-notes-head h2 br { display: none; }
+/* The rail's issue line in the poster faces: "Issue" in Hammer XXX Compressed, "01" in Hammer Compressed. */
+.eh-rail-issue-word, .eh-rail-issue-no { font-size: 22px; line-height: 1; letter-spacing: .02em; color: var(--color-ink-mark); font-weight: 400; vertical-align: -0.12em; }
+.eh-rail-issue-word { font-family: var(--font-hammer-xxx); }
+.eh-rail-issue-no { font-family: var(--font-hammer); }
