@@ -274,6 +274,14 @@
   --color-acid-muted: #8EAE1C;
   --color-chalk-white: #FAF9F6;
   --color-lilac-fog: #8E788C;
+  /* The Editorial Home's ink ramp on chalk paper: headline, body/rule, deck/caption, label/timestamp. */
+  --color-ink-mark: #0B040B;
+  --color-ink-body: #140713;
+  --color-ink-deck: #382636;
+  --color-ink-muted: #7A6678;
+  --tracking-vogue-tight: -0.03em;   /* uppercase display headings */
+  --tracking-vogue-display: -0.04em; /* the densest lockups */
+  --tracking-kicker: 0.08em;         /* Isidora uppercase kickers */
   --font-body: "Isidora", "DM Sans", sans-serif;
   --font-heading: "WTF Hammer XXX Compressed", "WTF Hammer Compressed", "Archivo", sans-serif;
   --font-subheading: "WTF Hammer Compressed", "Archivo", sans-serif;
@@ -300,6 +308,7 @@
   --font-hammer-xxx: "WTF Hammer XXX Compressed", "WTF Hammer Compressed", "Archivo", "Helvetica Neue", Arial, sans-serif;
   --font-couturier: "Couturier Poster", "Didot", "Bodoni Moda", serif; /* the cover's serif: Thin upright, Black italic */
   --font-isidora: "Isidora", "DM Sans", sans-serif; /* the cover nav, Medium only */
+  --font-bodoni: "Bodoni Moda", "Didot", serif; /* the Editorial Home's couture voice: titles, decks, pull-quotes */
   --color-cover-ink: var(--cover-ink);
   --color-cover-type: var(--cover-type);
   --color-hero-type: var(--hero-type);
@@ -4455,4 +4464,222 @@ input::placeholder, textarea::placeholder { color: color-mix(in oklab, var(--col
    under most of the screen) so the runway look still reads. Tablet and up already fill the screen. */
 @media (max-width: 600px) {
   .ls-hero-cover { min-height: min(125vw, 68svh); display: flex; flex-direction: column; justify-content: space-between; }
+}
+
+/* ═══ The Editorial Home (/home) ═══════════════════════════════════════════════════════════════════════════
+   The flagship reference surface. Chalk paper, fig ink, 1px hairlines; acid lime only for live sound and a saved want.
+   Bodoni Moda speaks (titles, decks, quotes), WTF Hammer shouts (the mark, issue numbers), Isidora works (chrome).
+   Every child of a grid or flex row carries min-width: 0, and the page clips sideways, so nothing scrolls horizontally. */
+.font-bodoni { font-family: var(--font-bodoni); }
+/* font-hammer and font-isidora come from the --font-hammer and --font-isidora theme tokens. */
+.tracking-vogue-tight { letter-spacing: var(--tracking-vogue-tight); }
+.tracking-vogue-display { letter-spacing: var(--tracking-vogue-display); }
+
+.eh {
+  --eh-paper: var(--color-chalk-white);
+  --eh-ease: cubic-bezier(0.16, 1, 0.3, 1);
+  --eh-hair: 1px solid rgba(20, 7, 19, 0.08);
+  --eh-hair-dark: 1px solid rgba(250, 249, 246, 0.10);
+  --eh-pad: clamp(20px, 4.4vw, 88px);
+  --eh-max: 1760px;
+  --eh-dock: 56px;
+  --eh-ticker: 0px;
+  --eh-gap: clamp(20px, 2.6vw, 48px);
+  background: var(--eh-paper); color: var(--color-ink-body);
+  font-family: var(--font-isidora); font-weight: 500;
+  overflow-x: clip; min-height: 100dvh;
+  /* The dock never covers the last line: main ends a dock plus 24px above the viewport's foot. */
+  hyphens: manual; -webkit-hyphens: manual; overflow-wrap: normal; word-break: normal;
+}
+.eh[data-ticker="true"] { --eh-ticker: 28px; }
+@media (min-width: 768px) { .eh { --eh-dock: 64px; } }
+.eh, .eh * { letter-spacing: revert-layer; }
+.eh * { min-width: 0; }
+.eh :focus-visible { outline: 1px solid var(--color-ink-mark); outline-offset: 3px; }
+
+.eh-act { max-width: var(--eh-max); margin-inline: auto; padding-inline: var(--eh-pad); }
+.eh-kicker { display: inline-block; font-family: var(--font-isidora); font-weight: 500; font-size: 11px; line-height: 1.3; text-transform: uppercase; letter-spacing: var(--tracking-kicker); color: var(--color-ink-muted); }
+.eh-caption { font-family: var(--font-isidora); font-size: 11px; line-height: 1.4; letter-spacing: .04em; color: var(--color-ink-muted); }
+.eh-deck { font-family: var(--font-bodoni); font-style: italic; font-weight: 400; font-size: clamp(18px, 1.5vw, 24px); line-height: 1.42; letter-spacing: -.01em; color: var(--color-ink-deck); text-wrap: pretty; }
+
+/* Links: a 0.5px rule that grows from the centre. */
+.eh-link { position: relative; display: inline; padding: 0; background: none; border: 0; color: inherit; font: inherit; text-decoration: none; cursor: pointer; text-align: inherit; }
+.eh-link::after { content: ""; position: absolute; left: 0; right: 0; bottom: -2px; height: .5px; background: currentColor; transform: scaleX(0); transform-origin: center; transition: transform .6s var(--eh-ease); }
+.eh-link:hover::after, .eh-link:focus-visible::after { transform: scaleX(1); }
+.eh-quiet { font-family: var(--font-isidora); font-size: 11px; text-transform: uppercase; letter-spacing: var(--tracking-kicker); color: var(--color-ink-deck); }
+.eh-press:active { scale: .97; }
+
+/* Image hovers: 1.03 over 1.2s with a slight lift in brightness. */
+.eh-hover-img { overflow: hidden; }
+.eh-hover-img img { transition: transform 1.2s var(--eh-ease), filter 1.2s var(--eh-ease); }
+.eh-hover-img:hover img { transform: scale(1.03); filter: brightness(1.04); }
+.eh-grain { position: absolute; inset: 0; pointer-events: none; mix-blend-mode: multiply; opacity: .03;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
+
+/* The waveform: 3px bars, scaled by keyframes while playing, flat at rest. */
+.eh-wave { display: inline-flex; align-items: flex-end; gap: 2px; height: 12px; flex: none; }
+.eh-wave span { width: 3px; height: 100%; background: var(--color-ink-muted); transform: scaleY(.25); transform-origin: bottom; }
+.eh-wave[data-playing="true"] span { background: var(--color-acid-lime); box-shadow: 0 0 0 .5px var(--color-acid-muted); animation: eh-eq .9s var(--eh-ease) infinite alternate; }
+.eh-wave[data-playing="true"] span:nth-child(2) { animation-duration: .7s; }
+.eh-wave[data-playing="true"] span:nth-child(3) { animation-duration: 1.1s; }
+@keyframes eh-eq { 0% { transform: scaleY(.25); } 50% { transform: scaleY(1); } 100% { transform: scaleY(.5); } }
+@keyframes eh-bounce { 0% { scale: 1; } 40% { scale: 1.14; } 100% { scale: 1; } }
+
+/* ─── Act I: rail + mark ─── */
+.eh-masthead { container-type: inline-size; padding-top: 0; }
+.eh-rail { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 16px; min-height: 52px; border-bottom: var(--eh-hair); font-size: 11px; text-transform: uppercase; letter-spacing: var(--tracking-kicker); color: var(--color-ink-deck); }
+.eh-rail-issue { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.eh-rail-now { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 4px; background: none; border: 0; color: inherit; font: inherit; letter-spacing: inherit; text-transform: inherit; cursor: pointer; max-width: min(52vw, 520px); }
+.eh-rail-now-label { color: var(--color-ink-muted); white-space: nowrap; }
+.eh-rail-now-track { color: var(--color-ink-mark); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.eh-rail-tools { display: flex; align-items: center; justify-content: flex-end; gap: 6px; }
+.eh-rail-sep { width: 1px; height: 14px; background: rgba(20, 7, 19, .12); }
+.eh-rail-want { white-space: nowrap; font-variant-numeric: tabular-nums; padding-block: 14px; }
+@media (max-width: 767px) {
+  .eh-rail { grid-template-columns: 1fr auto; row-gap: 0; }
+  .eh-rail-now { grid-column: 1 / -1; grid-row: 2; justify-self: start; max-width: 100%; border-top: var(--eh-hair); width: 100%; }
+}
+/* MELODYLUST: one unbroken sculpture, sized to the column so it can never wrap. */
+.eh-mark { margin: clamp(14px, 2.4cqi, 40px) 0 0; font-family: var(--font-hammer-xxx); font-weight: 400; font-size: clamp(3.5rem, 43.6cqi, 44rem); line-height: .9; margin-bottom: -.13em; letter-spacing: 0; text-align: center; white-space: nowrap; color: var(--color-ink-mark); font-kerning: normal; }
+.eh-submark { display: flex; align-items: center; gap: clamp(12px, 2vw, 28px); margin: clamp(14px, 2cqi, 28px) 0 0; font-size: clamp(10px, .9vw, 12px); text-transform: uppercase; letter-spacing: .22em; color: var(--color-ink-deck); white-space: nowrap; }
+.eh-submark::before, .eh-submark::after { content: ""; flex: 1; height: .5px; background: var(--color-ink-body); opacity: .5; }
+
+/* ─── Act II: lead story, 60/40 ─── */
+.eh-lead { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: var(--eh-gap); align-items: end; padding-block: clamp(36px, 5vw, 96px); }
+.eh-lead-frame { position: relative; margin: 0; aspect-ratio: 4 / 5; background: var(--color-fig-900); }
+.eh-lead-frame img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.eh-lead-frame .eh-caption { position: absolute; left: 16px; bottom: 14px; color: rgba(250, 249, 246, .78); }
+.eh-lead-play { position: absolute; right: clamp(16px, 2vw, 28px); bottom: clamp(16px, 2vw, 28px); }
+.eh-lead-copy { display: flex; flex-direction: column; gap: clamp(16px, 1.6vw, 26px); padding-bottom: 8px; }
+.eh-lead-title { margin: 0; font-family: var(--font-bodoni); font-weight: 500; font-size: clamp(40px, 5.2vw, 104px); line-height: .98; letter-spacing: -.02em; color: var(--color-ink-mark); text-wrap: balance; }
+.eh-lead-meta { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); margin: 0; border-top: var(--eh-hair); }
+.eh-lead-meta div { padding: 12px 12px 12px 0; border-bottom: var(--eh-hair); }
+.eh-lead-meta dt { font-size: 10px; text-transform: uppercase; letter-spacing: var(--tracking-kicker); color: var(--color-ink-muted); }
+.eh-lead-meta dd { margin: 4px 0 0; font-size: 13px; line-height: 1.35; color: var(--color-ink-body); }
+.eh-lead-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 28px; }
+@media (max-width: 899px) { .eh-lead { grid-template-columns: minmax(0, 1fr); } }
+
+/* Act heads: the Hammer issue number over an Isidora kicker and a Bodoni title. */
+.eh-act-head { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: clamp(16px, 2vw, 32px); align-items: end; padding-top: clamp(28px, 3vw, 48px); margin-bottom: clamp(24px, 3vw, 56px); border-top: 1px solid var(--color-ink-body); }
+.eh-act-no { grid-row: span 2; font-family: var(--font-hammer-xxx); font-size: clamp(64px, 8vw, 148px); line-height: .8; color: var(--color-ink-mark); white-space: nowrap; }
+.eh-act-title { margin: 6px 0 0; font-family: var(--font-bodoni); font-weight: 400; font-size: clamp(28px, 3vw, 56px); line-height: 1.04; letter-spacing: -.015em; color: var(--color-ink-mark); text-wrap: balance; }
+
+/* ─── Act III: Shop the Sound ─── */
+.eh-shop { padding-block: clamp(40px, 5vw, 96px); }
+.eh-shop-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr) minmax(0, .9fr); gap: var(--eh-gap); align-items: start; }
+.eh-vinyl-col { display: flex; flex-direction: column; gap: 12px; }
+.eh-vinyl { position: relative; display: block; width: 100%; aspect-ratio: 1; padding: 0; background: none; border: 0; cursor: pointer; }
+.eh-vinyl-disc { position: absolute; inset: 4% 10% 4% 0; border-radius: 50%; display: grid; place-items: center;
+  background: repeating-radial-gradient(circle, #0B040B 0 1.5px, #1F0D1E 1.5px 3px); box-shadow: inset 0 0 0 1px rgba(250,249,246,.06), 0 18px 40px -24px rgba(11,4,11,.6);
+  animation: eh-spin 1.8s linear infinite; animation-play-state: paused; }
+.eh-vinyl-disc img { width: 38%; aspect-ratio: 1; border-radius: 50%; object-fit: cover; box-shadow: 0 0 0 4px #0B040B; }
+.eh-vinyl[data-playing="true"] .eh-vinyl-disc { animation-play-state: running; }
+.eh-vinyl-arm { position: absolute; top: 2%; right: 4%; width: 6%; height: 58%; transform-origin: 50% 0; transform: rotate(0deg); transition: transform .9s var(--eh-ease);
+  background: linear-gradient(var(--color-ink-deck), var(--color-ink-deck)) center / 2px 100% no-repeat; }
+.eh-vinyl-arm::before { content: ""; position: absolute; top: 0; left: 50%; width: 18px; height: 18px; translate: -50% -50%; border-radius: 50%; background: var(--color-ink-mark); }
+.eh-vinyl-arm::after { content: ""; position: absolute; bottom: 0; left: 50%; width: 12px; height: 20px; translate: -50% 0; background: var(--color-ink-mark); border-radius: 2px; }
+.eh-vinyl[data-playing="true"] .eh-vinyl-arm { transform: rotate(24deg); }
+.eh-vinyl[data-playing="true"] .eh-vinyl-arm::after { box-shadow: 0 6px 0 -3px var(--color-acid-lime); }
+@keyframes eh-spin { to { transform: rotate(360deg); } }
+.eh-vinyl-label { display: flex; align-items: center; gap: 10px; margin: 0; font-size: 13px; color: var(--color-ink-body); }
+.eh-vinyl-label b { font-family: var(--font-bodoni); font-weight: 500; font-size: 18px; }
+
+.eh-garments { list-style: none; margin: 0; padding: 0; border-top: var(--eh-hair); }
+.eh-garment { display: grid; grid-template-columns: 76px minmax(0, 1fr) auto; gap: 16px; align-items: center; padding: 16px 0; border-bottom: var(--eh-hair); }
+.eh-garment-tile { aspect-ratio: 4 / 5; display: grid; place-items: center; background: color-mix(in oklab, var(--color-ink-body) 5%, transparent); border: var(--eh-hair); font-family: var(--font-hammer-xxx); font-size: 40px; color: var(--color-ink-muted); }
+.eh-garment-text { display: flex; flex-direction: column; gap: 2px; }
+.eh-garment-house { font-size: 10px; text-transform: uppercase; letter-spacing: var(--tracking-kicker); color: var(--color-ink-mark); }
+.eh-garment-name { margin: 0; font-family: var(--font-bodoni); font-weight: 400; font-size: clamp(19px, 1.5vw, 24px); line-height: 1.15; color: var(--color-ink-mark); }
+.eh-garment-note { font-size: 12px; color: var(--color-ink-muted); }
+.eh-garment-price { font-size: 13px; font-variant-numeric: tabular-nums; color: var(--color-ink-deck); margin-top: 4px; }
+
+.eh-stylist { position: relative; margin: 0; padding: clamp(20px, 2vw, 32px); display: flex; flex-direction: column; gap: 16px;
+  background: #F2EEE6 radial-gradient(ellipse at 30% 0%, rgba(255,255,255,.6), transparent 60%); border: var(--eh-hair); }
+.eh-stylist p { margin: 0; font-family: var(--font-bodoni); font-style: italic; font-size: clamp(19px, 1.5vw, 24px); line-height: 1.42; letter-spacing: -.01em; color: var(--color-ink-deck); text-wrap: pretty; }
+.eh-stylist footer { display: flex; flex-direction: column; gap: 4px; padding-top: 14px; border-top: var(--eh-hair); }
+.eh-signature { font-family: var(--font-couturier); font-style: italic; font-weight: 900; font-size: 26px; line-height: 1; color: var(--color-ink-mark); }
+@media (max-width: 1099px) { .eh-shop-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); } .eh-stylist { grid-column: 1 / -1; } }
+@media (max-width: 699px) { .eh-shop-grid { grid-template-columns: minmax(0, 1fr); } .eh-vinyl-col { max-width: 420px; } .eh-garment { grid-template-columns: 60px minmax(0, 1fr) auto; } }
+
+/* ─── Act IV: story grid ─── */
+.eh-grid { padding-block: clamp(40px, 5vw, 96px); }
+.eh-grid-cols { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr) minmax(0, .95fr); gap: var(--eh-gap); align-items: start; }
+.eh-portrait { display: flex; flex-direction: column; gap: 10px; }
+.eh-portrait-frame { position: relative; display: block; padding: 0; border: 0; background: var(--color-fig-900); aspect-ratio: 3 / 4; cursor: pointer; }
+.eh-portrait-frame img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.eh-tag { position: absolute; left: 12px; top: 12px; padding: 6px 10px; background: rgba(250, 249, 246, .88); backdrop-filter: blur(8px); font-size: 10px; text-transform: uppercase; letter-spacing: var(--tracking-kicker); color: var(--color-ink-mark); }
+.eh-portrait-title { margin: 0; font-family: var(--font-bodoni); font-weight: 500; font-size: clamp(24px, 2vw, 34px); line-height: 1.08; color: var(--color-ink-mark); }
+.eh-portrait-deck { margin: 0; font-family: var(--font-bodoni); font-style: italic; font-size: 17px; line-height: 1.42; color: var(--color-ink-deck); }
+.eh-pull { margin: 0; align-self: stretch; display: flex; flex-direction: column; justify-content: center; gap: 20px; padding-block: clamp(28px, 3vw, 56px); border-block: var(--eh-hair); }
+.eh-pull blockquote { margin: 0; }
+.eh-pull p { margin: 0; font-family: var(--font-bodoni); font-weight: 400; font-size: clamp(30px, 3vw, 58px); line-height: 1.08; letter-spacing: -.02em; color: var(--color-ink-mark); text-wrap: balance; }
+.eh-pull p::before { content: "“"; } .eh-pull p::after { content: "”"; }
+.eh-pull figcaption { font-family: var(--font-bodoni); font-style: italic; font-size: 16px; color: var(--color-ink-deck); }
+.eh-feed { display: flex; flex-direction: column; gap: 14px; }
+.eh-feed-head { margin: 0; padding-bottom: 10px; border-bottom: 1px solid var(--color-ink-body); width: 100%; }
+.eh-feed-list { list-style: none; margin: 0; padding: 0; }
+.eh-feed-row { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 12px; align-items: center; padding: 8px 0; border-bottom: var(--eh-hair); transition: box-shadow .6s var(--eh-ease), background-color .6s var(--eh-ease); }
+.eh-feed-row[data-playing="true"] { box-shadow: 0 0 24px rgba(212, 255, 50, 0.12); background: rgba(212, 255, 50, .06); }
+.eh-feed-row[data-playing="true"] button { background: var(--color-fig-black); color: var(--color-acid-lime); border-color: var(--color-fig-black); }
+.eh-feed-text { display: flex; flex-direction: column; }
+.eh-feed-text b { font-family: var(--font-bodoni); font-weight: 500; font-size: 17px; line-height: 1.2; color: var(--color-ink-mark); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.eh-feed-text span { font-size: 11px; color: var(--color-ink-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.eh-feed-time { font-size: 11px; font-variant-numeric: tabular-nums; color: var(--color-ink-muted); letter-spacing: .04em; }
+@media (max-width: 1099px) { .eh-grid-cols { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } .eh-feed { grid-column: 1 / -1; } }
+@media (max-width: 699px) { .eh-grid-cols { grid-template-columns: minmax(0, 1fr); } }
+
+/* The reader's desk: the kept tools (Stylist AI, Want List, Styling Notes) keep their own rooms' styling. */
+.eh-desk { padding-top: clamp(40px, 5vw, 96px); }
+.eh-desk .eh-act-head { margin-bottom: 0; }
+.eh-desk-tools { max-width: var(--eh-max); margin-inline: auto; }
+
+/* ─── Act V: the passage into the dark Listening Room ─── */
+.eh-passage { position: relative; margin-top: clamp(64px, 8vw, 160px); padding: clamp(120px, 14vw, 240px) var(--eh-pad) clamp(80px, 9vw, 160px); color: var(--color-chalk-white);
+  background: linear-gradient(to bottom, transparent 0, rgba(11,4,11,.55) 90px, var(--color-fig-black) 220px); isolation: isolate; }
+.eh-passage::before { content: ""; position: absolute; inset: 0 0 auto; height: 220px; backdrop-filter: blur(6px); mask-image: linear-gradient(to bottom, transparent, #000 60%, transparent); z-index: -1; pointer-events: none; }
+.eh-passage-inner { max-width: 1100px; margin-inline: auto; display: flex; flex-direction: column; align-items: flex-start; gap: clamp(20px, 2.4vw, 40px); }
+.eh-passage .eh-kicker { color: var(--color-lilac-fog); }
+.eh-passage-title { margin: 0; font-family: var(--font-bodoni); font-style: italic; font-weight: 400; font-size: clamp(32px, 4.4vw, 84px); line-height: 1.1; letter-spacing: -.015em; text-wrap: balance; }
+.eh-passage-cta { display: inline-flex; align-items: center; gap: 12px; min-height: 48px; padding: 0 26px; border: var(--eh-hair-dark); border-color: rgba(250, 249, 246, .4); color: var(--color-chalk-white); text-decoration: none; font-size: 12px; text-transform: uppercase; letter-spacing: var(--tracking-kicker); transition: background-color .5s var(--eh-ease), color .5s var(--eh-ease); }
+.eh-passage-cta svg { width: 16px; height: 16px; transition: translate .5s var(--eh-ease); }
+.eh-passage-cta:hover, .eh-passage-cta:focus-visible { background: var(--color-chalk-white); color: var(--color-fig-black); }
+.eh-passage-cta:hover svg { translate: 4px 0; }
+.eh-passage :focus-visible, .eh-passage-cta:focus-visible { outline-color: var(--color-chalk-white); }
+/* The dock never covers the last line: the page's foot ends a dock plus 24px above the viewport's bottom edge. */
+.eh-footer { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; padding: 28px var(--eh-pad) calc(28px + var(--eh-dock) + var(--eh-ticker) + 24px + env(safe-area-inset-bottom)); background: var(--color-fig-black); color: var(--color-lilac-fog); border-top: var(--eh-hair-dark); }
+.eh-footer .eh-quiet, .eh-footer .eh-caption { color: var(--color-lilac-fog); }
+.eh-footer-mark { width: 96px; height: auto; filter: brightness(0) invert(1); }
+
+/* ─── Chrome: the dock and the 28px consent ticker ─── */
+.eh-dock { position: fixed; z-index: 60; left: 0; right: 0; bottom: 0; height: calc(56px + env(safe-area-inset-bottom)); padding: 0 max(12px, env(safe-area-inset-right)) env(safe-area-inset-bottom) max(12px, env(safe-area-inset-left));
+  display: grid; grid-template-columns: auto minmax(0, 1fr) auto auto; align-items: center; gap: 12px;
+  background: rgba(250, 249, 246, .85); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); border-top: 1px solid rgba(20, 7, 19, .08);
+  font-family: var(--font-isidora); font-weight: 500; color: var(--color-ink-body); }
+@media (min-width: 768px) { .eh-dock { height: calc(64px + env(safe-area-inset-bottom)); padding-inline: var(--eh-pad, 32px); gap: 18px; } }
+.eh-dock-progress { position: absolute; left: 0; right: 0; top: -6px; height: 12px; cursor: pointer; }
+.eh-dock-progress::before { content: ""; position: absolute; left: 0; right: 0; top: 5.5px; height: 1px; background: rgba(20, 7, 19, .12); }
+.eh-dock-fill { position: absolute; left: 0; right: 0; top: 5.5px; height: 1px; background: var(--color-ink-body); transform-origin: left; transition: transform .25s linear; }
+.eh-dock-head { position: absolute; top: 3px; width: 6px; height: 6px; margin-left: -3px; border-radius: 50%; background: var(--color-ink-muted); transition: left .25s linear; }
+.eh-dock[data-playing="true"] .eh-dock-head { background: var(--color-acid-lime); box-shadow: 0 0 0 1px var(--color-acid-muted), 0 0 12px rgba(212, 255, 50, .5); }
+.eh-dock-progress:focus-visible { outline: 1px solid var(--color-ink-mark); }
+.eh-dock-meta { display: flex; flex-direction: column; gap: 2px; }
+.eh-dock-kicker { display: flex; align-items: center; gap: 8px; font-size: 10px; text-transform: uppercase; letter-spacing: var(--tracking-kicker); color: var(--color-ink-muted); white-space: nowrap; }
+.eh-dock-house { overflow: hidden; text-overflow: ellipsis; }
+.eh-dock-title { font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.eh-dock-title b { font-family: var(--font-bodoni); font-weight: 500; font-size: 15px; }
+.eh-dock-clock { font-size: 11px; font-variant-numeric: tabular-nums; color: var(--color-ink-muted); letter-spacing: .04em; }
+.eh-dock-link { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; font-size: 11px; text-transform: uppercase; letter-spacing: var(--tracking-kicker); color: var(--color-ink-body); text-decoration: none; }
+.eh-dock-link svg { width: 14px; height: 14px; }
+@media (max-width: 479px) { .eh-dock-clock { display: none; } .eh-dock { grid-template-columns: auto minmax(0, 1fr) auto; } }
+.eh-ticker { position: fixed; z-index: 59; left: 0; right: 0; bottom: calc(56px + env(safe-area-inset-bottom)); height: 28px; display: flex; align-items: center; justify-content: center; gap: 16px; padding-inline: 12px;
+  background: var(--color-fig-black); color: var(--color-chalk-white); font-family: var(--font-isidora); font-size: 10.5px; text-transform: uppercase; letter-spacing: .06em; white-space: nowrap; overflow: hidden; }
+.eh-ticker > span { overflow: hidden; text-overflow: ellipsis; }
+.eh-ticker .eh-link { min-height: 28px; color: var(--color-chalk-white); }
+.eh-ticker :focus-visible { outline-color: var(--color-chalk-white); }
+@media (min-width: 768px) { .eh-ticker { bottom: calc(64px + env(safe-area-inset-bottom)); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .eh *, .eh *::before, .eh *::after, .eh-dock *, .eh-dock { transition-property: opacity !important; transition-duration: .2s !important; animation: none !important; }
+  .eh-hover-img:hover img { transform: none; }
+  .eh-wave[data-playing="true"] span { transform: scaleY(.7); }
 }
