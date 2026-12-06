@@ -4683,3 +4683,42 @@ input::placeholder, textarea::placeholder { color: color-mix(in oklab, var(--col
   .eh-hover-img:hover img { transform: none; }
   .eh-wave[data-playing="true"] span { transform: scaleY(.7); }
 }
+
+/* Stylist AI on the Editorial Home: the same engine and markup, dressed in the home's chalk paper, fig ink and
+   hairlines. Scoped to .eh so the Listening Room and other pages keep their own Stylist AI palette. */
+.eh .stylus { --stylus-ink: var(--color-chalk-white); --stylus-paper: var(--color-ink-body); --stylus-accent: var(--color-ink-mark);
+  --primary: var(--color-ink-mark); --primary-foreground: var(--color-chalk-white); --background: #F2EEE6; --foreground: var(--color-ink-body);
+  --muted-foreground: var(--color-ink-muted); --border: rgba(20, 7, 19, .08);
+  max-width: var(--eh-max); margin: 0 auto; padding: clamp(28px, 3vw, 48px) var(--eh-pad) clamp(40px, 5vw, 96px); font-family: var(--font-isidora); color: var(--color-ink-body); }
+.eh .stylus-heading { margin: 0 0 clamp(16px, 2vw, 28px); text-align: left; font-family: var(--font-hammer-xxx); font-weight: 400; font-size: clamp(56px, 7vw, 132px); line-height: .8; letter-spacing: 0; color: var(--color-ink-mark); }
+.eh .stylus-body { padding: clamp(20px, 2.4vw, 40px) 0 0; background: transparent; color: var(--color-ink-body); border-top: 1px solid var(--color-ink-body); }
+.eh .stylus-body > .flex > span { font-size: 11px; letter-spacing: var(--tracking-kicker); color: var(--color-ink-muted); }
+.eh .stylus-quiz-button { font-family: var(--font-isidora); font-size: 11px; letter-spacing: var(--tracking-kicker); border-radius: 0; border-color: rgba(20, 7, 19, .2); color: var(--color-ink-mark); }
+.eh .stylus-quiz-button:hover { background: var(--color-ink-mark); color: var(--color-chalk-white); }
+.eh .stylus-eyebrow { font-family: var(--font-isidora); font-weight: 500; font-size: 11px; letter-spacing: var(--tracking-kicker); color: var(--color-ink-muted); }
+/* "Music & fashion evidence": a Bodoni act title, mixed case, not a 76px uppercase poster. */
+.eh .stylus-search-visible label { font-family: var(--font-bodoni); font-size: clamp(32px, 3.4vw, 64px); line-height: 1.02; text-transform: none; letter-spacing: -.015em; color: var(--color-ink-mark); margin-bottom: clamp(16px, 1.6vw, 24px); }
+.eh .stylus-input-row { background: transparent; color: var(--color-ink-body); border: 1px solid rgba(20, 7, 19, .2); padding: 6px 6px 6px 16px; }
+.eh .stylus-input-row:focus-within, .eh .stylus-search-visible .stylus-input-row:focus-within { background: transparent; color: var(--color-ink-body); border-color: var(--color-ink-mark); outline: none; }
+.eh .stylus-search-visible .stylus-input-row:focus-within input { color: var(--color-ink-body); caret-color: var(--color-ink-mark); }
+.eh .stylus-search-visible .stylus-input-row:focus-within input::placeholder, .eh .stylus-input-row input::placeholder { color: var(--color-ink-muted); opacity: 1; }
+.eh .stylus-input-row button, .eh .stylus-search-visible .stylus-input-row:focus-within button { border-radius: 0; color: var(--color-ink-mark); border-color: rgba(20, 7, 19, .2); }
+.eh .stylus-search-hint, .eh .stylus-cursor-credit { font-size: 12px; color: var(--color-ink-muted); opacity: 1; }
+.eh .stylus-picks-head .stylus-eyebrow { font-family: var(--font-bodoni); font-weight: 400; font-size: clamp(24px, 2.2vw, 40px); text-transform: none; letter-spacing: -.01em; color: var(--color-ink-mark); }
+.eh .stylus-picks-head p, .eh .stylus-arrows > span { font-size: 11px; text-transform: uppercase; letter-spacing: var(--tracking-kicker); color: var(--color-ink-muted); }
+.eh .stylus-track { padding: clamp(24px, 3vw, 48px) 0; border-color: rgba(20, 7, 19, .08); }
+.eh .stylus-pick > img { border-radius: 0; background: #F2EEE6; border: 1px solid rgba(20, 7, 19, .08); }
+.eh .stylus-pick-caption > span { font-family: var(--font-bodoni); font-size: 15px; color: var(--color-ink-mark); }
+.eh .stylus-pick-caption small { font-family: var(--font-isidora); letter-spacing: .04em; color: var(--color-ink-muted); opacity: 1; }
+.eh .stylus-journal-title { font-family: var(--font-bodoni); font-style: italic; font-size: clamp(32px, 3vw, 52px); color: var(--color-ink-mark); }
+.eh .stylus-journal-title > span { font-family: var(--font-isidora); font-style: normal; font-size: 11px; text-transform: uppercase; letter-spacing: var(--tracking-kicker); color: var(--color-ink-muted); }
+.eh .stylus-brand-disclaimer, .eh .stylus-album figcaption { font-size: 11px; letter-spacing: .04em; color: var(--color-ink-muted); }
+.eh .stylus-results, .eh .stylus-association, .eh .stylus-songs, .eh .stylus-scouted, .eh .stylus-notes li { border-color: rgba(20, 7, 19, .08); }
+.eh .stylus-association h3, .eh .stylus-notes h4 { font-family: var(--font-bodoni); font-weight: 400; color: var(--color-ink-mark); }
+.eh .stylus-lift { font-family: var(--font-isidora); font-size: 12px; text-transform: uppercase; letter-spacing: var(--tracking-kicker); color: var(--color-ink-deck); }
+.eh .stylus-look-card { background: var(--color-fig-black); color: var(--color-chalk-white); font-family: var(--font-hammer-xxx); font-weight: 400; }
+.eh .stylus-look-description, .eh .stylus-notes-tip { font-family: var(--font-bodoni); color: var(--color-ink-deck); }
+.eh .stylus-look-credit, .eh .stylus-evidence-note, .eh .stylus-status { color: var(--color-ink-muted); opacity: 1; }
+.eh .stylus-moods button { border-radius: 0; border: 1px solid rgba(20, 7, 19, .2); color: var(--color-ink-body); }
+.eh .stylus-moods button[aria-pressed="true"] { background: var(--color-ink-mark); color: var(--color-chalk-white); border-color: var(--color-ink-mark); }
+.eh .stylus-cursor span { background: var(--color-fig-black); color: var(--color-chalk-white); font-family: var(--font-isidora); letter-spacing: .04em; }
