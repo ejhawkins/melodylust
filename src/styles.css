@@ -4722,3 +4722,40 @@ input::placeholder, textarea::placeholder { color: color-mix(in oklab, var(--col
 .eh .stylus-moods button { border-radius: 0; border: 1px solid rgba(20, 7, 19, .2); color: var(--color-ink-body); }
 .eh .stylus-moods button[aria-pressed="true"] { background: var(--color-ink-mark); color: var(--color-chalk-white); border-color: var(--color-ink-mark); }
 .eh .stylus-cursor span { background: var(--color-fig-black); color: var(--color-chalk-white); font-family: var(--font-isidora); letter-spacing: .04em; }
+
+/* The Want List on the Editorial Home: the same component, re-coloured through its own --want-* tokens into the home's
+   chalk paper, fig ink and hairlines. Its amber accent becomes fig ink (acid lime is kept for live sound only), and its
+   type moves to the home's faces: Hammer XXX for the title like STYLIST AI, Bodoni for titles, Isidora for small type. */
+.eh .wishlist { max-width: var(--eh-max); margin: 0 auto; box-sizing: border-box; padding: clamp(28px, 3vw, 48px) var(--eh-pad) clamp(40px, 5vw, 96px);
+  --want-paper: var(--color-chalk-white); --want-ink: var(--color-ink-body); --want-muted: var(--color-ink-muted); --want-rule: rgba(20, 7, 19, .12);
+  --want-green: var(--color-ink-mark); --want-green-hover: var(--color-ink-body);
+  --want-field: transparent; --want-field-ink: var(--color-ink-body); --want-field-muted: var(--color-ink-muted);
+  --want-panel: #F2EEE6; --want-well: #F2EEE6;
+  --foreground: var(--color-ink-body); --muted-foreground: var(--color-ink-muted); --border: rgba(20, 7, 19, .12); --primary: var(--color-ink-mark);
+  --font-editorial: var(--font-bodoni); --font-iconic: var(--font-isidora); font-family: var(--font-isidora); }
+.eh .want-masthead { border-bottom: 1px solid var(--color-ink-body); padding-bottom: clamp(16px, 2vw, 28px); margin-bottom: clamp(24px, 3vw, 40px); }
+.eh .wishlist .want-heading { margin: 0; text-align: left; font-family: var(--font-hammer-xxx); font-style: normal; font-weight: 400; font-size: clamp(56px, 7vw, 132px); line-height: .8; letter-spacing: 0; text-transform: uppercase; color: var(--color-ink-mark); }
+.eh :is(.want-section-label, .want-look-meta, .want-look-image > span, .want-playlist-heading > span, .want-playlist-note, .want-footer, .want-artist > span, .want-song-panel label > span, .wish-col-title, .wish-meta, .wish-num, .wish-kind button) { font-family: var(--font-isidora); font-weight: 500; font-size: 11px; letter-spacing: var(--tracking-kicker); }
+.eh .want-section-label > span, .eh .want-look-meta { color: var(--color-ink-muted); }
+.eh :is(.want-output, .want-saved) { border-top-width: 1px; border-top-color: var(--color-ink-body); }
+.eh :is(.want-row-number, .want-look h4, .want-playlist-heading h3, .want-signals h4, .wish-name) { font-family: var(--font-bodoni); font-weight: 400; color: var(--color-ink-mark); }
+.eh .want-look h4 { letter-spacing: -.01em; }
+/* Fields: hairline boxes on the paper, the ink firming up on focus. */
+.eh .want-artist input, .eh .want-email input, .eh .want-song-panel input { background: transparent; border: 1px solid rgba(20, 7, 19, .2); border-radius: 0; color: var(--color-ink-body); font-family: var(--font-isidora); font-size: 16px; }
+.eh .want-artist input:focus, .eh .want-email input:focus, .eh .want-song-panel input:focus { border-color: var(--color-ink-mark); outline: none; }
+.eh .want-song-toggle, .eh .want-song-toggle[aria-expanded="true"] { border-radius: 0; background: transparent; border-color: rgba(20, 7, 19, .2); color: var(--color-ink-mark); font-family: var(--font-isidora); letter-spacing: var(--tracking-kicker); }
+.eh .want-song-toggle[aria-expanded="true"] { background: var(--color-ink-mark); border-color: var(--color-ink-mark); color: var(--color-chalk-white); }
+.eh .wishlist .want-add { border: 1px solid rgba(20, 7, 19, .2); color: var(--color-ink-mark); font-family: var(--font-isidora); font-size: 11px; text-transform: uppercase; letter-spacing: var(--tracking-kicker); }
+.eh .wishlist .want-primary, .eh .wishlist .want-playlist-export { background: var(--color-ink-mark); color: var(--color-chalk-white); border-radius: 0; font-family: var(--font-isidora); font-size: 11px; text-transform: uppercase; letter-spacing: var(--tracking-kicker); }
+.eh .wishlist .want-primary:hover, .eh .wishlist .want-playlist-export:hover { background: var(--color-ink-body); }
+.eh .want-look-image, .eh .want-look-products button { border-color: rgba(20, 7, 19, .08); }
+.eh .want-look-image > span { background: var(--color-chalk-white); color: var(--color-ink-muted); }
+.eh .want-playlist { background: transparent; border-color: rgba(20, 7, 19, .12); }
+.eh .want-playlist li { border-bottom-color: rgba(20, 7, 19, .08); }
+.eh .want-status { border-left-color: var(--color-ink-mark); color: var(--color-ink-body); }
+.eh .wish-col-title { border-bottom-color: var(--color-ink-body); color: var(--color-ink-mark); }
+.eh :is(.wish-empty, .wish-note) { font-family: var(--font-bodoni); }
+.eh .wishlist :is(.wish-export, .want-email) button { border-radius: 0; border-color: rgba(20, 7, 19, .2); color: var(--color-ink-mark); font-family: var(--font-isidora); font-size: 11px; text-transform: uppercase; letter-spacing: var(--tracking-kicker); }
+.eh .wishlist :is(.wish-export, .want-email) button:hover { background: var(--color-ink-mark); color: var(--color-chalk-white); }
+.eh .want-footer { border-top-color: var(--color-ink-body); color: var(--color-ink-muted); }
+.eh .wishlist :is(input, button, a, textarea, summary):focus-visible { outline-color: var(--color-ink-mark); }
