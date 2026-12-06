@@ -100,7 +100,7 @@ export function Wishlist() {
 
   return <section className="wishlist" id="wishlist" aria-label="Your wishlist">
     <header className="want-masthead">
-      <h2 className="want-heading">Want List</h2>
+      <h2 className="want-heading"><span className="want-heading-want">Want</span> <span className="want-heading-list">List</span></h2>
     </header>
     <form className="want-rotation" aria-label="Your rotation" onSubmit={async event => {
       event.preventDefault();

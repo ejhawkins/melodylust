@@ -4740,6 +4740,8 @@ input::placeholder, textarea::placeholder { color: color-mix(in oklab, var(--col
   --font-editorial: var(--font-bodoni); --font-iconic: var(--font-isidora); font-family: var(--font-isidora); }
 .eh .want-masthead { border-bottom: 1px solid var(--color-ink-body); padding-bottom: clamp(16px, 2vw, 28px); margin-bottom: clamp(24px, 3vw, 40px); }
 .eh .wishlist .want-heading { margin: 0; text-align: left; font-family: var(--font-hammer-xxx); font-style: normal; font-weight: 400; font-size: clamp(56px, 7vw, 132px); line-height: .8; letter-spacing: 0; text-transform: uppercase; color: var(--color-ink-mark); }
+.eh .wishlist .want-heading-want { font-family: var(--font-hammer); }
+.eh .wishlist .want-heading-list { font-family: var(--font-hammer-xxx); }
 .eh :is(.want-section-label, .want-look-meta, .want-look-image > span, .want-playlist-heading > span, .want-playlist-note, .want-footer, .want-artist > span, .want-song-panel label > span, .wish-col-title, .wish-meta, .wish-num, .wish-kind button) { font-family: var(--font-isidora); font-weight: 500; font-size: 11px; letter-spacing: var(--tracking-kicker); }
 .eh .want-section-label > span, .eh .want-look-meta { color: var(--color-ink-muted); }
 .eh :is(.want-output, .want-saved) { border-top-width: 1px; border-top-color: var(--color-ink-body); }
