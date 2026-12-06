@@ -4535,9 +4535,11 @@ input::placeholder, textarea::placeholder { color: color-mix(in oklab, var(--col
 .eh-rail-tools { display: flex; align-items: center; justify-content: flex-end; gap: 6px; }
 .eh-rail-sep { width: 1px; height: 14px; background: rgba(20, 7, 19, .12); }
 .eh-rail-want { white-space: nowrap; font-variant-numeric: tabular-nums; padding-block: 14px; }
+/* Phones: one clean row (issue left, search and Want list right). The dock already carries what's playing, so the
+   rail's now-playing button steps aside instead of wrapping onto a second line, and the city line drops away. */
 @media (max-width: 767px) {
-  .eh-rail { grid-template-columns: 1fr auto; row-gap: 0; }
-  .eh-rail-now { grid-column: 1 / -1; grid-row: 2; justify-self: start; max-width: 100%; border-top: var(--eh-hair); width: 100%; }
+  .eh-rail { grid-template-columns: 1fr auto; }
+  .eh-rail-now, .eh-rail-city { display: none; }
 }
 /* MELODYLUST: one unbroken sculpture, sized to the column so it can never wrap. */
 .eh-mark { margin: clamp(14px, 2.4cqi, 40px) 0 0; font-family: var(--font-hammer-xxx); font-weight: 400; font-size: clamp(3.5rem, 43.6cqi, 44rem); line-height: .9; margin-bottom: -.13em; letter-spacing: 0; text-align: center; white-space: nowrap; color: var(--color-ink-mark); font-kerning: normal; }
