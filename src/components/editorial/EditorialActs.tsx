@@ -45,7 +45,7 @@ export function ActMasthead({ onSearch, searchOpen }: { onSearch: () => void; se
       <span className="eh-rail-issue"><span className="eh-rail-issue-word">Issue</span> <span className="eh-rail-issue-no">01</span><span className="eh-rail-city"> <span aria-hidden>//</span> Paris — New York</span></span>
       <button type="button" className="eh-rail-now" onClick={() => play(index)} aria-label={`${playing ? "Pause" : "Play"} ${track.title} by ${track.artist}`}>
         <Waveform playing={playing} />
-        <span className="eh-rail-now-label">{playing ? "Now playing" : "Up next"}:</span>
+        <span className="eh-rail-now-label">{playing ? "Now playing:" : <span className="eh-rail-upnext">Up next:</span>}</span>
         <span className="eh-rail-now-track">{track.title} — {track.artist}</span>
       </button>
       <div className="eh-rail-tools">

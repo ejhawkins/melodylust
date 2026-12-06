@@ -4531,6 +4531,7 @@ input::placeholder, textarea::placeholder { color: color-mix(in oklab, var(--col
 .eh-rail-issue { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .eh-rail-now { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 4px; background: none; border: 0; color: inherit; font: inherit; letter-spacing: inherit; text-transform: inherit; cursor: pointer; max-width: min(52vw, 520px); }
 .eh-rail-now-label { color: var(--color-ink-muted); white-space: nowrap; }
+.eh-rail-upnext { font-family: var(--font-hammer-xxx); font-size: 22px; line-height: 1; letter-spacing: .02em; font-weight: 400; color: var(--color-ink-mark); vertical-align: -0.12em; }
 .eh-rail-now-track { color: var(--color-ink-mark); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .eh-rail-tools { display: flex; align-items: center; justify-content: flex-end; gap: 6px; }
 .eh-rail-sep { width: 1px; height: 14px; background: rgba(20, 7, 19, .12); }
