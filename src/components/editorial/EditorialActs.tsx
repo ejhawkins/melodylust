@@ -80,8 +80,8 @@ export function ActLeadStory({ onRead }: { onRead: (s: Story) => void }) {
       <h2 className="eh-lead-title" id="eh-lead-title">{leadStory.title}</h2>
       <p className="eh-deck">{deckOf(leadStory.intro)}</p>
       <dl className="eh-lead-meta">
-        <div><dt>The record</dt><dd>“Heroes” — David Bowie</dd></div>
-        <div><dt>Soundscape</dt><dd>{lead.title} — {lead.artist} · {lead.house}</dd></div>
+        <div><dt>The record</dt><dd>“{lead.title}” — {lead.artist}</dd></div>
+        <div><dt>Soundscape</dt><dd>{lead.house} · {lead.show}</dd></div>
         <div><dt>Genre</dt><dd>{leadStory.genre}</dd></div>
         <div><dt>Words</dt><dd>[Byline]</dd></div>
         <div><dt>Filed</dt><dd>{leadStory.date}</dd></div>

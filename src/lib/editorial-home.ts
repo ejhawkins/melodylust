@@ -39,11 +39,18 @@ export const featurePairing = songPairings[FEATURE_CAPTION] ?? "";
 
 const fromShelf = (s: ShelfSong): HomeTrack => ({ title: s.title, artist: s.artist, link: s.link, house: s.house, show: s.show });
 
-/** The player's queue: the featured Thom Browne runway song first, then the shelf, with Shop the Sound's record last.
- *  Index 0 is what the utility rail shows before anything plays. */
+/** Act II's record: the lead story's show opener. Prada SS27 opened on Malcolm McLaren's 1984 "Madam Butterfly"
+ *  (Prada's SS27 womenswear show notes), here the original Fans release. */
+export const leadTrack: HomeTrack = {
+  title: "Madam Butterfly (Un Bel Dì Vedremo)", artist: "Malcolm McLaren",
+  link: "https://open.spotify.com/track/75SqjGbzUnlQzytV5UzKER", house: "Prada", show: "Spring/Summer 2027",
+};
+
+/** The player's queue: the lead story's record first, then the runway shelf (Thom Browne's featured song leading it),
+ *  with Shop the Sound's record last. Index 0 is what the utility rail shows before anything plays. */
 export function homeQueue(): HomeTrack[] {
-  const shelf = runwayShelf().map(fromShelf).filter(t => t.link !== featureTrack.link);
-  return [...shelf, featureTrack];
+  const shelf = runwayShelf().map(fromShelf).filter(t => t.link !== featureTrack.link && t.link !== leadTrack.link);
+  return [leadTrack, ...shelf, featureTrack];
 }
 
 /** Spotify's player URI for an open.spotify.com track link, or null for any other link. */
