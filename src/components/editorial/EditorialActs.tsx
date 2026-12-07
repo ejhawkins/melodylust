@@ -67,13 +67,13 @@ export function ActLeadStory({ onRead }: { onRead: (s: Story) => void }) {
   const leadPlaying = playing && index === 0;
   return <section className="eh-act eh-lead" aria-labelledby="eh-lead-title">
     <figure className="eh-lead-frame eh-hover-img">
-      <img src={leadStory.image} alt="Runway figure in dark tailoring under a single overhead light" width={1600} height={2000} fetchPriority="high" />
+      <img src={leadStory.image} alt="Models walk Prada’s SS27 runway across a glass-and-steel floor, a teal leather suit at the centre" width={2000} height={915} fetchPriority="high" />
       <span className="eh-grain" aria-hidden />
       <Button ref={magnet} variant="edPlay" size="roundLg" className="eh-lead-play" data-playing={leadPlaying}
         aria-label={leadPlaying ? "Pause the soundscape" : `Play the soundscape: ${lead.title} by ${lead.artist}`} onClick={() => play(0)}>
         {leadPlaying ? <Pause aria-hidden /> : <Play aria-hidden />}
       </Button>
-      <figcaption className="eh-caption">Photograph: Unsplash</figcaption>
+      <figcaption className="eh-caption">Photograph: prada.com</figcaption>
     </figure>
     <div className="eh-lead-copy">
       <span className="eh-kicker">{leadStory.category} / Sound direction</span>

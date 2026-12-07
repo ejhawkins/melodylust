@@ -13,7 +13,7 @@ const byId = (id: number): Story => {
 };
 
 /** Act II: the runway story that leads the issue. */
-export const leadStory = byId(13);
+export const leadStory = byId(18);
 /** Act IV, column one: the portrait story. Column two quotes the post-punk story. */
 export const portraitStory = byId(14);
 export const quoteStory = byId(16);
