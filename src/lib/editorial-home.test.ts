@@ -42,6 +42,16 @@ describe("runwayFormula", () => {
     expect(runwayFormula.items.map(i => i.label)).toEqual(["The skirt", "The top", "The shoe", "The odd detail", "The finish"]);
     for (const item of runwayFormula.items) expect(item.note.length).toBeGreaterThan(40);
   });
+  it("gives every carousel card a photograph, alt text, a credit and a caption", () => {
+    for (const item of runwayFormula.items) {
+      expect(item.image).toMatch(/^https:\/\/images\.unsplash\.com\/photo-/);
+      expect(item.alt.length).toBeGreaterThan(10);
+      expect(item.credit).toBe("Unsplash");
+      expect(item.caption.length).toBeGreaterThan(20);
+      expect(item.designer).toBe("Prada SS27");
+    }
+    expect(new Set(runwayFormula.items.map(i => i.image)).size).toBe(runwayFormula.items.length);
+  });
   it("cites only https sources, Prada's own show notes first", () => {
     expect(runwayFormula.sources[0]?.url).toMatch(/^https:\/\/www\.prada\.com\//);
     for (const src of runwayFormula.sources) expect(src.url).toMatch(/^https:\/\//);

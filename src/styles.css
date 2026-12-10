@@ -4569,7 +4569,10 @@ input::placeholder, textarea::placeholder { color: color-mix(in oklab, var(--col
 
 /* ─── Act III: Shop the Sound ─── */
 .eh-shop { padding-block: clamp(40px, 5vw, 96px); }
-.eh-shop-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr) minmax(0, .9fr); gap: var(--eh-gap); align-items: start; }
+.eh-shop-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2.2fr); grid-template-areas: "record looks" "notes looks"; grid-template-rows: auto 1fr; column-gap: var(--eh-gap); row-gap: var(--eh-gap); align-items: start; }
+.eh-shop-grid > .eh-vinyl-col { grid-area: record; }
+.eh-shop-grid > .eh-formula { grid-area: looks; }
+.eh-shop-grid > .eh-stylist { grid-area: notes; }
 .eh-vinyl-col { display: flex; flex-direction: column; gap: 12px; }
 .eh-vinyl { position: relative; display: block; width: 100%; aspect-ratio: 1; padding: 0; background: none; border: 0; cursor: pointer; }
 .eh-vinyl-disc { position: absolute; inset: 4% 10% 4% 0; border-radius: 50%; display: grid; place-items: center;
@@ -4587,30 +4590,46 @@ input::placeholder, textarea::placeholder { color: color-mix(in oklab, var(--col
 .eh-vinyl-label { display: flex; align-items: center; gap: 10px; margin: 0; font-size: 13px; color: var(--color-ink-body); }
 .eh-vinyl-label b { font-family: var(--font-bodoni); font-weight: 500; font-size: 18px; }
 
-.eh-garments { list-style: none; margin: 0; padding: 0; border-top: var(--eh-hair); }
-.eh-garment { display: grid; grid-template-columns: 76px minmax(0, 1fr) auto; gap: 16px; align-items: center; padding: 16px 0; border-bottom: var(--eh-hair); }
-.eh-garment-tile { aspect-ratio: 4 / 5; display: grid; place-items: center; background: color-mix(in oklab, var(--color-ink-body) 5%, transparent); border: var(--eh-hair); font-family: var(--font-hammer-xxx); font-size: 40px; color: var(--color-ink-muted); }
-.eh-garment-text { display: flex; flex-direction: column; gap: 2px; }
-.eh-garment-house { font-size: 10px; text-transform: uppercase; letter-spacing: var(--tracking-kicker); color: var(--color-ink-mark); }
-.eh-garment-name { margin: 0; font-family: var(--font-bodoni); font-weight: 400; font-size: clamp(19px, 1.5vw, 24px); line-height: 1.15; color: var(--color-ink-mark); }
-.eh-garment-note { font-size: 12px; color: var(--color-ink-muted); }
-.eh-formula { display: flex; flex-direction: column; gap: 18px; }
-.eh-formula-lead { margin: 0; font-family: var(--font-bodoni); font-size: clamp(19px, 1.5vw, 24px); line-height: 1.35; color: var(--color-ink-deck); text-wrap: pretty; }
+.eh-formula { display: flex; flex-direction: column; gap: 22px; min-width: 0; }
+.eh-formula-lead { margin: 0; max-width: 34ch; font-family: var(--font-bodoni); font-size: clamp(21px, 1.8vw, 30px); line-height: 1.3; color: var(--color-ink-deck); text-wrap: pretty; }
 .eh-formula-lead b { font-weight: 500; color: var(--color-ink-mark); }
-.eh-formula .eh-garment { align-items: start; }
-.eh-formula .eh-garment-note { margin: 4px 0 0; font-size: 14px; line-height: 1.55; color: var(--color-ink-body); text-wrap: pretty; }
+
+/* The look carousel: a native scroll-snap row; cards bleed past the column's right edge so the next one peeks in. */
+.eh-looks { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+.eh-looks-bar { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding-block: 10px; border-block: var(--eh-hair); }
+.eh-looks-count { font-family: var(--font-isidora); font-size: 11px; letter-spacing: var(--tracking-kicker); color: var(--color-ink-muted); font-variant-numeric: tabular-nums; }
+.eh-looks-count b { font-family: var(--font-hammer); font-weight: 400; font-size: 22px; letter-spacing: .02em; color: var(--color-ink-mark); vertical-align: -0.12em; }
+.eh-looks-nav { display: flex; gap: 8px; }
+.eh-looks-nav button:disabled { opacity: .3; pointer-events: none; }
+.eh-looks-track { list-style: none; margin: 0; padding: 0 0 14px; display: grid; grid-auto-flow: column; grid-auto-columns: clamp(232px, 21vw, 340px); column-gap: clamp(16px, 1.6vw, 28px);
+  overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scroll-padding-inline: 0; scrollbar-width: thin; scrollbar-color: var(--color-ink-mark) transparent; }
+.eh-looks-track:focus-visible { outline: 1px solid var(--color-ink-mark); outline-offset: 4px; }
+.eh-look { scroll-snap-align: start; display: flex; flex-direction: column; gap: 14px; }
+.eh-look-frame { position: relative; margin: 0; aspect-ratio: 4 / 5; overflow: hidden; background: var(--color-fig-900); }
+.eh-look-frame img { width: 100%; height: 100%; object-fit: cover; display: block; transition: scale .9s var(--eh-ease); }
+.eh-look:hover .eh-look-frame img { scale: 1.035; }
+.eh-look-no { position: absolute; left: 12px; top: 8px; font-family: var(--font-hammer); font-size: 44px; line-height: 1; color: var(--color-chalk-white); text-shadow: 0 1px 12px rgba(11, 4, 11, .35); }
+.eh-look-credit { position: absolute; left: 12px; bottom: 10px; font-family: var(--font-isidora); font-size: 10px; text-transform: uppercase; letter-spacing: var(--tracking-kicker); color: rgba(250, 249, 246, .86); text-shadow: 0 1px 8px rgba(11, 4, 11, .45); }
+.eh-look .eh-look-want { position: absolute; right: 10px; top: 10px; background: rgba(250, 249, 246, .88); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
+.eh-look-text { display: flex; flex-direction: column; gap: 6px; }
+.eh-look-kicker { font-family: var(--font-isidora); font-size: 10px; text-transform: uppercase; letter-spacing: var(--tracking-kicker); color: var(--color-ink-mark); }
+.eh-look-name { margin: 0; font-family: var(--font-bodoni); font-weight: 400; font-size: clamp(22px, 1.7vw, 28px); line-height: 1.1; color: var(--color-ink-mark); }
+.eh-look-caption { margin: 0; font-family: var(--font-bodoni); font-style: italic; font-size: 16px; line-height: 1.4; color: var(--color-ink-deck); text-wrap: pretty; }
+.eh-look-note { margin: 4px 0 0; padding-top: 10px; border-top: var(--eh-hair); font-size: 13px; line-height: 1.55; color: var(--color-ink-body); text-wrap: pretty; }
+.eh-look-price { font-size: 13px; font-variant-numeric: tabular-nums; color: var(--color-ink-deck); }
+@media (prefers-reduced-motion: reduce) { .eh-look-frame img { transition: none; } .eh-look:hover .eh-look-frame img { scale: 1; } }
+
 .eh-stylist .eh-stylist-tie { font-style: normal; font-size: 15px; line-height: 1.55; color: var(--color-ink-body); }
 .eh-sources { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; font-size: 12px; }
 .eh-sources a { color: var(--color-ink-body); }
-.eh-garment-price { font-size: 13px; font-variant-numeric: tabular-nums; color: var(--color-ink-deck); margin-top: 4px; }
 
 .eh-stylist { position: relative; margin: 0; padding: clamp(20px, 2vw, 32px); display: flex; flex-direction: column; gap: 16px;
   background: #F2EEE6 radial-gradient(ellipse at 30% 0%, rgba(255,255,255,.6), transparent 60%); border: var(--eh-hair); }
 .eh-stylist p { margin: 0; font-family: var(--font-bodoni); font-style: italic; font-size: clamp(19px, 1.5vw, 24px); line-height: 1.42; letter-spacing: -.01em; color: var(--color-ink-deck); text-wrap: pretty; }
 .eh-stylist footer { display: flex; flex-direction: column; gap: 4px; padding-top: 14px; border-top: var(--eh-hair); }
 .eh-signature { font-family: var(--font-couturier); font-style: italic; font-weight: 900; font-size: 26px; line-height: 1; color: var(--color-ink-mark); }
-@media (max-width: 1099px) { .eh-shop-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); } .eh-stylist { grid-column: 1 / -1; } }
-@media (max-width: 699px) { .eh-shop-grid { grid-template-columns: minmax(0, 1fr); } .eh-vinyl-col { max-width: 420px; } .eh-garment { grid-template-columns: 60px minmax(0, 1fr) auto; } }
+@media (max-width: 1099px) { .eh-shop-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); grid-template-areas: "looks looks" "record notes"; grid-template-rows: auto auto; } .eh-looks-track { grid-auto-columns: clamp(232px, 38vw, 320px); } }
+@media (max-width: 699px) { .eh-shop-grid { grid-template-columns: minmax(0, 1fr); grid-template-areas: "record" "looks" "notes"; } .eh-vinyl-col { max-width: 420px; } .eh-looks-track { grid-auto-columns: 78%; } }
 
 /* ─── Act IV: story grid ─── */
 .eh-grid { padding-block: clamp(40px, 5vw, 96px); }

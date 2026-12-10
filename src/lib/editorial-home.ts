@@ -38,16 +38,30 @@ export const featureTrack: HomeTrack = {
 export const featureAlt = "Britney Jean album art by Britney Spears";
 /** Act III's wardrobe: Prada SS27 womenswear as one formula, a fixed skirt with everything around it moving.
  *  Every line traces to the sources listed with it. */
-export type FormulaItem = { label: string; role: string; note: string };
+/** One piece of the formula, dressed for the carousel. `image` is a free-licence Unsplash photograph that stands in
+ *  for the runway piece (credited on the card), `alt` describes that photograph, and `price` stays empty until a real
+ *  product is chosen. */
+export type FormulaItem = {
+  label: string;
+  role: string;
+  designer: string;
+  caption: string;
+  note: string;
+  price?: string;
+  image: string;
+  alt: string;
+  credit: string;
+};
+const unsplash = (id: string) => `https://images.unsplash.com/photo-${id}?auto=format&fit=crop&w=800&h=1000&q=80`;
 export const runwayFormula = {
   lead: "The clearest recent formula is Prada’s Spring/Summer 2027 womenswear — the whole show was built on one equation:",
   equation: "fixed skirt + changing top + archival shoe.",
   items: [
-    { label: "The skirt", role: "The constant", note: "A deliberately restrained knee-length silhouette, explored in 63 variations. It’s the anchor, and everything else moves around it. Miuccia Prada said she keeps ideas on the skirt so everything above the waist stays free." },
-    { label: "The top", role: "The variable", note: "This is where the look changes character. Swapping a sweater, shirt, or bra top can completely alter how the skirt reads. On the runway that meant tiny bandeau and bralette tops, colorblock shirting with matching gem-trimmed bra tops layered over, simple V-neck sweaters, and raw-hem sweater vests." },
-    { label: "The shoe", role: "The archive", note: "The banana heel came back twenty years after its FW07 debut — most notably as an exaggerated peep-toe pump in Prada’s brushed black leather." },
-    { label: "The odd detail", role: "The twist", note: "Skirts were wrapped around arms or shoulders, with tiny matching coin purses clipped on, in banana yellow and turquoise. Mini bags also hung at the collarbone on silk bra tops." },
-    { label: "The finish", role: "The face", note: "A fresh, even, luminous complexion with a soft natural finish, plus matte brick-pink lips." },
+    { label: "The skirt", role: "The constant", designer: "Prada SS27", caption: "Knee-length and narrow, in banana yellow: the one shape Prada held still for all 63 looks.", image: unsplash("1644389983031-033b450acb58"), alt: "Woman in a floral shirt and pale yellow knee-length pencil skirt against a yellow wall", credit: "Unsplash", note: "A deliberately restrained knee-length silhouette, explored in 63 variations. It’s the anchor, and everything else moves around it. Miuccia Prada said she keeps ideas on the skirt so everything above the waist stays free." },
+    { label: "The top", role: "The variable", designer: "Prada SS27", caption: "A striped-trim V-neck: the daytime top that changes how the skirt reads.", image: unsplash("1758600433009-aea50527c937"), alt: "Woman in a navy V-neck sweater with cream stripes at the neckline", credit: "Unsplash", note: "This is where the look changes character. Swapping a sweater, shirt, or bra top can completely alter how the skirt reads. On the runway that meant tiny bandeau and bralette tops, colorblock shirting with matching gem-trimmed bra tops layered over, simple V-neck sweaters, and raw-hem sweater vests." },
+    { label: "The shoe", role: "The archive", designer: "Prada SS27", caption: "Black leather pumps on banana yellow, standing in for the heel Prada brought back from FW07.", image: unsplash("1596702874230-b5706dfb5bc7"), alt: "A pair of black leather pumps on a yellow surface", credit: "Unsplash", note: "The banana heel came back twenty years after its FW07 debut — most notably as an exaggerated peep-toe pump in Prada’s brushed black leather." },
+    { label: "The odd detail", role: "The twist", designer: "Prada SS27", caption: "A turquoise mini bag held high, the way Prada clipped tiny purses to wrapped skirts.", image: unsplash("1682031215004-161c99d5b225"), alt: "Two hands reaching up to a teal mini handbag against a green wall", credit: "Unsplash", note: "Skirts were wrapped around arms or shoulders, with tiny matching coin purses clipped on, in banana yellow and turquoise. Mini bags also hung at the collarbone on silk bra tops." },
+    { label: "The finish", role: "The face", designer: "Prada SS27", caption: "Brick, coral and red swatched side by side: the matte lip that finished the show.", image: unsplash("1631214499500-2e34edcaccfe"), alt: "Lipstick swatches in brown, peach, pink and red on a pale pink ground", credit: "Unsplash", note: "A fresh, even, luminous complexion with a soft natural finish, plus matte brick-pink lips." },
   ] satisfies FormulaItem[],
   everyday: "A knee-length skirt you love, a top that changes its mood (bralette for night, V-neck sweater for day), one oddly shaped heel, and a car coat for when it gets chilly.",
   tieIn: "It’s also the same idea as the lead story: one fixed silhouette, everything around it shifting — on the runway and in the soundtrack.",

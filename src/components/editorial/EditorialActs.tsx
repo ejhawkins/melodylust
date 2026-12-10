@@ -1,13 +1,13 @@
 // The editorial home's five acts, in reading order. Copy and pictures come from the journal's own data
 // (src/data/home.ts via src/lib/editorial-home.ts); credits the journal doesn't hold stay as bracketed placeholders.
 import { Link } from "@tanstack/react-router";
-import { useEffect, useRef, type ReactNode } from "react";
-import { ArrowRight, Check, Pause, Play, Plus, Search } from "lucide-react";
+import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
+import { ArrowLeft, ArrowRight, Check, Pause, Play, Plus, Search } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { addWish, removeWish, useWishlist } from "@/lib/wishlist";
 import { findWish } from "@/lib/listening-room";
 import { runwayRoomLink } from "@/lib/runway-shelf";
-import { clock, deckOf, featureAlt, featureTrack, leadStory, nn, portraitStory, quoteStory, runwayFormula } from "@/lib/editorial-home";
+import { clock, deckOf, featureAlt, featureTrack, leadStory, nn, portraitStory, quoteStory, runwayFormula, type FormulaItem } from "@/lib/editorial-home";
 import type { Story } from "@/data/home";
 import { usePlayer, Waveform } from "./EditorialPlayer";
 
@@ -97,7 +97,6 @@ export function ActLeadStory({ onRead }: { onRead: (s: Story) => void }) {
 /* ─── Act III ───────────────────────────────────────────────────────────── */
 export function ActShopTheSound() {
   const { queue, index, playing, play } = usePlayer();
-  const wants = useWishlist();
   const featureAt = queue.length + FEATURE_INDEX;
   const onRecord = playing && index === featureAt;
   return <section className="eh-act eh-shop" aria-labelledby="eh-shop-title">
@@ -114,24 +113,7 @@ export function ActShopTheSound() {
       </div>
       <div className="eh-formula">
         <p className="eh-formula-lead">{runwayFormula.lead} <b>{runwayFormula.equation}</b></p>
-        <ol className="eh-garments" role="list">
-          {runwayFormula.items.map((item, i) => {
-            const saved = findWish(wants, "piece", item.label, "Prada SS27");
-            return <li key={item.label} className="eh-garment">
-              <div className="eh-garment-tile" aria-hidden><span>{nn(i + 1)}</span></div>
-              <div className="eh-garment-text">
-                <span className="eh-garment-house">{item.role}</span>
-                <h3 className="eh-garment-name">{item.label}</h3>
-                <p className="eh-garment-note">{item.note}</p>
-              </div>
-              <Button variant="edWant" size="roundMd" className="size-11" aria-pressed={!!saved}
-                aria-label={saved ? `Remove ${item.label} from your Want List` : `Add ${item.label} to your Want List`}
-                onClick={() => saved ? removeWish(saved.id) : addWish({ kind: "piece", name: item.label, detail: item.note, link: "", note: "", from: "Prada SS27" })}>
-                {saved ? <Check aria-hidden /> : <Plus aria-hidden />}
-              </Button>
-            </li>;
-          })}
-        </ol>
+        <LookCarousel items={runwayFormula.items} from="Prada SS27" />
       </div>
       <blockquote className="eh-stylist">
         <span className="eh-kicker">The everyday version</span>
@@ -146,6 +128,75 @@ export function ActShopTheSound() {
       </blockquote>
     </div>
   </section>;
+}
+
+/** Section 02's looks: a native scroll-snap row (swipe, trackpad or the arrow buttons), one card per formula piece,
+ *  each photograph credited and each piece one tap from the Want List. */
+function LookCarousel({ items, from }: { items: readonly FormulaItem[]; from: string }) {
+  const wants = useWishlist();
+  const track = useRef<HTMLOListElement>(null);
+  const [edge, setEdge] = useState({ start: true, end: false });
+  const [current, setCurrent] = useState(0);
+  const measure = useCallback(() => {
+    const el = track.current;
+    if (!el) return;
+    const max = el.scrollWidth - el.clientWidth;
+    setEdge({ start: el.scrollLeft <= 2, end: el.scrollLeft >= max - 2 });
+    const card = el.firstElementChild as HTMLElement | null;
+    if (card) {
+      const step = card.offsetWidth + parseFloat(getComputedStyle(el).columnGap || "0");
+      setCurrent(el.scrollLeft >= max - 2 ? items.length - 1 : Math.round(el.scrollLeft / step));
+    }
+  }, [items.length]);
+  useEffect(() => {
+    measure();
+    const el = track.current;
+    if (!el) return;
+    const ro = new ResizeObserver(measure);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [measure]);
+  const go = (dir: 1 | -1) => {
+    const el = track.current;
+    const card = el?.firstElementChild as HTMLElement | null;
+    if (!el || !card) return;
+    const step = card.offsetWidth + parseFloat(getComputedStyle(el).columnGap || "0");
+    const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    el.scrollBy({ left: dir * step, behavior: still ? "auto" : "smooth" });
+  };
+  return <div className="eh-looks" role="region" aria-roledescription="carousel" aria-label="The formula, piece by piece">
+    <div className="eh-looks-bar">
+      <span className="eh-looks-count" aria-live="polite"><b>{nn(current + 1)}</b> / {nn(items.length)}</span>
+      <div className="eh-looks-nav">
+        <Button variant="edWant" size="roundMd" className="size-11" aria-label="Previous piece" disabled={edge.start} onClick={() => go(-1)}><ArrowLeft aria-hidden /></Button>
+        <Button variant="edWant" size="roundMd" className="size-11" aria-label="Next piece" disabled={edge.end} onClick={() => go(1)}><ArrowRight aria-hidden /></Button>
+      </div>
+    </div>
+    <ol ref={track} className="eh-looks-track" role="list" tabIndex={0} aria-label="Pieces" onScroll={measure}>
+      {items.map((item, i) => {
+        const saved = findWish(wants, "piece", item.label, from);
+        return <li key={item.label} className="eh-look" aria-roledescription="slide" aria-label={`${i + 1} of ${items.length}: ${item.label}`}>
+          <figure className="eh-look-frame">
+            <img src={item.image} alt={item.alt} width={800} height={1000} loading="lazy" decoding="async" />
+            <span className="eh-look-no" aria-hidden>{nn(i + 1)}</span>
+            <span className="eh-look-credit">Photo: {item.credit}</span>
+            <Button variant="edWant" size="roundMd" className="eh-look-want size-11" aria-pressed={!!saved}
+              aria-label={saved ? `Remove ${item.label} from your Want List` : `Add ${item.label} to your Want List`}
+              onClick={() => saved ? removeWish(saved.id) : addWish({ kind: "piece", name: item.label, detail: item.price ? `${item.caption} · ${item.price}` : item.caption, link: "", note: "", from })}>
+              {saved ? <Check aria-hidden /> : <Plus aria-hidden />}
+            </Button>
+          </figure>
+          <div className="eh-look-text">
+            <span className="eh-look-kicker">{item.role} <span aria-hidden>·</span> {item.designer}</span>
+            <h3 className="eh-look-name">{item.label}</h3>
+            <p className="eh-look-caption">{item.caption}</p>
+            <p className="eh-look-note">{item.note}</p>
+            {item.price && <span className="eh-look-price">{item.price}</span>}
+          </div>
+        </li>;
+      })}
+    </ol>
+  </div>;
 }
 
 /* ─── Act IV ────────────────────────────────────────────────────────────── */
