@@ -201,8 +201,6 @@ function LookCarousel({ items, from }: { items: readonly FormulaItem[]; from: st
 
 /* ─── Act IV ────────────────────────────────────────────────────────────── */
 export function ActStoryGrid({ onRead }: { onRead: (s: Story) => void }) {
-  const { queue, index, playing, positionMs, durationMs, play } = usePlayer();
-  const feed = queue.slice(0, 6);
   return <section className="eh-act eh-grid" aria-labelledby="eh-grid-title">
     <ActHead number="03" kicker="Fashion soundscapes" id="eh-grid-title">Stories in a minor key</ActHead>
     <div className="eh-grid-cols">
@@ -219,25 +217,53 @@ export function ActStoryGrid({ onRead }: { onRead: (s: Story) => void }) {
         <blockquote><p>{deckOf(quoteStory.intro, 1)}</p></blockquote>
         <figcaption><span className="eh-kicker">From</span> <button type="button" className="eh-link" onClick={() => onRead(quoteStory)}>{quoteStory.title}</button></figcaption>
       </figure>
-      <div className="eh-feed">
-        <h3 className="eh-kicker eh-feed-head">Runway tracks</h3>
-        <ol className="eh-feed-list">
-          {feed.map((t, i) => {
-            const active = i === index;
-            const on = active && playing;
-            return <li key={t.link} className="eh-feed-row" data-active={active} data-playing={on}>
-              <Button variant="edFeedPlay" size="roundMd" className="size-11" aria-label={on ? `Pause ${t.title}` : `Play ${t.title} by ${t.artist}`} onClick={() => play(i)}>
-                {on ? <Pause aria-hidden /> : <Play aria-hidden />}
-              </Button>
-              <span className="eh-feed-text"><b>{t.title}</b><span>{t.artist} · {t.house}</span></span>
-              <span className="eh-feed-time">{active && durationMs > 0 ? clock(positionMs) : nn(i + 1)}</span>
-            </li>;
-          })}
-        </ol>
-        <Link to="/runway-songs" className="eh-link eh-quiet">The full runway archive</Link>
-      </div>
+      <AlbumPlayer />
     </div>
   </section>;
+}
+
+/** Act III's runway tracks as a record player: the loaded track as a feature card with its sleeve, the next five beneath. */
+function AlbumPlayer() {
+  const { queue, index, playing, positionMs, durationMs, play } = usePlayer();
+  const at = queue[index] ? index : 0;
+  const now = queue[at];
+  if (!now) return null;
+  const upNext = Array.from({ length: Math.min(5, queue.length - 1) }, (_, k) => (at + 1 + k) % queue.length);
+  const live = playing && durationMs > 0;
+  const progress = durationMs > 0 ? Math.min(100, (positionMs / durationMs) * 100) : 0;
+  return <div className="eh-feed eh-album-player" data-playing={playing}>
+    <h3 className="eh-kicker eh-feed-head">Runway tracks <span className="eh-album-count">{nn(at + 1)} / {nn(queue.length)}</span></h3>
+    <article className="eh-album-now" aria-label={`Now loaded: ${now.title} by ${now.artist}`}>
+      <div className="eh-album-sleeve">
+        {now.art ? <img src={now.art} alt={`Album art for ${now.title} by ${now.artist}`} width={640} height={640} loading="lazy" /> : <span className="eh-album-blank" aria-hidden>{nn(at + 1)}</span>}
+        <Button variant="edPlay" size="roundLg" className="eh-album-play" data-playing={playing}
+          aria-label={playing ? `Pause ${now.title}` : `Play ${now.title} by ${now.artist}`} onClick={() => play(at)}>
+          {playing ? <Pause aria-hidden /> : <Play aria-hidden />}
+        </Button>
+      </div>
+      <div className="eh-album-meta">
+        <span className="eh-kicker eh-album-state">{playing ? <><Waveform playing bars={3} /> Now playing</> : positionMs > 0 ? "Paused" : "Up first"}</span>
+        <h4 className="eh-album-title">{now.title}</h4>
+        <p className="eh-album-credit"><span>{now.artist}</span><span>{now.house} · {now.show}</span></p>
+        <div className="eh-album-progress" aria-hidden><span style={{ width: `${progress}%` }} /></div>
+        <span className="eh-album-time">{live || positionMs > 0 ? `${clock(positionMs)} / ${clock(durationMs)}` : "Press play to hear the runway"}</span>
+      </div>
+    </article>
+    <h4 className="eh-kicker eh-album-next-head">Up next</h4>
+    <ol className="eh-feed-list">
+      {upNext.map(i => {
+        const t = queue[i]!;
+        return <li key={t.link} className="eh-feed-row eh-album-row">
+          <button type="button" className="eh-album-row-btn" aria-label={`Play ${t.title} by ${t.artist}`} onClick={() => play(i)}>
+            {t.art ? <img src={t.art} alt="" width={56} height={56} loading="lazy" /> : <span className="eh-album-thumb-blank" aria-hidden />}
+            <span className="eh-feed-text"><b>{t.title}</b><span>{t.artist} · {t.house}</span></span>
+            <span className="eh-feed-time">{nn(i + 1)}</span>
+          </button>
+        </li>;
+      })}
+    </ol>
+    <Link to="/runway-songs" className="eh-link eh-quiet">The full runway archive</Link>
+  </div>;
 }
 
 /* ─── Act V ─────────────────────────────────────────────────────────────── */
