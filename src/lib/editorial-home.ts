@@ -1,6 +1,7 @@
 // The editorial home's edit: which story leads, which record the wardrobe is dressed to, and the runway queue the
 // player walks through. Pure and browser-safe, so the selection is unit-tested without a browser or a Spotify embed.
-import { iconicSongs, songLooks, songPairings, stories, type Look, type Story } from "@/data/home";
+import { stories, type Story } from "@/data/home";
+import { SAMPLER_TRACKS } from "./runway-sampler";
 import { runwayShelf, type ShelfSong } from "./runway-shelf";
 
 /** A song the home page's player can load: a shelf song, or the Shop the Sound record dressed as one. */
@@ -25,15 +26,16 @@ export function deckOf(intro: string, sentences = 2): string {
   return parts.slice(0, sentences).join("").trim();
 }
 
-/** Act III's record: Shop the Sound dresses one featured song. */
-const FEATURE_CAPTION = "Fashion Week — Wale";
-const feature = iconicSongs.find(s => s.caption === FEATURE_CAPTION);
-if (!feature || !("link" in feature) || typeof feature.link !== "string") throw new Error(`${FEATURE_CAPTION} needs a Spotify link`);
+/** Act III's record: Britney Spears's "Work Bitch", which Prada played for Spring/Summer 2014 (the sampler's SRC-006). */
+const FEATURE_ID = "work-bitch";
+const feature = SAMPLER_TRACKS.find(t => t.id === FEATURE_ID);
+if (!feature) throw new Error(`No sampler track ${FEATURE_ID}`);
 
 export const featureTrack: HomeTrack = {
-  title: "Fashion Week", artist: "Wale", link: feature.link, house: "Shop the Sound", show: "The wardrobe edit", art: feature.image,
+  title: feature.title, artist: feature.artist, link: `https://open.spotify.com/track/${feature.spotifyId}`,
+  house: feature.house, show: "Spring/Summer 2014", art: "https://i.scdn.co/image/ab67616d0000b2733c9f7b8faf039c7607d12255",
 };
-export const featureAlt = feature.alt;
+export const featureAlt = "Britney Jean album art by Britney Spears";
 /** Act III's wardrobe: Prada SS27 womenswear as one formula, a fixed skirt with everything around it moving.
  *  Every line traces to the sources listed with it. */
 export type FormulaItem = { label: string; role: string; note: string };
@@ -59,8 +61,6 @@ export const runwayFormula = {
   ],
 };
 
-export const featureLooks: Look[] = (songLooks[FEATURE_CAPTION] ?? []).slice(0, 3);
-export const featurePairing = songPairings[FEATURE_CAPTION] ?? "";
 
 const fromShelf = (s: ShelfSong): HomeTrack => ({ title: s.title, artist: s.artist, link: s.link, house: s.house, show: s.show });
 

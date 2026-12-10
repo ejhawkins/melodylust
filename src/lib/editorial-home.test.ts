@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { clock, deckOf, featureLooks, featureTrack, homeQueue, leadStory, nn, runwayFormula, spotifyUri } from "./editorial-home";
+import { clock, deckOf, featureTrack, homeQueue, leadStory, nn, runwayFormula, spotifyUri } from "./editorial-home";
 
 describe("editorial home edit", () => {
   it("leads with the runway story", () => {
@@ -11,9 +11,9 @@ describe("editorial home edit", () => {
     expect(deckOf("No full stop")).toBe("No full stop");
   });
 
-  it("dresses the record in three garments", () => {
-    expect(featureLooks).toHaveLength(3);
-    for (const look of featureLooks) expect(look.price).toMatch(/^\$\d+/);
+  it("spins Britney Spears's Work Bitch, a Prada runway track, on the Shop the Sound record", () => {
+    expect(featureTrack).toMatchObject({ title: "Work Bitch", artist: "Britney Spears", house: "Prada", link: "https://open.spotify.com/track/3KliPMvk1EvFZu9cvkj8p1" });
+    expect(featureTrack.art).toMatch(/^https:\/\/i\.scdn\.co\/image\//);
   });
 
   it("queues playable tracks with the Shop the Sound record once, last", () => {
