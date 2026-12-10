@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 import { addWish, removeWish, useWishlist } from "@/lib/wishlist";
 import { findWish } from "@/lib/listening-room";
 import { runwayRoomLink } from "@/lib/runway-shelf";
-import { clock, deckOf, featureAlt, featureLooks, featurePairing, featureTrack, leadStory, nn, portraitStory, quoteStory } from "@/lib/editorial-home";
+import { clock, deckOf, featureAlt, featureTrack, leadStory, nn, portraitStory, quoteStory, runwayFormula } from "@/lib/editorial-home";
 import type { Story } from "@/data/home";
 import { usePlayer, Waveform } from "./EditorialPlayer";
 
@@ -112,29 +112,37 @@ export function ActShopTheSound() {
         <p className="eh-vinyl-label"><Waveform playing={onRecord} /><span><b>{featureTrack.title}</b> — {featureTrack.artist}</span></p>
         <p className="eh-caption">{onRecord ? "Tap the record to lift the needle." : "Tap the record to drop the needle."} <span className="sr-only">{featureAlt}</span></p>
       </div>
-      <ul className="eh-garments" role="list">
-        {featureLooks.map((look, i) => {
-          const saved = findWish(wants, "piece", look.name, featureTrack.title);
-          return <li key={look.name} className="eh-garment">
-            <div className="eh-garment-tile" aria-hidden><span>{nn(i + 1)}</span></div>
-            <div className="eh-garment-text">
-              <span className="eh-garment-house">{look.house ?? "[House]"}</span>
-              <h3 className="eh-garment-name">{look.name}</h3>
-              <span className="eh-garment-note">{look.note}</span>
-              <span className="eh-garment-price">{look.price}</span>
-            </div>
-            <Button variant="edWant" size="roundMd" className="size-11" aria-pressed={!!saved}
-              aria-label={saved ? `Remove ${look.name} from your Want List` : `Add ${look.name} to your Want List`}
-              onClick={() => saved ? removeWish(saved.id) : addWish({ kind: "piece", name: look.name, detail: `${look.note} · ${look.price}`, link: "", note: "", from: featureTrack.title })}>
-              {saved ? <Check aria-hidden /> : <Plus aria-hidden />}
-            </Button>
-          </li>;
-        })}
-      </ul>
+      <div className="eh-formula">
+        <p className="eh-formula-lead">{runwayFormula.lead} <b>{runwayFormula.equation}</b></p>
+        <ol className="eh-garments" role="list">
+          {runwayFormula.items.map((item, i) => {
+            const saved = findWish(wants, "piece", item.label, "Prada SS27");
+            return <li key={item.label} className="eh-garment">
+              <div className="eh-garment-tile" aria-hidden><span>{nn(i + 1)}</span></div>
+              <div className="eh-garment-text">
+                <span className="eh-garment-house">{item.role}</span>
+                <h3 className="eh-garment-name">{item.label}</h3>
+                <p className="eh-garment-note">{item.note}</p>
+              </div>
+              <Button variant="edWant" size="roundMd" className="size-11" aria-pressed={!!saved}
+                aria-label={saved ? `Remove ${item.label} from your Want List` : `Add ${item.label} to your Want List`}
+                onClick={() => saved ? removeWish(saved.id) : addWish({ kind: "piece", name: item.label, detail: item.note, link: "", note: "", from: "Prada SS27" })}>
+                {saved ? <Check aria-hidden /> : <Plus aria-hidden />}
+              </Button>
+            </li>;
+          })}
+        </ol>
+      </div>
       <blockquote className="eh-stylist">
-        <span className="eh-kicker">Stylist note</span>
-        <p>{featurePairing}</p>
-        <footer><span className="eh-signature">The Stylist Desk</span><span className="eh-caption">[Stylist credit]</span></footer>
+        <span className="eh-kicker">The everyday version</span>
+        <p>{runwayFormula.everyday}</p>
+        <p className="eh-stylist-tie">{runwayFormula.tieIn}</p>
+        <footer>
+          <span className="eh-caption">Sources</span>
+          <ul className="eh-sources" role="list">
+            {runwayFormula.sources.map(src => <li key={src.url}><a className="eh-link eh-quiet" href={src.url} target="_blank" rel="noopener noreferrer">{src.title}</a></li>)}
+          </ul>
+        </footer>
       </blockquote>
     </div>
   </section>;

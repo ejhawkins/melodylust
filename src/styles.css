@@ -4594,6 +4594,14 @@ input::placeholder, textarea::placeholder { color: color-mix(in oklab, var(--col
 .eh-garment-house { font-size: 10px; text-transform: uppercase; letter-spacing: var(--tracking-kicker); color: var(--color-ink-mark); }
 .eh-garment-name { margin: 0; font-family: var(--font-bodoni); font-weight: 400; font-size: clamp(19px, 1.5vw, 24px); line-height: 1.15; color: var(--color-ink-mark); }
 .eh-garment-note { font-size: 12px; color: var(--color-ink-muted); }
+.eh-formula { display: flex; flex-direction: column; gap: 18px; }
+.eh-formula-lead { margin: 0; font-family: var(--font-bodoni); font-size: clamp(19px, 1.5vw, 24px); line-height: 1.35; color: var(--color-ink-deck); text-wrap: pretty; }
+.eh-formula-lead b { font-weight: 500; color: var(--color-ink-mark); }
+.eh-formula .eh-garment { align-items: start; }
+.eh-formula .eh-garment-note { margin: 4px 0 0; font-size: 14px; line-height: 1.55; color: var(--color-ink-body); text-wrap: pretty; }
+.eh-stylist .eh-stylist-tie { font-style: normal; font-size: 15px; line-height: 1.55; color: var(--color-ink-body); }
+.eh-sources { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; font-size: 12px; }
+.eh-sources a { color: var(--color-ink-body); }
 .eh-garment-price { font-size: 13px; font-variant-numeric: tabular-nums; color: var(--color-ink-deck); margin-top: 4px; }
 
 .eh-stylist { position: relative; margin: 0; padding: clamp(20px, 2vw, 32px); display: flex; flex-direction: column; gap: 16px;

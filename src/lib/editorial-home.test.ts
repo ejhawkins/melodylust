@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { clock, deckOf, featureLooks, featureTrack, homeQueue, leadStory, nn, spotifyUri } from "./editorial-home";
+import { clock, deckOf, featureLooks, featureTrack, homeQueue, leadStory, nn, runwayFormula, spotifyUri } from "./editorial-home";
 
 describe("editorial home edit", () => {
   it("leads with the runway story", () => {
@@ -34,5 +34,16 @@ describe("editorial home edit", () => {
     expect(clock(NaN)).toBe("0:00");
     expect(clock(61_500)).toBe("1:01");
     expect(nn(4)).toBe("04");
+  });
+});
+
+describe("runwayFormula", () => {
+  it("walks Prada SS27 as five parts, from the constant skirt to the finish, each with a note", () => {
+    expect(runwayFormula.items.map(i => i.label)).toEqual(["The skirt", "The top", "The shoe", "The odd detail", "The finish"]);
+    for (const item of runwayFormula.items) expect(item.note.length).toBeGreaterThan(40);
+  });
+  it("cites only https sources, Prada's own show notes first", () => {
+    expect(runwayFormula.sources[0]?.url).toMatch(/^https:\/\/www\.prada\.com\//);
+    for (const src of runwayFormula.sources) expect(src.url).toMatch(/^https:\/\//);
   });
 });

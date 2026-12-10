@@ -34,6 +34,31 @@ export const featureTrack: HomeTrack = {
   title: "Fashion Week", artist: "Wale", link: feature.link, house: "Shop the Sound", show: "The wardrobe edit", art: feature.image,
 };
 export const featureAlt = feature.alt;
+/** Act III's wardrobe: Prada SS27 womenswear as one formula, a fixed skirt with everything around it moving.
+ *  Every line traces to the sources listed with it. */
+export type FormulaItem = { label: string; role: string; note: string };
+export const runwayFormula = {
+  lead: "The clearest recent formula is Prada’s Spring/Summer 2027 womenswear — the whole show was built on one equation:",
+  equation: "fixed skirt + changing top + archival shoe.",
+  items: [
+    { label: "The skirt", role: "The constant", note: "A deliberately restrained knee-length silhouette, explored in 63 variations. It’s the anchor, and everything else moves around it. Miuccia Prada said she keeps ideas on the skirt so everything above the waist stays free." },
+    { label: "The top", role: "The variable", note: "This is where the look changes character. Swapping a sweater, shirt, or bra top can completely alter how the skirt reads. On the runway that meant tiny bandeau and bralette tops, colorblock shirting with matching gem-trimmed bra tops layered over, simple V-neck sweaters, and raw-hem sweater vests." },
+    { label: "The shoe", role: "The archive", note: "The banana heel came back twenty years after its FW07 debut — most notably as an exaggerated peep-toe pump in Prada’s brushed black leather." },
+    { label: "The odd detail", role: "The twist", note: "Skirts were wrapped around arms or shoulders, with tiny matching coin purses clipped on, in banana yellow and turquoise. Mini bags also hung at the collarbone on silk bra tops." },
+    { label: "The finish", role: "The face", note: "A fresh, even, luminous complexion with a soft natural finish, plus matte brick-pink lips." },
+  ] satisfies FormulaItem[],
+  everyday: "A knee-length skirt you love, a top that changes its mood (bralette for night, V-neck sweater for day), one oddly shaped heel, and a car coat for when it gets chilly.",
+  tieIn: "It’s also the same idea as the lead story: one fixed silhouette, everything around it shifting — on the runway and in the soundtrack.",
+  sources: [
+    { title: "Prada SS27 show notes — Prada", url: "https://www.prada.com/ch/en/pradasphere/fashion-shows/2027/ss-womenswear.html" },
+    { title: "Prada Spring 2027 review — The Impression", url: "https://theimpression.com/prada-spring-2027-fashion-show-review/" },
+    { title: "Prada SS27 review — AnOther", url: "https://www.anothermag.com/fashion-beauty/17503/prada-spring-summer-2027-ss27-review-skirts" },
+    { title: "Prada Spring 2027 runway — W Magazine", url: "https://www.wmagazine.com/fashion/prada-spring-2027-runway-photos" },
+    { title: "Prada SS27 — Who What Wear", url: "https://www.whowhatwear.com/fashion/runway/prada-milan-fashion-week-spring-summer-2027" },
+    { title: "Prada SS27 show review — RUSSH", url: "https://www.russh.com/prada-ss27-show-review/" },
+  ],
+};
+
 export const featureLooks: Look[] = (songLooks[FEATURE_CAPTION] ?? []).slice(0, 3);
 export const featurePairing = songPairings[FEATURE_CAPTION] ?? "";
 
