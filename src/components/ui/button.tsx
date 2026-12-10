@@ -58,6 +58,14 @@ const buttonVariants = cva(
         dossierSolid: "rounded-none bg-foreground text-background hover:bg-[#221A20] uppercase text-[11px] tracking-[0.14em] h-11 px-5",
         broadsheet: "rounded-[2px] bg-press-cyan text-press-paper hover:bg-press-cyan-600 active:bg-press-cyan-700 text-sm leading-[1.2] h-auto px-[18px] py-2.5 [&_svg]:size-3.5 [&_svg]:fill-current",
         dossierTab: "rounded-none bg-transparent text-muted-foreground hover:text-foreground aria-selected:text-foreground border-b-2 border-transparent aria-selected:border-foreground uppercase text-[11px] tracking-[0.16em] h-auto px-0 py-3",
+        // The Editorial Home (/home): chalk paper, fig ink, hairlines. Acid lime only marks live sound and a saved want.
+        edRail: "rounded-full bg-transparent text-fig-black hover:bg-fig-black/5 [&_svg]:size-[18px]",
+        edInk: "eh-press rounded-none bg-fig-black text-chalk-white hover:bg-fig-800 uppercase text-[11px] tracking-[0.08em] px-6",
+        edPlay: "eh-press rounded-full bg-fig-black text-acid-lime shadow-[0_0_0_1px_rgba(250,249,246,0.10)] hover:scale-105 transition-[scale,translate,box-shadow] duration-500 data-[playing=true]:shadow-[0_0_24px_rgba(212,255,50,0.18)] [&_svg]:size-5 [&_svg]:fill-current",
+        edWant: "eh-press rounded-full border border-fig-950/15 bg-transparent text-fig-black hover:border-fig-black aria-pressed:border-acid-muted aria-pressed:bg-acid-lime aria-pressed:text-fig-black aria-pressed:animate-[eh-bounce_420ms_cubic-bezier(0.16,1,0.3,1)]",
+        edFeedPlay: "rounded-full border border-fig-950/15 bg-transparent text-fig-black hover:border-fig-black [&_svg]:size-3.5 [&_svg]:fill-current",
+        edDockPlay: "rounded-full bg-fig-black text-chalk-white hover:bg-fig-800 [&_svg]:size-4 [&_svg]:fill-current shrink-0",
+        edDockIcon: "rounded-full bg-transparent text-current hover:bg-current/10 [&_svg]:size-4 shrink-0",
         default: "bg-primary text-primary-foreground shadow hover:bg-primary/90",
         destructive: "bg-destructive text-destructive-foreground shadow-sm hover:bg-destructive/90",
         outline:

@@ -112,7 +112,7 @@ export function StylingNotes({ context }: { context?: { title: string; tags: str
     <div className="styling-wipe" aria-hidden="true"><span>PLAY IT. WEAR IT.</span></div>
     <header className="styling-notes-head">
       <p className="styling-kicker">Community issue / 001</p>
-      <h2 id="styling-notes-title">STYLING<br />NOTES</h2>
+      <h2 id="styling-notes-title">STYLING{" "}<br />NOTES</h2>
       <div><p>One look. One track. Your point of view.</p><Button onClick={() => openComposer()}><PenLine />Share your note</Button></div>
     </header>
     {message && <p className="styling-status" role="status">{message}</p>}
