@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { clock, deckOf, featureTrack, homeQueue, leadStory, nn, runwayFormula, spotifyUri } from "./editorial-home";
+import { clock, coverArt, deckOf, featureTrack, homeQueue, leadStory, leadTrack, nn, runwayFormula, spotifyUri } from "./editorial-home";
 
 describe("editorial home edit", () => {
   it("leads with the runway story", () => {
@@ -55,5 +55,16 @@ describe("runwayFormula", () => {
   it("cites only https sources, Prada's own show notes first", () => {
     expect(runwayFormula.sources[0]?.url).toMatch(/^https:\/\/www\.prada\.com\//);
     for (const src of runwayFormula.sources) expect(src.url).toMatch(/^https:\/\//);
+  });
+});
+
+describe("cover art", () => {
+  it("gives the lead track and every queued track a 640px Spotify cover", () => {
+    expect(leadTrack.art).toBe("https://i.scdn.co/image/ab67616d0000b27338f002a4c99afd796b565c61");
+    for (const t of homeQueue()) expect(t.art, t.title).toMatch(/^https:\/\/i\.scdn\.co\/image\/ab67616d0000b273[0-9a-f]{24}$/);
+  });
+  it("returns nothing for a link without art on file", () => {
+    expect(coverArt("https://open.spotify.com/track/0000000000000000000000")).toBeUndefined();
+    expect(coverArt("https://example.com")).toBeUndefined();
   });
 });

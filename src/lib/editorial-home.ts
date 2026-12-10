@@ -5,7 +5,7 @@ import { SAMPLER_TRACKS } from "./runway-sampler";
 import { runwayShelf, type ShelfSong } from "./runway-shelf";
 
 /** A song the home page's player can load: a shelf song, or the Shop the Sound record dressed as one. */
-export type HomeTrack = { title: string; artist: string; link: string; house: string; show: string; art?: string };
+export type HomeTrack = { title: string; artist: string; link: string; house: string; show: string; art?: string | undefined };
 
 const byId = (id: number): Story => {
   const story = stories.find(s => s.id === id);
@@ -76,13 +76,38 @@ export const runwayFormula = {
 };
 
 
-const fromShelf = (s: ShelfSong): HomeTrack => ({ title: s.title, artist: s.artist, link: s.link, house: s.house, show: s.show });
+/** 640px cover art per Spotify track id, read from Spotify's oEmbed thumbnail for each track (checked 10 Dec 2026). */
+export const COVER_ART: Readonly<Record<string, string>> = {
+  "75SqjGbzUnlQzytV5UzKER": "38f002a4c99afd796b565c61", // Madam Butterfly — Malcolm McLaren
+  "7cUViSSu09qI9n6HGrmDby": "52c12b4b52bf742b68179e12", // Bird Song — Lene Lovich
+  "4XAvUh7v5cy7I5YIewJCCR": "9e31bb2e4e063372a70d845f", // Spem in alium — The Tallis Scholars
+  "4FHSuYWyoH9EsFalVIEaOC": "8efd77d21c6c1b6b846e621d", // Sin Thetik — Plastikman
+  "7n119O1Dyg6tpqgi2GMGrO": "c959abe560ed92e88e883eae", // Narkosis / Spektre — Plastikman
+  "7pNCrChCoVAF7u3MAzLPzB": "87dd5d348020ddeefde1a8d8", // Gimme More (BFRND Remix)
+  "1JJwRgKGT07bDCllHXi3j2": "6582ae87ac9de65b4f678586", // Runway — La Femme
+  "2fdfsGuqb6SBX5ocoBWHUd": "135322c78a93ff9b1f392c3a", // The One I Love — R.E.M.
+  "1XlDNpWy8dyEljyRd0RC2J": "a0ceab8776e20d715e6b9fd2", // Losing My Edge — LCD Soundsystem
+  "7zPxIh1c3kJaNwmjdZ3GQX": "185038e768091a37433ae209", // Hello Operator — The White Stripes
+  "3JOVTQ5h8HGFnDdp4VT3MP": "7948eec521c67e76cafe30a0", // Mad World — Gary Jules
+  "5xhQOnyRJfRywbEwpkgoTy": "5ca15b4deb48ca0a9b6c9070", // Wake Up — Mad Season
+  "06yaQUWxlYOrSibtN0ffxI": "d7b6bb84bf842266e2a4b2da", // Love in E Minor — BFRND, Gustave Rudman
+};
+
+/** The 640px cover for an open.spotify.com track link, or undefined when none is on file. */
+export function coverArt(link: string): string | undefined {
+  const id = /\/track\/([A-Za-z0-9]{22})/.exec(link)?.[1];
+  const hash = id ? COVER_ART[id] : undefined;
+  return hash ? `https://i.scdn.co/image/ab67616d0000b273${hash}` : undefined;
+}
+
+const fromShelf = (s: ShelfSong): HomeTrack => ({ title: s.title, artist: s.artist, link: s.link, house: s.house, show: s.show, art: coverArt(s.link) });
 
 /** Act II's record: the lead story's show opener. Prada SS27 opened on Malcolm McLaren's 1984 "Madam Butterfly"
  *  (Prada's SS27 womenswear show notes), here the original Fans release. */
 export const leadTrack: HomeTrack = {
   title: "Madam Butterfly (Un Bel Dì Vedremo)", artist: "Malcolm McLaren",
   link: "https://open.spotify.com/track/75SqjGbzUnlQzytV5UzKER", house: "Prada", show: "Spring/Summer 2027",
+  art: coverArt("https://open.spotify.com/track/75SqjGbzUnlQzytV5UzKER"),
 };
 
 /** The player's queue: the lead story's record first, then the runway shelf (Thom Browne's featured song leading it),
