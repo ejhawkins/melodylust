@@ -1235,6 +1235,23 @@ body { margin: 0; font-family: var(--font-sans); overflow-x: clip; }
 .wish-remove { color: var(--muted-foreground); align-self: start; padding: 4px; }
 .wish-remove svg { width: 14px; height: 14px; }
 .wish-remove:hover { color: var(--foreground); }
+/* A reader's own piece: an optional photo, shrunk and kept on the device, shown beside the piece in the list. */
+.wish-photo { grid-column: 1 / -2; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; }
+.wish-photo-pick { position: relative; display: inline-flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 18px; border: 1px dashed var(--border); cursor: pointer; font-family: var(--font-editorial); font-size: 15px; color: var(--foreground); transition: border-color .2s ease; }
+.wish-photo-pick:hover, .wish-photo-pick:focus-within { border-color: var(--foreground); border-style: solid; }
+.wish-photo-pick svg { width: 18px; height: 18px; flex-shrink: 0; }
+.wish-photo-pick input { position: absolute; inset: 0; opacity: 0; cursor: pointer; width: 100%; }
+.wish-photo-pick:focus-within { outline: 2px solid var(--foreground); outline-offset: 2px; }
+.wish-photo-preview { position: relative; margin: 0; width: 72px; aspect-ratio: 4 / 5; border: 1px solid var(--border); }
+.wish-photo-preview img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.wish-photo-preview button { position: absolute; top: -12px; right: -12px; width: 32px; height: 32px; display: grid; place-items: center; border-radius: 999px; background: var(--foreground); color: var(--background); }
+.wish-photo-preview button::before { content: ""; position: absolute; inset: -6px; } /* 44px tap area */
+.wish-photo-preview button svg { width: 14px; height: 14px; }
+.wish-photo-note { margin: 0; font-size: 12px; color: var(--muted-foreground); }
+.wish-form-status { grid-column: 1 / -1; margin: 0; font-family: var(--font-editorial); font-style: italic; font-size: 14px; }
+.wish-form > button[type="submit"] { grid-column: -2 / -1; }
+.wish-list li[data-photo] { grid-template-columns: 34px 64px 1fr auto; }
+.wish-thumb { width: 64px; aspect-ratio: 4 / 5; height: auto; object-fit: cover; border: 1px solid var(--border); background: var(--muted); }
 .wish-export { display: flex; gap: 12px; flex-wrap: wrap; justify-content: flex-end; margin-top: 36px; }
 .shop-save { margin-left: 10px; width: 26px; height: 26px; border: 1px solid var(--border); border-radius: 999px; font-size: 15px; line-height: 1; flex-shrink: 0; }
 .shop-save:hover { border-color: var(--foreground); }
@@ -1242,8 +1259,9 @@ body { margin: 0; font-family: var(--font-sans); overflow-x: clip; }
   .wish-form { grid-template-columns: 1fr 1fr; }
   .wish-kind { grid-column: 1 / -1; }
   .wish-grid { grid-template-columns: 1fr; gap: 40px; }
+  .wish-photo { grid-column: 1 / -1; }
 }
-@media (max-width: 560px) { .wishlist { padding: 52px 0 48px; } .wish-form { grid-template-columns: 1fr; } .wish-export { justify-content: stretch; } .wish-export > * { flex: 1; } }
+@media (max-width: 560px) { .wishlist { padding: 52px 0 48px; } .wish-form { grid-template-columns: 1fr; } .wish-form > button[type="submit"] { grid-column: 1 / -1; } .wish-list li[data-photo] { grid-template-columns: 28px 56px 1fr auto; } .wish-thumb { width: 56px; } .wish-export { justify-content: stretch; } .wish-export > * { flex: 1; } }
 
 
 /* Artist directory: editorial rules and readable touch targets in the profile dialog. */
@@ -4858,7 +4876,7 @@ input::placeholder, textarea::placeholder { color: color-mix(in oklab, var(--col
 .eh .want-song-toggle, .eh .want-song-toggle[aria-expanded="true"] { border-radius: 0; background: transparent; border-color: rgba(20, 7, 19, .2); color: var(--color-ink-mark); font-family: var(--font-isidora); letter-spacing: var(--tracking-kicker); }
 .eh .want-song-toggle[aria-expanded="true"] { background: var(--color-ink-mark); border-color: var(--color-ink-mark); color: var(--color-chalk-white); }
 .eh .wishlist .want-add { border: 1px solid rgba(20, 7, 19, .2); color: var(--color-ink-mark); font-family: var(--font-isidora); font-size: 11px; text-transform: uppercase; letter-spacing: var(--tracking-kicker); }
-.eh .wishlist .want-primary, .eh .wishlist .want-playlist-export { background: var(--color-ink-mark); color: var(--color-chalk-white); border-radius: 0; font-family: var(--font-isidora); font-size: 11px; text-transform: uppercase; letter-spacing: var(--tracking-kicker); }
+.eh .wishlist .want-primary, .eh .wishlist .want-playlist-export, .eh .wishlist .wish-form > button[type="submit"] { background: var(--color-ink-mark); color: var(--color-chalk-white); border-radius: 0; font-family: var(--font-isidora); font-size: 11px; text-transform: uppercase; letter-spacing: var(--tracking-kicker); }
 .eh .wishlist .want-primary:hover, .eh .wishlist .want-playlist-export:hover { background: var(--color-ink-body); }
 .eh .want-look-image, .eh .want-look-products button { border-color: rgba(20, 7, 19, .08); }
 .eh .want-look-image > span { background: var(--color-chalk-white); color: var(--color-ink-muted); }
