@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { featuredNote, HOUSE_NOTE, SAMPLE_STYLING_NOTE } from './featured-note';
+import { featuredNote, HOUSE_NOTE, SAMPLE_STYLING_NOTE, SAMPLE_WISH } from './featured-note';
 import type { StylingNoteView } from './styling-notes.functions';
 
 const note = (over: Partial<StylingNoteView> = {}): StylingNoteView => ({
@@ -58,5 +58,15 @@ describe('SAMPLE_STYLING_NOTE', () => {
     expect(SAMPLE_STYLING_NOTE.photo_urls[0]).toMatch(/^https:\/\/images\.unsplash\.com\//);
     expect(SAMPLE_STYLING_NOTE.photo_alts[0]).toBeTruthy();
     expect(SAMPLE_STYLING_NOTE.song_track).toBeTruthy();
+  });
+});
+
+describe('SAMPLE_WISH', () => {
+  it('is a labelled sample piece with a described photo and no shop link', () => {
+    expect(SAMPLE_WISH.kind).toBe('piece');
+    expect(SAMPLE_WISH.from).toMatch(/^Sample/);
+    expect(SAMPLE_WISH.link).toBe('');
+    expect(SAMPLE_WISH.image).toMatch(/^https:\/\/images\.unsplash\.com\//);
+    expect(SAMPLE_WISH.alt).toBeTruthy();
   });
 });

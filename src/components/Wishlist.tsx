@@ -5,6 +5,7 @@ import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/compone
 import { addWish, exportWishlist, removeWish, updateWish, useWishlist, type WishItem } from "@/lib/wishlist";
 import { isUploadedPhoto, shrinkPhoto } from "@/lib/upload-photo";
 import { ProductLinkPaste } from "./ProductLinkPaste";
+import type { SAMPLE_WISH } from "@/lib/featured-note";
 import { renderShareCard, shareOrDownload, SHARE_SIZES, type ShareFormat } from "@/lib/share-card";
 import { searchTrackedEditorialEvidence } from "@/lib/melodylust.functions";
 import tailoring from "@/assets/editorial-pick-1.jpg";
@@ -29,7 +30,8 @@ function photoSource(product: { image: string; link?: string }) {
 }
 type TrackerResponse = Awaited<ReturnType<typeof searchTrackedEditorialEvidence>>;
 
-export function Wishlist() {
+/** `sample`: a labelled example piece shown while the Pieces column is empty (the Editorial Home passes one). */
+export function Wishlist({ sample }: { sample?: typeof SAMPLE_WISH } = {}) {
   const items = useWishlist();
   const nextRow = useRef(4);
   const returnToRotation = useRef(false);
@@ -113,7 +115,20 @@ export function Wishlist() {
     const list = items.filter(i => i.kind === k);
     return <div className="wish-col">
       <h3 className="wish-col-title">{title} <span>{String(list.length).padStart(2, "0")}</span></h3>
-      {list.length === 0 ? <p className="wish-empty">{empty}</p> : <ol className="wish-list">{list.map((i, n) => <li key={i.id} data-photo={Boolean(i.image) || undefined}>
+      {list.length === 0 ? k === "piece" && sample ? <ol className="wish-list wish-list--sample" aria-label="Sample piece">
+        <li data-photo data-sample>
+          <span className="wish-num">00</span>
+          <img className="wish-thumb" src={sample.image} alt={sample.alt} width={64} height={80} loading="lazy" />
+          <div className="wish-body">
+            <span className="wish-sample-tag">Sample · Photo: Unsplash</span>
+            <p className="wish-name">{sample.name}</p>
+            <p className="wish-meta">{sample.detail}</p>
+            <p className="wish-sample-note">{sample.note}</p>
+            <p className="wish-sample-hint">{empty}</p>
+          </div>
+          <button type="button" className="wish-sample-keep" onClick={() => { const { alt: _alt, ...wish } = sample; addWish(wish); }} aria-label={`Keep the sample ${sample.name} on your Want List`}><Plus aria-hidden="true" />Keep it</button>
+        </li>
+      </ol> : <p className="wish-empty">{empty}</p> : <ol className="wish-list">{list.map((i, n) => <li key={i.id} data-photo={Boolean(i.image) || undefined}>
         <span className="wish-num">{String(n + 1).padStart(2, "0")}</span>
         {i.image && <img className="wish-thumb" src={i.image} alt={isUploadedPhoto(i.image) ? `Your photo of ${i.name}` : i.name} width={64} height={80} loading="lazy" />}
         <div className="wish-body">

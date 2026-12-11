@@ -60,3 +60,17 @@ export function featuredNote(notes: readonly StylingNoteView[] | null | undefine
     fromReaders: true,
   };
 }
+
+/** The Editorial Home's sample Want List piece, shown (labelled as a sample) while the reader's Pieces column is empty.
+ *  It is Section 02's skirt, so the sample, the carousel and the sample Styling Note tell one story. */
+export const SAMPLE_WISH = {
+  kind: "piece" as const,
+  name: "Narrow knee-length skirt in soft yellow",
+  detail: "Inspired by Prada SS27",
+  link: "",
+  note: "The constant in the SS27 formula: keep the skirt, change the top.",
+  from: "Sample · Shop the sound",
+  image: "https://images.unsplash.com/photo-1644389983031-033b450acb58?auto=format&fit=crop&w=800&h=1000&q=80",
+  alt: "Woman in a floral shirt and pale yellow knee-length pencil skirt against a yellow wall",
+};
+

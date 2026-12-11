@@ -1251,6 +1251,15 @@ body { margin: 0; font-family: var(--font-sans); overflow-x: clip; }
 .wish-form-status { grid-column: 1 / -1; margin: 0; font-family: var(--font-editorial); font-style: italic; font-size: 14px; }
 .wish-form > button[type="submit"] { grid-column: -2 / -1; }
 .wish-list li[data-photo] { grid-template-columns: 34px 64px 1fr auto; }
+/* The Editorial Home's sample piece: dashed, labelled, and gone once the reader saves a piece of their own. */
+.wish-list--sample li { border: 1px dashed var(--border); padding: 18px 16px; }
+.wish-sample-tag { display: inline-block; margin-bottom: 6px; padding: 3px 8px; border: 1px solid currentColor; font-family: var(--font-isidora); font-weight: 500; font-size: 10px; letter-spacing: .14em; text-transform: uppercase; opacity: .7; }
+.wish-sample-note { margin: 10px 0 0; padding-left: 12px; border-left: 1px solid var(--border); font-family: var(--font-editorial); font-style: italic; font-size: 14px; }
+.wish-sample-hint { margin: 12px 0 0; font-size: 12px; color: var(--muted-foreground); }
+.wish-sample-keep { align-self: start; display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 14px; border: 1px solid var(--border); background: transparent; color: inherit; font-family: var(--font-isidora); font-size: 11px; letter-spacing: .12em; text-transform: uppercase; cursor: pointer; }
+.wish-sample-keep:hover { border-color: currentColor; background: #D4FF32; color: #0B040B; }
+.wish-sample-keep svg { width: 14px; height: 14px; }
+@media (max-width: 560px) { .wish-list.wish-list--sample li[data-photo] { grid-template-columns: 56px minmax(0, 1fr); } .wish-list--sample .wish-num { display: none; } .wish-sample-keep { grid-column: 1 / -1; justify-content: center; } }
 .wish-thumb { width: 64px; aspect-ratio: 4 / 5; height: auto; object-fit: cover; border: 1px solid var(--border); background: var(--muted); }
 /* Paste a product link: the store's own name, brand, price and photo, committed straight to the Want List.
    Hairlines and type follow the surrounding ink; acid lime marks a piece that's saved. */

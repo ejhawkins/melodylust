@@ -7,7 +7,7 @@ import { StyleSearch } from "@/components/StyleSearch";
 import { FashionMusicSearch } from "@/components/FashionMusicSearch";
 import { StyleProfileQuiz } from "@/components/StyleProfileQuiz";
 import { StylingNotes } from "@/components/StylingNotes";
-import { SAMPLE_STYLING_NOTE } from "@/lib/featured-note";
+import { SAMPLE_STYLING_NOTE, SAMPLE_WISH } from "@/lib/featured-note";
 import { StoryDialog } from "@/components/StoryDialog";
 import { Wishlist } from "@/components/Wishlist";
 import { EditorialPlayer, PlayerDock } from "@/components/editorial/EditorialPlayer";
@@ -60,7 +60,7 @@ function EditorialHome() {
       </section>
       <div className="eh-desk-tools">
         <StyleSearch profile={profile} onEditProfile={() => setQuiz(true)} />
-        <Wishlist />
+        <Wishlist sample={SAMPLE_WISH} />
         <StylingNotes sample={SAMPLE_STYLING_NOTE} />
       </div>
       <ActPassage />
