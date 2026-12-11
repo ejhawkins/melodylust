@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { featuredNote, HOUSE_NOTE } from './featured-note';
+import { featuredNote, HOUSE_NOTE, SAMPLE_STYLING_NOTE } from './featured-note';
 import type { StylingNoteView } from './styling-notes.functions';
 
 const note = (over: Partial<StylingNoteView> = {}): StylingNoteView => ({
@@ -46,5 +46,17 @@ describe('featuredNote', () => {
 
   it('leaves the photo to the page when a note has none that loaded', () => {
     expect(featuredNote([note({ photo_urls: [''] })])).toMatchObject({ image: null, alt: 'Camel coat, loud headphones' });
+  });
+});
+
+describe('SAMPLE_STYLING_NOTE', () => {
+  it('is a house look, not a reader, with one described photo and a song', () => {
+    expect(SAMPLE_STYLING_NOTE.author_display_name).toBe('Melody Lust stylist');
+    expect(SAMPLE_STYLING_NOTE.owner_id).toBe('');
+    expect(SAMPLE_STYLING_NOTE.kind).toBe('look');
+    expect(SAMPLE_STYLING_NOTE.photo_urls).toHaveLength(1);
+    expect(SAMPLE_STYLING_NOTE.photo_urls[0]).toMatch(/^https:\/\/images\.unsplash\.com\//);
+    expect(SAMPLE_STYLING_NOTE.photo_alts[0]).toBeTruthy();
+    expect(SAMPLE_STYLING_NOTE.song_track).toBeTruthy();
   });
 });

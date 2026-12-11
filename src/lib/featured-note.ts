@@ -23,6 +23,21 @@ export const HOUSE_NOTE: FeaturedNote = {
   fromReaders: false,
 };
 
+/** The Editorial Home's sample Styling Note, shown (and labelled as a sample) until a reader's note is approved.
+ *  Written by the house, not a reader: it pairs Section 02's Prada SS27 formula with the lead story's opener. */
+export const SAMPLE_STYLING_NOTE: StylingNoteView = {
+  id: "sample-prada-ss27", owner_id: "", status: "approved", kind: "look", topic: "", extra_notes: "",
+  author_display_name: "Melody Lust stylist",
+  title: "One skirt, every mood",
+  styling_idea: "Keep the skirt still: a narrow, knee-length one in a soft yellow. Change only the top. A striped-trim V-neck for the office, a bra top under an open shirt for the night. Black pumps both times, and one odd detail, like a tiny bag held instead of carried.",
+  tags: ["Prada SS27", "pencil skirt", "day to night"],
+  song_artist: "Malcolm McLaren", song_track: "Madam Butterfly (Un Bel Dì Vedremo)",
+  song_reason: "Prada opened SS27 on it: opera over a drum machine, the same old-meets-new trick as a 2007 heel with a 2027 top.",
+  photo_paths: [], photo_alts: ["Woman in a floral shirt and pale yellow knee-length pencil skirt against a yellow wall"],
+  photo_urls: ["https://images.unsplash.com/photo-1644389983031-033b450acb58?auto=format&fit=crop&w=800&h=1000&q=80"],
+  rejection_reason: null, reviewed_at: null, reviewed_by: null, created_at: "2026-12-11T00:00:00Z", updated_at: "2026-12-11T00:00:00Z",
+};
+
 const QUOTE_MAX = 150;
 
 /** Cut long ideas at a word boundary so the quote fits the card. */
