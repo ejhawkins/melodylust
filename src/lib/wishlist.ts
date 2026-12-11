@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 
-/** image: the provider's own product photo (Farfetch), kept so the Want List can preview real pieces. */
+/** image: the provider's own product photo (Farfetch), kept so the Want List can preview real pieces, or the
+ *  reader's own uploaded photo as a small JPEG data URL (see upload-photo), which never leaves the device. */
 export type WishItem = { id: string; kind: "piece" | "song"; name: string; detail: string; link: string; note: string; from?: string; image?: string };
 const KEY = "ml-wishlist";
 const EVT = "ml-wishlist-change";
@@ -8,9 +9,12 @@ const EVT = "ml-wishlist-change";
 function read(): WishItem[] {
   try { return JSON.parse(window.localStorage.getItem(KEY) ?? "[]") as WishItem[]; } catch { return []; }
 }
+/** Saves the list; false when device storage refused it (full, or unavailable). */
 function write(items: WishItem[]) {
-  try { window.localStorage.setItem(KEY, JSON.stringify(items)); } catch { /* storage unavailable */ }
+  let ok = true;
+  try { window.localStorage.setItem(KEY, JSON.stringify(items)); } catch { ok = false; /* storage full or unavailable */ }
   window.dispatchEvent(new Event(EVT));
+  return ok;
 }
 
 // Fired on every save attempt, so the live Want List card can say what was added (or already there).
@@ -18,12 +22,14 @@ const ADDED = "ml-wish-added";
 export type WishAdded = { item: WishItem; duplicate: boolean };
 const announce = (detail: WishAdded) => window.dispatchEvent(new CustomEvent<WishAdded>(ADDED, { detail }));
 
+/** Saves an item; false when it is already on the list or device storage is full. */
 export function addWish(item: Omit<WishItem, "id">) {
   const items = read();
   const existing = items.find(i => i.kind === item.kind && i.name === item.name && i.from === item.from);
   if (existing) { announce({ item: existing, duplicate: true }); return false; }
   const added = { ...item, id: `${Date.now()}-${Math.random().toString(36).slice(2, 7)}` };
-  write([...items, added]);
+  // Device storage full (a few large uploaded photos can fill it): nothing was saved, so say nothing was added.
+  if (!write([...items, added])) return false;
   announce({ item: added, duplicate: false });
   return true;
 }
