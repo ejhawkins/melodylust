@@ -539,6 +539,49 @@ body { margin: 0; font-family: var(--font-sans); overflow-x: clip; }
 .artist-song-results .stylus-song-head .artist-song-artist { opacity: 1; color: var(--foreground); }
 .artist-song-results .artist-song-release { color: var(--muted-foreground); }
 .artist-song-results .stylus-song-reasons { margin: 8px 0 0; padding: 0; list-style: none; font-family: var(--font-body); font-size: 12px; color: var(--muted-foreground); }
+/* Sound-tuned wardrobe: genre-matched Farfetch pieces under an artist's top songs. Hairlines and type take the
+   surrounding ink (currentColor) so the drawer reads on chalk and on dark panels; acid lime marks saved only. */
+.genre-wardrobe { --gw-hair: color-mix(in oklab, currentColor 16%, transparent); margin-top: 28px; padding-top: 20px; border-top: 1px solid var(--gw-hair); }
+.genre-wardrobe-head { display: grid; gap: 6px; margin-bottom: 18px; }
+.genre-wardrobe-kicker { font-family: var(--font-isidora); font-weight: 500; font-size: 11px; line-height: 1.3; letter-spacing: .14em; text-transform: uppercase; opacity: .72; }
+.genre-wardrobe-deck { margin: 0; font-family: var(--font-bodoni); font-style: italic; font-size: clamp(19px, 1.8vw, 26px); line-height: 1.15; letter-spacing: -.01em; text-wrap: balance; }
+.genre-wardrobe-grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: minmax(0, 1.3fr) repeat(3, minmax(0, 1fr)); gap: clamp(12px, 1.6vw, 24px); align-items: start; }
+.genre-wardrobe-card { position: relative; display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.genre-wardrobe-card:nth-child(even) { margin-top: clamp(16px, 2.4vw, 40px); }
+.genre-wardrobe-frame { position: relative; display: block; aspect-ratio: 4 / 5; overflow: hidden; border: 1px solid var(--gw-hair); background: color-mix(in oklab, currentColor 6%, transparent); margin-bottom: 8px; }
+.genre-wardrobe-frame::after { content: ""; position: absolute; inset: 0; pointer-events: none; opacity: .08; mix-blend-mode: multiply;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
+.genre-wardrobe-frame img { display: block; width: 100%; height: 100%; object-fit: cover; transition: scale .5s cubic-bezier(.22, 1, .36, 1); }
+.genre-wardrobe-frame:hover img, .genre-wardrobe-frame:focus-visible img { scale: 1.05; }
+.genre-wardrobe-frame:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
+.genre-wardrobe-no { position: absolute; left: 0; bottom: 0; z-index: 1; padding: 6px 8px 4px; background: #0B040B; font-family: var(--font-hammer); font-size: 18px; line-height: 1; letter-spacing: .04em; color: #FAF9F6; }
+.genre-wardrobe-want { position: absolute; right: 8px; top: 8px; z-index: 2; display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 14px; border-radius: 999px; border: 1px solid rgba(11, 4, 11, .14); background: rgba(250, 249, 246, .92); color: #0B040B; font-family: var(--font-isidora); font-weight: 500; font-size: 11px; letter-spacing: .08em; text-transform: uppercase; cursor: pointer; backdrop-filter: blur(6px); transition: background-color .25s ease, color .25s ease, scale .2s ease; }
+.genre-wardrobe-want svg { width: 14px; height: 14px; }
+.genre-wardrobe-want:hover { background: #FAF9F6; }
+.genre-wardrobe-want:active { scale: .96; }
+.genre-wardrobe-want[data-saved="true"] { background: #D4FF32; border-color: #D4FF32; color: #0B040B; font-weight: 600; box-shadow: 0 0 18px rgba(212, 255, 50, .35); }
+.genre-wardrobe-want:focus-visible { outline: 2px solid #0B040B; outline-offset: 2px; }
+.genre-wardrobe-house { font-family: var(--font-isidora); font-weight: 500; font-size: 11px; letter-spacing: .12em; text-transform: uppercase; opacity: .65; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.genre-wardrobe-name { font-family: var(--font-bodoni); font-weight: 400; font-size: 15px; line-height: 1.25; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.genre-wardrobe-name::first-letter { text-transform: uppercase; }
+.genre-wardrobe-price { font-family: var(--font-isidora); font-size: 12px; font-variant-numeric: tabular-nums; letter-spacing: .02em; opacity: .8; }
+.genre-wardrobe-note { margin: 16px 0 0; font-family: var(--font-isidora); font-size: 11px; line-height: 1.5; opacity: .6; }
+.genre-wardrobe-card--skeleton .genre-wardrobe-frame, .genre-wardrobe-line { background: linear-gradient(100deg, color-mix(in oklab, currentColor 5%, transparent) 30%, color-mix(in oklab, currentColor 12%, transparent) 50%, color-mix(in oklab, currentColor 5%, transparent) 70%); background-size: 220% 100%; animation: genre-wardrobe-shimmer 1.6s linear infinite; }
+.genre-wardrobe-line { display: block; height: 10px; width: 80%; margin-top: 6px; }
+.genre-wardrobe-line--short { width: 45%; }
+@keyframes genre-wardrobe-shimmer { from { background-position: 120% 0; } to { background-position: -120% 0; } }
+@media (max-width: 639px) {
+  .genre-wardrobe-grid { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-inline: 4px; padding: 0 4px 8px; margin-inline: -4px; overscroll-behavior-x: contain; scrollbar-width: none; }
+  .genre-wardrobe-grid::-webkit-scrollbar { display: none; }
+  .genre-wardrobe-card { flex: 0 0 68%; scroll-snap-align: start; }
+  .genre-wardrobe-card:nth-child(even) { margin-top: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .genre-wardrobe-frame img, .genre-wardrobe-want { transition: none; }
+  .genre-wardrobe-frame:hover img, .genre-wardrobe-frame:focus-visible img { scale: 1; }
+  .genre-wardrobe-card--skeleton .genre-wardrobe-frame, .genre-wardrobe-line { animation: none; }
+  .genre-wardrobe-grid { scroll-behavior: auto; }
+}
 .artist-song-results .stylus-song-actions { margin-top: 14px; }
 .artist-song-results .stylus-song-actions > * { min-height: 44px; border-radius: 4px; font-family: var(--font-body); font-size: 13px; letter-spacing: 0; }
 .artist-song-results .stylus-evidence-note { margin-top: 16px; font-family: var(--font-body); font-size: 12px; line-height: 1.6; color: var(--muted-foreground); }
