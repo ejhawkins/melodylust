@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { addWish, exportWishlist, removeWish, updateWish, useWishlist, type WishItem } from "@/lib/wishlist";
 import { isUploadedPhoto, shrinkPhoto } from "@/lib/upload-photo";
+import { ProductLinkPaste } from "./ProductLinkPaste";
 import { renderShareCard, shareOrDownload, SHARE_SIZES, type ShareFormat } from "@/lib/share-card";
 import { searchTrackedEditorialEvidence } from "@/lib/melodylust.functions";
 import tailoring from "@/assets/editorial-pick-1.jpg";
@@ -20,6 +21,12 @@ const previewLooks: EditLook[] = [
   { id: "tailoring", real: false, title: "The sharp entrance", note: "Tailoring, a sculptural heel and a soft suede accent.", products: [{ name: "Tiger-print tailoring", image: tailoring }, { name: "Sculptural heel", image: heel }, { name: "Suede accent", image: suede }] },
   { id: "after-dark", real: false, title: "After the last track", note: "Patent shine, fluid silk and a little silver.", products: [{ name: "Patent accessory", image: patent }, { name: "Silk layer", image: silk }, { name: "Silver accent", image: silver }] },
 ];
+/** Where a saved photo came from, for the look card's corner label. */
+function photoSource(product: { image: string; link?: string }) {
+  if (isUploadedPhoto(product.image)) return "Your photo";
+  try { const host = new URL(product.link ?? "").hostname.replace(/^www\./, ""); return /farfetch\./.test(host) || !host ? "Via Farfetch" : `Via ${host}`; }
+  catch { return "Via Farfetch"; }
+}
 type TrackerResponse = Awaited<ReturnType<typeof searchTrackedEditorialEvidence>>;
 
 export function Wishlist() {
@@ -154,7 +161,7 @@ export function Wishlist() {
       <div className="want-section-label"><h3 id="want-output-heading">II. Output / {signals.length ? "Your editorial edit" : yourLooks.length ? "Your edit" : "Preview edit"}</h3><span>02 looks</span></div>
       <div className="want-output-grid">
         {looks.map((look, index) => <article className="want-look" key={look.id} data-real={look.real}>
-          <button type="button" className="want-look-image" onClick={() => setSelectedLook(look)} aria-label={`View ${look.title} pieces`}><img src={look.products[0]!.image} alt={look.real ? look.products[0]!.name : `${look.products[0]!.name} product placeholder`} loading="lazy" onError={look.real ? () => brokenPhoto(look.products[0]!.image) : undefined} /><span>{look.real ? isUploadedPhoto(look.products[0]!.image) ? "Your photo" : "Via Farfetch" : "Product placeholder"}</span><ArrowUpRight aria-hidden="true" /></button>
+          <button type="button" className="want-look-image" onClick={() => setSelectedLook(look)} aria-label={`View ${look.title} pieces`}><img src={look.products[0]!.image} alt={look.real ? look.products[0]!.name : `${look.products[0]!.name} product placeholder`} loading="lazy" onError={look.real ? () => brokenPhoto(look.products[0]!.image) : undefined} /><span>{look.real ? photoSource(look.products[0]!) : "Product placeholder"}</span><ArrowUpRight aria-hidden="true" /></button>
           <div className="want-look-meta"><span>Look {String(index + 1).padStart(2, "0")}</span><span>{look.real ? "Your edit" : "Editorial preview"}</span></div>
           <h4>{look.title}</h4><p>{look.note}</p>
           <div className="want-look-products">{look.products.slice(1).map(product => <button type="button" key={product.name} onClick={() => setSelectedLook(look)} aria-label={look.real ? `View ${product.name}` : `View ${product.name} placeholder`}><img src={product.image} alt={product.name} loading="lazy" onError={look.real ? () => brokenPhoto(product.image) : undefined} /></button>)}</div>
@@ -171,6 +178,7 @@ export function Wishlist() {
     </section>
     <section className="want-saved" aria-label="Saved edit">
     <div className="want-section-label"><h3>III. Saved / My Edit</h3><span>{items.length} saved</span></div>
+    <ProductLinkPaste />
     <details className="want-custom"><summary><Plus aria-hidden="true" />Add your own piece or song</summary>
     <form className="wish-form" onSubmit={submit}>
       <div className="wish-kind" role="radiogroup" aria-label="What are you adding?">
@@ -195,7 +203,7 @@ export function Wishlist() {
     </form>
     </details>
     <div className="wish-grid">
-      {col("piece", "Pieces", "Tap the bag on a featured song to save pieces here, or add your own piece with a photo above.")}
+      {col("piece", "Pieces", "Paste a product link above, tap the bag on a featured song, or add your own piece with a photo.")}
       {col("song", "Saved tracks", "No saved tracks yet.")}
     </div>
     <div className="wish-export">
