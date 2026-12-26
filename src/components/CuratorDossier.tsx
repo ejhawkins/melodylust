@@ -246,7 +246,7 @@ function SavesRows({ signals }: { signals: TasteSignals }) {
 function DnaPanel({ dna, signals, onRecalibrate }: { dna: ReturnType<typeof styleDna>; signals: TasteSignals; onRecalibrate: () => void }) {
   if (dna.empty) return <div className="dossier-empty">
     <h2>No Style DNA yet.</h2>
-    <p>Take the style quiz and Stylist AI will read your genres, palette and fits into every search.</p>
+    <p>Take the style quiz and Stylust will read your genres, palette and fits into every search.</p>
     <SavesRows signals={signals} />
     <Button variant="dossierSolid" onClick={onRecalibrate}>Take the style quiz</Button>
   </div>;

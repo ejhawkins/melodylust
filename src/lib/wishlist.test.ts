@@ -12,6 +12,12 @@ describe('addWish', () => {
     expect(stored()).toMatchObject([{ name: 'Vintage black wool coat', image: 'data:image/jpeg;base64,AAAA' }]);
   });
 
+  it('finds a pick saved back when Stylust was called Stylist AI', () => {
+    window.localStorage.setItem('ml-wishlist', JSON.stringify([{ ...coat, id: '1', from: 'Stylist AI' }]));
+    expect(addWish({ ...coat, from: 'Stylust' })).toBe(false);
+    expect(stored()).toHaveLength(1);
+  });
+
   it('says nothing was added when device storage is full', () => {
     const heard = vi.fn();
     const stop = onWishAdded(heard);

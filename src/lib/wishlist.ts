@@ -7,7 +7,8 @@ const KEY = "ml-wishlist";
 const EVT = "ml-wishlist-change";
 
 function read(): WishItem[] {
-  try { return JSON.parse(window.localStorage.getItem(KEY) ?? "[]") as WishItem[]; } catch { return []; }
+  // Stylust was called Stylist AI: pieces saved under the old name read as the new one, so saving one again finds it.
+  try { return (JSON.parse(window.localStorage.getItem(KEY) ?? "[]") as WishItem[]).map(i => (i.from === "Stylist AI" ? { ...i, from: "Stylust" } : i)); } catch { return []; }
 }
 /** Saves the list; false when device storage refused it (full, or unavailable). */
 function write(items: WishItem[]) {
