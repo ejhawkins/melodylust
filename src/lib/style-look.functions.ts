@@ -23,7 +23,7 @@ export const styleLook = createServerFn({ method: 'POST' })
       const { result } = createResponsesCall(getRequest(), {
         baseURL: 'https://api.openai.com/v1',
         apiKey,
-        model: process.env['MELODYLUST_STYLE_MODEL'] || 'gpt-5-mini',
+        model: process.env['MELODYLUST_STYLE_MODEL'] || 'gpt-6.1-terra',
       }, [{ role: 'user', content: JSON.stringify(data) }], STYLE_LOOK_PROMPT);
       const notes = readStyleNotes(JSON.parse(await result.text));
       if (!notes) return { notes: null, error: "The style notes came back incomplete. Please try again." };
