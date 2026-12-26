@@ -197,7 +197,7 @@ export function SharedSong({ song: given, list }: { song: Song | null; list?: So
       <p className="sg-house" aria-hidden={!runway}><Halves name={poster} /></p>
       {given ? <div className="sg-sleeve">
         <span className="sg-disc" aria-hidden><i /></span>
-        {song.art ? <img src={song.art} alt={`Album art for ${song.title}${song.artist && ` by ${song.artist}`}`} width={640} height={640} />
+        {song.art ? <img src={song.art} alt={song.artist ? `Album art for ${song.title} by ${song.artist}` : `Album art for ${song.of ?? song.title}`} width={640} height={640} />
           : <span className="sg-blank" aria-hidden style={{ "--lines": sleeveLines(song.title).length } as CSSProperties}>{sleeveLines(song.title).map((line, i) => <SleeveLine key={`${line}${i}`} line={line} />)}</span>}
       </div> : <div className="sg-hang"><OutfitRail pieces={clothes} /></div>}
       <div className="sg-foot">
@@ -211,7 +211,7 @@ export function SharedSong({ song: given, list }: { song: Song | null; list?: So
             <div className="sg-time"><span>{clock(at)}</span><span>{waiting ? "Loading" : durationMs ? clock(durationMs) : ""}</span></div>
           </div>
           <Button ref={big} variant="edDisc" size="round" className="sg-play" aria-label={label} onClick={player.press}>{icon}</Button>
-        </div> : given && <a className="sg-find" href={song.url} target="_blank" rel="noopener noreferrer">Find it on Spotify <ArrowUpRight aria-hidden /></a>}
+        </div> : given && <a className="sg-find" href={song.apple ?? song.url} target="_blank" rel="noopener noreferrer">{song.apple ? "Hear it on Apple Music" : "Find it on Spotify"} <ArrowUpRight aria-hidden /></a>}
         {!song.id ? null : player.silent
           ? <SpotifyFrame title={`${song.title} on Spotify`} src={`https://open.spotify.com/embed/track/${song.id}`} />
           : <div ref={player.host} className="sg-spotify" data-shown={player.stalled} aria-hidden={!player.stalled} inert={!player.stalled} />}

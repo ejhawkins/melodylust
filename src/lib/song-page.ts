@@ -5,7 +5,8 @@ import { homeQueue, leadStory, leadTrack, runwayFormula, splitWord, type HomeTra
 import { SAMPLER_TRACKS } from "./runway-sampler";
 import { spotifyTrackId } from "./album-art";
 
-export type SharedSong = { id: string; title: string; artist: string; art: string | null; url: string };
+/** `apple` is where a cover found on Apple Music came from, and `of` the record it belongs to. */
+export type SharedSong = { id: string; title: string; artist: string; art: string | null; url: string; apple?: string; of?: string };
 export type RunwaySong = HomeTrack & { id: string };
 
 const queue: RunwaySong[] = homeQueue().flatMap(t => { const id = spotifyTrackId(t.link); return id ? [{ ...t, id }] : []; });
@@ -54,11 +55,11 @@ export function moreRunway(id: string, count = 2): RunwaySong[] {
 }
 
 /** Where else to hear it. Only Spotify's link is the song itself; the others search for it, and say so. */
-export function elsewhere(song: Pick<SharedSong, "title" | "artist" | "url">) {
+export function elsewhere(song: Pick<SharedSong, "title" | "artist" | "url" | "apple">) {
   const q = encodeURIComponent(`${song.title} ${song.artist}`);
   return [
     { name: "Spotify", url: song.url, does: spotifyTrackId(song.url) ? "Opens the song" : "Searches for it" },
-    { name: "Apple Music", url: `https://music.apple.com/us/search?term=${q}`, does: "Searches for it" },
+    { name: "Apple Music", url: song.apple ?? `https://music.apple.com/us/search?term=${q}`, does: !song.apple ? "Searches for it" : song.artist ? "Opens the song" : "Opens the artist" },
     { name: "YouTube", url: `https://www.youtube.com/results?search_query=${q}`, does: "Searches for it" },
     { name: "YouTube Music", url: `https://music.youtube.com/search?q=${q}`, does: "Searches for it" },
   ];

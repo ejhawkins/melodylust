@@ -1,10 +1,13 @@
 // What a shared Want List link opens: the shared song page, carrying the whole list. The first song with a Spotify track is on
-// the record, the rest are a playlist to pick from, and the clothes hang underneath. The list is read from the address itself.
+// the record, the rest are a playlist to pick from, and the clothes hang underneath. The list is read from the address itself;
+// only the titles of songs that were typed in go to our server, to find their covers.
 import { useEffect, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { ArrowRight, ArrowUpRight, Play } from "lucide-react";
 import { useAlbumArt } from "@/lib/album-art";
 import { unpackList, type SharedItem } from "@/lib/shared-list";
+import { getSongCovers, MAX_COVERS } from "@/lib/song-cover.functions";
+import type { SongCover } from "@/lib/song-cover";
 import { listedSong, type SharedSong as Song } from "@/lib/song-page";
 import { pieceWord } from "@/lib/stylust-desk";
 import { Halves, SharedSong, Word } from "./SharedSong";
@@ -22,7 +25,7 @@ function PlayRow({ song, on, pick }: { song: Song; on: boolean; pick: () => void
   </>;
   return <li>{song.id
     ? <button type="button" aria-current={on || undefined} aria-label={`Play ${song.title}${song.artist && ` by ${song.artist}`}`} onClick={pick}>{inside}<Play aria-hidden /></button>
-    : <a href={song.url} target="_blank" rel="noopener noreferrer" aria-label={`Find ${song.title} on Spotify`}>{inside}<ArrowUpRight aria-hidden /></a>}</li>;
+    : <a href={song.apple ?? song.url} target="_blank" rel="noopener noreferrer" aria-label={song.apple ? `Hear ${song.title} on Apple Music` : `Find ${song.title} on Spotify`}>{inside}<ArrowUpRight aria-hidden /></a>}</li>;
 }
 
 function Piece({ piece }: { piece: SharedItem }) {
@@ -34,8 +37,26 @@ function Piece({ piece }: { piece: SharedItem }) {
   </li>;
 }
 
+/** The covers of the songs that were only typed in, by title and artist. */
+function useCovers(songs: readonly Song[]) {
+  const [covers, setCovers] = useState<ReadonlyMap<string, SongCover>>(new Map());
+  useEffect(() => {
+    const typed = songs.filter(s => !s.id).slice(0, MAX_COVERS);
+    if (!typed.length) return;
+    let live = true;
+    getSongCovers({ data: { songs: typed.map(({ title, artist }) => ({ title, artist })) } }).then(found => {
+      if (live) setCovers(new Map(found.flatMap((cover, i) => (cover ? [[keyOf(typed[i]!), cover] as const] : []))));
+    }, () => { /* the covers made of type stay */ });
+    return () => { live = false; };
+  }, []); // a new list mounts afresh
+  return covers;
+}
+const keyOf = (song: Song) => `${song.title}|${song.artist}`;
+
 function OpenList({ items }: { items: readonly SharedItem[] }) {
-  const songs = items.filter(i => i.kind === "song").map(listedSong), pieces = items.filter(i => i.kind === "piece");
+  const listed = items.filter(i => i.kind === "song").map(listedSong), covers = useCovers(listed);
+  const songs = listed.map((s): Song => { const cover = s.id ? undefined : covers.get(keyOf(s)); return cover ? { ...s, art: cover.art, apple: cover.link, of: cover.of } : s; });
+  const pieces = items.filter(i => i.kind === "piece");
   const [at, setAt] = useState(() => Math.max(0, songs.findIndex(s => s.id), songs.some(s => s.id) ? 0 : songs.findIndex(s => s.artist))); // one that plays, or else a named song
   const [picked, setPicked] = useState(0);
   const song = songs[at] ?? null, art = useAlbumArt(song && !song.art && song.id ? song.id : null);
