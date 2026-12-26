@@ -9,24 +9,19 @@ import { LookPreview } from './LookPreview';
 
 type ShopState = { status: 'loading' | 'ready' | 'none' | 'unavailable'; products: ShopProduct[] };
 
-/** Real Farfetch listings for a look: a house's signature pieces, or one match per item. Product
- *  photos are the provider's own; a card whose photo fails to load is hidden, never replaced.
- *  With `showStatus`, loading / no-match / unavailable are spelled out instead of rendering nothing. */
-export function ShopProducts({ designer, items, brands, from, title, showStatus = false, note, seed, genres = [], look }: {
-  designer: string | null; items?: string[]; from: string; title?: string; showStatus?: boolean; note?: string;
-  /** With a look (the idea's title), offers an on-request AI image of a model wearing the first piece. */
-  look?: string;
+export type ShopSearch = {
+  designer: string | null; items?: string[] | undefined;
   /** A brand per item, aligned with `items` ("Ralph Lauren" for "polo shirt"); null searches all brands. */
-  brands?: (string | null)[];
+  brands?: (string | null)[] | undefined;
   /** With a seed, each piece fetches several candidates and one is picked per artist and outfit (see product-pick). */
-  seed?: string; genres?: string[];
-}) {
+  seed?: string | undefined; genres?: string[];
+};
+/** The Farfetch search behind a look, as one answer: a house's signature pieces, or one match per item. */
+export function useShopProducts({ designer, items, brands, seed, genres = [] }: ShopSearch) {
   const [state, setState] = useState<ShopState>({ status: 'loading', products: [] });
-  const [broken, setBroken] = useState<string[]>([]);
-  const [saved, setSaved] = useState<string[]>([]);
   const query = `${designer ?? ''}|${items?.join('|') ?? ''}|${brands?.join('|') ?? ''}|${seed ?? ''}|${genres.join(',')}`;
   useEffect(() => {
-    setState({ status: 'loading', products: [] }); setBroken([]);
+    setState({ status: 'loading', products: [] });
     let current = true; // a newer artist/outfit replaces this one's answer
     const pieces = [...new Set(items ?? [])].slice(0, 4);
     const limit = seed ? CANDIDATE_POOL : 1;
@@ -52,6 +47,25 @@ export function ShopProducts({ designer, items, brands, from, title, showStatus 
     }).catch(() => { if (current) setState({ status: 'unavailable', products: [] }); });
     return () => { current = false; };
   }, [query]);
+  return { ...state, query };
+}
+
+/** Real Farfetch listings for a look: a house's signature pieces, or one match per item. Product
+ *  photos are the provider's own; a card whose photo fails to load is hidden, never replaced.
+ *  With `showStatus`, loading / no-match / unavailable are spelled out instead of rendering nothing. */
+export function ShopProducts({ designer, items, brands, from, title, showStatus = false, note, seed, genres = [], look }: {
+  designer: string | null; items?: string[]; from: string; title?: string; showStatus?: boolean; note?: string;
+  /** With a look (the idea's title), offers an on-request AI image of a model wearing the first piece. */
+  look?: string;
+  /** A brand per item, aligned with `items` ("Ralph Lauren" for "polo shirt"); null searches all brands. */
+  brands?: (string | null)[];
+  /** With a seed, each piece fetches several candidates and one is picked per artist and outfit (see product-pick). */
+  seed?: string; genres?: string[];
+}) {
+  const state = useShopProducts({ designer, items, brands, seed, genres });
+  const [broken, setBroken] = useState<string[]>([]);
+  const [saved, setSaved] = useState<string[]>([]);
+  useEffect(() => { setBroken([]); }, [state.query]);
 
   const shown = state.products.filter(product => !broken.includes(product.id));
   const heading = title ?? (items?.length ? 'Shop these pieces' : 'Shop the house');

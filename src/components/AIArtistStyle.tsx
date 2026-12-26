@@ -12,30 +12,29 @@ import type { StyleProfile } from '@/lib/style-profile';
 import { ArtistOutfitResult } from './ArtistOutfitResult';
 import { ShopProducts } from './ShopProducts';
 
-type State = { status: 'loading' } | AIStyleResponse;
+type State = { status: 'idle' } | { status: 'loading'; step: 'reading' | 'styling' } | AIStyleResponse;
 
 const preferencesOf = (profile: StyleProfile) => [...new Set([profile.color, profile.material, profile.pattern, profile.item, profile.fit, profile.details, profile.occasion, profile.season, profile.aesthetic].flat())].slice(0, 20);
 
-/** AI styling for a searched artist: evidence-backed ideas (quoting approved articles) first, then
- *  creative ones, which may draw keywords, vibes and named brands from the publication coverage,
- *  each with real catalog matches. Without AI it falls back to the rule-based outfit. */
-export function AIArtistStyle({ recommendation, articles, profile }: { recommendation: ArtistStyleRecommendation; articles: EvidenceDocument[]; profile: StyleProfile }) {
-  const artist = recommendation.artist;
-  const [state, setState] = useState<State>({ status: 'loading' });
-  const [index, setIndex] = useState(0);
+/** The AI's ideas for a searched artist, asked for once per artist, article set and taste profile. Nothing is sent while `ask` is 0; a new number asks again.
+ *  A song or genre isn't a person, so `lookUp` false skips the song and coverage searches. */
+export function useArtistIdeas(artist: { name: string; genres: string[] }, articles: EvidenceDocument[], profile: StyleProfile, { ask = 1, lookUp = true } = {}) {
+  const [state, setState] = useState<State>(ask ? { status: 'loading', step: 'reading' } : { status: 'idle' });
   const getSongs = useServerFn(lookupArtistSongs);
   const getCoverage = useServerFn(scoutArtistArticles);
   const getStyle = useServerFn(styleArtistWithAI);
   useEffect(() => {
+    if (!ask) { setState({ status: 'idle' }); return; }
     let current = true; // a newer artist replaces this one's answer
-    setState({ status: 'loading' }); setIndex(0);
+    setState({ status: 'loading', step: 'reading' });
     (async () => {
       // Same server-cached answers the song and coverage sections use, so these cost no extra API request.
-      const [songs, coverage] = await Promise.all([
+      const [songs, coverage] = !lookUp ? [[], []] : await Promise.all([
         getSongs({ data: { artist: artist.name } }).then(r => r.songs.map(s => s.title)).catch(() => []),
         getCoverage({ data: { name: artist.name } }).then(r => r.articles).catch(() => []),
       ]);
       if (!current) return;
+      setState({ status: 'loading', step: 'styling' });
       const response = await getStyle({ data: {
         artist: artist.name, genres: artist.genres.slice(0, 8), songs,
         articles: articles.slice(0, 8).map(a => ({ id: a.id, title: a.title, summary: a.summary, url: a.url })),
@@ -45,7 +44,18 @@ export function AIArtistStyle({ recommendation, articles, profile }: { recommend
       if (current) setState(response);
     })().catch(() => { if (current) setState({ status: 'unavailable', suggestions: [], provider: '' }); });
     return () => { current = false; };
-  }, [artist.name, artist.genres.join(','), articles.map(a => a.id).join(','), preferencesOf(profile).join(',')]);
+  }, [ask, lookUp, artist.name, artist.genres.join(','), articles.map(a => a.id).join(','), preferencesOf(profile).join(',')]);
+  return state;
+}
+
+/** AI styling for a searched artist: evidence-backed ideas (quoting approved articles) first, then
+ *  creative ones, which may draw keywords, vibes and named brands from the publication coverage,
+ *  each with real catalog matches. Without AI it falls back to the rule-based outfit. */
+export function AIArtistStyle({ recommendation, articles, profile }: { recommendation: ArtistStyleRecommendation; articles: EvidenceDocument[]; profile: StyleProfile }) {
+  const artist = recommendation.artist;
+  const state = useArtistIdeas(artist, articles, profile);
+  const [index, setIndex] = useState(0);
+  useEffect(() => { if (state.status === 'loading') setIndex(0); }, [state]);
 
   if (state.status !== 'ok' || !state.suggestions.length) return <>
     {state.status === 'loading' && <p role="status" className="stylus-status">Refining styling ideas for {artist.name}…</p>}
