@@ -38,9 +38,8 @@ export const featureTrack: HomeTrack = {
 export const featureAlt = "Britney Jean album art by Britney Spears";
 /** Act III's wardrobe: Prada SS27 womenswear as one formula, a fixed skirt with everything around it moving.
  *  Every line traces to the sources listed with it. */
-/** One piece of the formula, dressed for the carousel. `image` is a free-licence Unsplash photograph that stands in
- *  for the runway piece (credited on the card), `alt` describes that photograph, and `price` stays empty until a real
- *  product is chosen. */
+/** One piece of the formula. `poster` is its moving type: the big `word`, the way it moves, and `lines` of supporting
+ *  words taken from the note. `price` stays empty until a real product is chosen. */
 export type FormulaItem = {
   label: string;
   role: string;
@@ -48,20 +47,17 @@ export type FormulaItem = {
   caption: string;
   note: string;
   price?: string;
-  image: string;
-  alt: string;
-  credit: string;
+  poster: { move: "hold" | "swap" | "echo" | "swing" | "rise"; word: string; lines: readonly string[] };
 };
-const unsplash = (id: string) => `https://images.unsplash.com/photo-${id}?auto=format&fit=crop&w=800&h=1000&q=80`;
 export const runwayFormula = {
   lead: "The clearest recent formula is Prada’s Spring/Summer 2027 womenswear — the whole show was built on one equation:",
   equation: "fixed skirt + changing top + archival shoe.",
   items: [
-    { label: "The skirt", role: "The constant", designer: "Prada SS27", caption: "Knee-length and narrow, in banana yellow: the one shape Prada held still for all 63 looks.", image: unsplash("1644389983031-033b450acb58"), alt: "Woman in a floral shirt and pale yellow knee-length pencil skirt against a yellow wall", credit: "Unsplash", note: "A deliberately restrained knee-length silhouette, explored in 63 variations. It’s the anchor, and everything else moves around it. Miuccia Prada said she keeps ideas on the skirt so everything above the waist stays free." },
-    { label: "The top", role: "The variable", designer: "Prada SS27", caption: "A striped-trim V-neck: the daytime top that changes how the skirt reads.", image: unsplash("1758600433009-aea50527c937"), alt: "Woman in a navy V-neck sweater with cream stripes at the neckline", credit: "Unsplash", note: "This is where the look changes character. Swapping a sweater, shirt, or bra top can completely alter how the skirt reads. On the runway that meant tiny bandeau and bralette tops, colorblock shirting with matching gem-trimmed bra tops layered over, simple V-neck sweaters, and raw-hem sweater vests." },
-    { label: "The shoe", role: "The archive", designer: "Prada SS27", caption: "Black leather pumps on banana yellow, standing in for the heel Prada brought back from FW07.", image: unsplash("1596702874230-b5706dfb5bc7"), alt: "A pair of black leather pumps on a yellow surface", credit: "Unsplash", note: "The banana heel came back twenty years after its FW07 debut — most notably as an exaggerated peep-toe pump in Prada’s brushed black leather." },
-    { label: "The odd detail", role: "The twist", designer: "Prada SS27", caption: "A turquoise mini bag held high, the way Prada clipped tiny purses to wrapped skirts.", image: unsplash("1682031215004-161c99d5b225"), alt: "Two hands reaching up to a teal mini handbag against a green wall", credit: "Unsplash", note: "Skirts were wrapped around arms or shoulders, with tiny matching coin purses clipped on, in banana yellow and turquoise. Mini bags also hung at the collarbone on silk bra tops." },
-    { label: "The finish", role: "The face", designer: "Prada SS27", caption: "Brick, coral and red swatched side by side: the matte lip that finished the show.", image: unsplash("1631214499500-2e34edcaccfe"), alt: "Lipstick swatches in brown, peach, pink and red on a pale pink ground", credit: "Unsplash", note: "A fresh, even, luminous complexion with a soft natural finish, plus matte brick-pink lips." },
+    { label: "The skirt", role: "The constant", designer: "Prada SS27", caption: "Knee-length and narrow: the one shape Prada held still for all 63 looks.", poster: { move: "hold", word: "Skirt", lines: ["Knee-length", "restrained", "63 variations"] }, note: "A deliberately restrained knee-length silhouette, explored in 63 variations. It’s the anchor, and everything else moves around it. Miuccia Prada said she keeps ideas on the skirt so everything above the waist stays free." },
+    { label: "The top", role: "The variable", designer: "Prada SS27", caption: "Bandeau, bralette, shirt or V-neck: the piece that changes how the skirt reads.", poster: { move: "swap", word: "Top", lines: ["Bandeau", "Bralette", "Shirt", "V-neck"] }, note: "This is where the look changes character. Swapping a sweater, shirt, or bra top can completely alter how the skirt reads. On the runway that meant tiny bandeau and bralette tops, colorblock shirting with matching gem-trimmed bra tops layered over, simple V-neck sweaters, and raw-hem sweater vests." },
+    { label: "The shoe", role: "The archive", designer: "Prada SS27", caption: "The banana heel, back twenty years after its FW07 debut.", poster: { move: "echo", word: "Shoe", lines: ["FW07", "back for", "SS27"] }, note: "The banana heel came back twenty years after its FW07 debut — most notably as an exaggerated peep-toe pump in Prada’s brushed black leather." },
+    { label: "The odd detail", role: "The twist", designer: "Prada SS27", caption: "Tiny coin purses in banana yellow and turquoise, clipped to wrapped skirts.", poster: { move: "swing", word: "Odd", lines: ["detail"] }, note: "Skirts were wrapped around arms or shoulders, with tiny matching coin purses clipped on, in banana yellow and turquoise. Mini bags also hung at the collarbone on silk bra tops." },
+    { label: "The finish", role: "The face", designer: "Prada SS27", caption: "Matte brick-pink lips on a fresh, luminous complexion.", poster: { move: "rise", word: "Finish", lines: ["Fresh", "Even", "Luminous", "Matte"] }, note: "A fresh, even, luminous complexion with a soft natural finish, plus matte brick-pink lips." },
   ] satisfies FormulaItem[],
   everyday: "A knee-length skirt you love, a top that changes its mood (bralette for night, V-neck sweater for day), one oddly shaped heel, and a car coat for when it gets chilly.",
   tieIn: "It’s also the same idea as the lead story: one fixed silhouette, everything around it shifting — on the runway and in the soundtrack.",
@@ -132,3 +128,62 @@ export function clock(ms: number): string {
 
 /** Two digits for the issue's running numbers: 01, 02 … */
 export const nn = (n: number) => String(n).padStart(2, "0");
+
+/** The queue item at a running position, which may be negative or many laps round. */
+export const ringItem = (at: number, size: number) => ((at % size) + size) % size;
+
+/** How long hovering waits between flips, in ms, for a pointer `reach` across the stack (-1 to 1): unhurried beside the
+ *  pulled-out record, quick at the page edge, and null over the middle, where the stack holds still. */
+export function flipDelay(reach: number): number | null {
+  const far = Math.min(1, Math.abs(reach));
+  return far < 0.16 ? null : Math.round(640 - 440 * ((far - 0.16) / 0.84));
+}
+
+/** Where the stack comes to rest after a swipe: the nearest record, carried on by the speed of the flick (records per ms)
+ *  but never further than ten. A clear flick always turns at least one record. */
+export function swipeRest(pos: number, speed: number, from: number): number {
+  const carry = Math.max(-10, Math.min(10, speed * 220));
+  const rest = Math.round(pos + carry);
+  return rest === from && Math.abs(speed) > 0.004 ? from + Math.sign(speed) : rest;
+}
+
+/** The shortest signed step round a ring of `size` from running position `at` to item `index`. */
+export function ringStep(at: number, index: number, size: number): number {
+  const ahead = ringItem(index - at, size);
+  return ahead > size / 2 ? ahead - size : ahead;
+}
+
+/** The queue's houses in order of first appearance, with how many records each has and where its first one sits. */
+export function housesOf(queue: readonly HomeTrack[]): { house: string; count: number; first: number }[] {
+  const houses = new Map<string, { house: string; count: number; first: number }>();
+  queue.forEach((t, first) => {
+    const seen = houses.get(t.house);
+    if (seen) seen.count += 1; else houses.set(t.house, { house: t.house, count: 1, first });
+  });
+  return [...houses.values()];
+}
+
+/** Spotify's 300px rendition of a 640px cover, for the many small sleeves; other addresses pass through. */
+export const smallCover = (art: string | undefined) => art?.replace("ab67616d0000b273", "ab67616d00001e02");
+
+/** A word cut in two, for setting in two typefaces: `share` of its letters first (rounded up), then the rest. */
+export function splitWord(word: string, share = 0.5): [string, string] {
+  const cut = Math.ceil(word.length * share);
+  return [word.slice(0, cut), word.slice(cut)];
+}
+
+/** The utility rail's sound-to-style connections. Each one is a claim the journal already makes: `style` paraphrases the
+ *  intro or body of the story it opens, so nothing here says more than the article does. */
+export type SoundStyle = { sound: string; style: string; story: Story };
+export const soundStyles: SoundStyle[] = [
+  { sound: "Post-punk", style: "Long coat, buttoned collar", story: byId(16) },
+  { sound: "Grime", style: "The tracksuit", story: byId(15) },
+  { sound: "Jazz", style: "Loafers and a good lapel", story: byId(10) },
+  { sound: "Club", style: "Nylon, mesh and reflective detail", story: byId(9) },
+  { sound: "R&B", style: "Satin, cashmere, a little shine", story: byId(7) },
+  { sound: "Grunge", style: "Argyle, tartan, three belts", story: byId(2) },
+  { sound: "Synth", style: "Workwear and pockets", story: byId(17) },
+  { sound: "Hip-hop", style: "Baggy denim, fresh laces", story: byId(6) },
+  { sound: "Country", style: "Boots, denim, a loved jacket", story: byId(11) },
+  { sound: "Rock", style: "Black jacket, worn band tee", story: byId(5) },
+];

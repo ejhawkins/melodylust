@@ -10,6 +10,8 @@ type PlayerState = {
   queue: HomeTrack[];
   index: number;
   track: HomeTrack;
+  /** The era loaded from Runway Radio, or null while the player is on the runway queue. */
+  era: readonly HomeTrack[] | null;
   playing: boolean;
   positionMs: number;
   durationMs: number;
@@ -17,6 +19,8 @@ type PlayerState = {
   blocked: boolean;
   /** Plays the queue's `i`th track, or pauses/resumes it when it's already loaded. */
   play: (i: number) => void;
+  /** Plays an era's records from the first, or pauses/resumes them when they're already loaded. */
+  playEra: (tracks: readonly HomeTrack[]) => void;
   toggle: () => void;
   next: () => void;
   seek: (ms: number) => void;
@@ -30,12 +34,24 @@ export function usePlayer() {
   return player;
 }
 
+/** The player as the runway queue's own controls see it: silent while an era from Runway Radio has the player, so a
+ *  sleeve or a row never says it's playing somebody else's record. */
+export function useRunwayPlayer(): PlayerState {
+  const player = usePlayer();
+  return player.era ? { ...player, track: player.queue[player.index]!, playing: false, positionMs: 0, durationMs: 0, blocked: false } : player;
+}
+
 export function EditorialPlayer({ children }: { children: ReactNode }) {
   const queue = useMemo(() => homeQueue(), []);
   const [index, setIndex] = useState(0);
-  const track = queue[index] ?? queue[0]!;
+  const [era, setEra] = useState<{ tracks: readonly HomeTrack[]; at: number } | null>(null);
+  const track = era?.tracks[era.at] ?? queue[index] ?? queue[0]!;
   const uri = spotifyUri(track.link);
-  const advance = useCallback(() => setIndex(i => (i + 1) % queue.length), [queue.length]);
+  const inEra = era !== null;
+  const advance = useCallback(() => {
+    if (inEra) setEra(e => e && { ...e, at: (e.at + 1) % e.tracks.length });
+    else setIndex(i => (i + 1) % queue.length);
+  }, [inEra, queue.length]);
   const embed = useSpotifyEmbed(uri, advance);
   const { paused, positionMs, durationMs, stalled, failed } = embed.playback;
   // A track picked while paused starts once the embed has loaded it (the embed's own effect runs first).
@@ -51,16 +67,30 @@ export function EditorialPlayer({ children }: { children: ReactNode }) {
   const toggle = useCallback(() => {
     if (!embed.toggle() && failed) openSpotify(track);
   }, [embed, failed, openSpotify, track]);
-  const play = useCallback((i: number) => {
-    if (i === index) { toggle(); return; }
-    if (failed) { const t = queue[i]; if (t) openSpotify(t); return; }
+  /** Swaps the loaded track for `t` and plays it; `put` is what loads it. */
+  const swap = useCallback((t: HomeTrack | undefined, put: () => void) => {
+    if (!t) return;
+    if (failed) { openSpotify(t); return; }
     startPending.current = paused;
-    setIndex(i);
-  }, [index, toggle, failed, queue, openSpotify, paused]);
+    put();
+  }, [failed, openSpotify, paused]);
+  const play = useCallback((i: number) => {
+    if (!inEra && i === index) { toggle(); return; }
+    swap(queue[i], () => { setEra(null); setIndex(i); });
+  }, [inEra, index, toggle, swap, queue]);
+  const playEra = useCallback((tracks: readonly HomeTrack[]) => {
+    if (era?.tracks === tracks) { toggle(); return; }
+    swap(tracks[0], () => setEra({ tracks, at: 0 }));
+  }, [era, toggle, swap]);
+  const next = () => {
+    if (!era) { play((index + 1) % queue.length); return; }
+    const at = (era.at + 1) % era.tracks.length;
+    if (at === era.at) toggle(); else swap(era.tracks[at], () => setEra({ ...era, at }));
+  };
 
   const value: PlayerState = {
-    queue, index, track, playing: !paused, positionMs, durationMs, blocked: stalled || failed,
-    play, toggle, next: () => play((index + 1) % queue.length), seek: embed.seek,
+    queue, index, track, era: era?.tracks ?? null, playing: !paused, positionMs, durationMs, blocked: stalled || failed,
+    play, playEra, toggle, next, seek: embed.seek,
   };
   return <PlayerContext.Provider value={value}>
     {children}
@@ -75,9 +105,25 @@ export function Waveform({ playing, bars = 3, className = "" }: { playing: boole
   </span>;
 }
 
-/** The global dock: 56px on phones, 64px from tablets up, hairline progress with a lime head across its top edge. */
+/** True once the page's top area (everything down to the record stack) has scrolled off the top. The observer's root runs
+ *  far below the fold, so the stack only stops intersecting by leaving upward, even on a jump straight past it. */
+export function usePastTop() {
+  const [past, setPast] = useState(false);
+  useEffect(() => {
+    const top = document.querySelector(".eh-stack");
+    if (!top || typeof IntersectionObserver === "undefined") { setPast(true); return; }
+    const io = new IntersectionObserver(([entry]) => { if (entry) setPast(!entry.isIntersecting); }, { rootMargin: "0px 0px 1000000px 0px" });
+    io.observe(top);
+    return () => io.disconnect();
+  }, []);
+  return past;
+}
+
+/** The global dock: 56px on phones, 64px from tablets up, hairline progress with a lime head across its top edge.
+ *  It waits below the page until the top area, which has its own play button, is scrolled past. */
 export function PlayerDock() {
   const { track, playing, positionMs, durationMs, blocked, toggle, next, seek } = usePlayer();
+  const past = usePastTop();
   const share = durationMs > 0 ? Math.min(1, positionMs / durationMs) : 0;
   const scrub = (e: React.KeyboardEvent<HTMLDivElement>) => {
     if (durationMs <= 0) return;
@@ -91,7 +137,7 @@ export function PlayerDock() {
     const box = e.currentTarget.getBoundingClientRect();
     seek(((e.clientX - box.left) / box.width) * durationMs);
   };
-  return <aside className="eh-dock" aria-label="Player" data-playing={playing}>
+  return <aside className="eh-dock" aria-label="Player" data-playing={playing} data-shown={past} inert={!past}>
     <div className="eh-dock-progress" role="slider" tabIndex={0} aria-label="Playback position" aria-valuemin={0}
       aria-valuemax={Math.round(durationMs / 1000)} aria-valuenow={Math.round(positionMs / 1000)}
       aria-valuetext={`${clock(positionMs)} of ${clock(durationMs)}`} onKeyDown={scrub} onClick={click}>

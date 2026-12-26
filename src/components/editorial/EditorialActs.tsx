@@ -2,14 +2,17 @@
 // (src/data/home.ts via src/lib/editorial-home.ts); credits the journal doesn't hold stay as bracketed placeholders.
 import { Link } from "@tanstack/react-router";
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
-import { ArrowLeft, ArrowRight, Check, Pause, Play, Plus, Search } from "lucide-react";
+import { ArrowLeft, ArrowRight, ArrowUpRight, Bookmark, Check, Pause, Play, Plus, Search } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { addWish, removeWish, useWishlist } from "@/lib/wishlist";
 import { findWish } from "@/lib/listening-room";
 import { runwayRoomLink } from "@/lib/runway-shelf";
-import { clock, deckOf, featureAlt, featureTrack, leadStory, nn, portraitStory, quoteStory, runwayFormula, type FormulaItem } from "@/lib/editorial-home";
+import { clock, deckOf, featureAlt, featureTrack, leadStory, nn, portraitStory, quoteStory, runwayFormula, soundStyles, splitWord, type FormulaItem } from "@/lib/editorial-home";
 import type { Story } from "@/data/home";
-import { usePlayer, Waveform } from "./EditorialPlayer";
+import { CoverForm } from "./CoverForm";
+import { KineticPiece } from "./KineticPiece";
+import { usePastTop, usePlayer, useRunwayPlayer, Waveform } from "./EditorialPlayer";
+import { useDockingMark } from "./dockingMark";
 
 /** A 12px magnetic pull toward the pointer, for fine pointers that haven't asked for reduced motion. */
 function useMagnet<T extends HTMLElement>() {
@@ -37,31 +40,91 @@ function useMagnet<T extends HTMLElement>() {
 const FEATURE_INDEX = -1; // resolved against the queue: Shop the Sound's record is always last
 
 /* ─── Act I ─────────────────────────────────────────────────────────────── */
-export function ActMasthead({ onSearch, searchOpen }: { onSearch: () => void; searchOpen: boolean }) {
-  const { track, playing, index, play } = usePlayer();
+/** The rail's rotating line: a sound, the way of dressing it made, and the story that says so. It waits while pointed at
+ *  or focused, has its own hold button, and starts held for readers who asked for less motion. */
+function SoundStyleLine({ onRead }: { onRead: (s: Story) => void }) {
+  const [at, setAt] = useState(0);
+  const [held, setHeld] = useState(false);
+  const [over, setOver] = useState(false);
+  useEffect(() => { if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) setHeld(true); }, []);
+  useEffect(() => {
+    if (held || over) return;
+    const id = window.setInterval(() => { if (!document.hidden) setAt(i => (i + 1) % soundStyles.length); }, 4500);
+    return () => window.clearInterval(id);
+  }, [held, over]);
+  const { sound, style, story } = soundStyles[at]!;
+  const [first, second] = splitWord(sound);
+  return <div className="eh-rail-link" onPointerEnter={() => setOver(true)} onPointerLeave={() => setOver(false)}
+    onFocus={() => setOver(true)} onBlur={() => setOver(false)}>
+    <button type="button" className="eh-rail-pair" onClick={() => onRead(story)} aria-label={`${sound}, ${style}. Read ${story.title}`}>
+      <span key={sound} className="eh-rail-pair-in"><span className="eh-rail-sound"><span>{first}</span><span>{second}</span></span><span className="eh-rail-style"><ArrowRight aria-hidden />{style}</span></span>
+    </button>
+    <button type="button" className="eh-rail-hold" onClick={() => setHeld(h => !h)} aria-label={held ? "Resume the rotating connections" : "Hold the rotating connections"}>
+      {held ? <Play aria-hidden /> : <Pause aria-hidden />}
+    </button>
+  </div>;
+}
+
+/** The header's sound row: the same player as the dock, which steps aside while this row is showing. Like the dock, it
+ *  stays away until the reader is past the record stack, which has its own play button. */
+function BarPlayer() {
+  const { track, playing, positionMs, durationMs, blocked, toggle } = usePlayer();
+  const past = usePastTop();
+  return <div className="eh-act eh-bar-player" role="group" aria-label="Player" data-shown={past} inert={!past}>
+    <Button variant="edBarPlay" size="roundMd" className="size-11" aria-label={playing ? `Pause ${track.title}` : `Play ${track.title}`} onClick={toggle}>
+      {playing ? <Pause aria-hidden /> : <Play aria-hidden />}
+    </Button>
+    <span className="eh-bar-state">{playing ? <><Waveform playing />Now playing</> : positionMs > 0 ? "Paused" : <span className="eh-dock-upnext"><span className="eh-dock-up">Up</span> <span className="eh-dock-next">next</span></span>}</span>
+    <p className="eh-bar-track"><em>{track.title}</em> — {track.artist}</p>
+    {blocked
+      ? <a className="eh-dock-link" href={track.link} target="_blank" rel="noopener noreferrer">Spotify <ArrowUpRight aria-hidden /></a>
+      : <span className="eh-bar-note">{playing ? `${clock(positionMs)} / ${clock(durationMs)}` : "Sound on request"}</span>}
+  </div>;
+}
+
+/** The wordmark opens the page alone. Scrolling shrinks it into the corner as the header's logo, and the header slides in
+ *  behind it as it lands (or sooner, for anyone who tabs into it). The menu and sound rows fold away while reading down
+ *  the page and return on the way up. */
+export function ActMasthead({ onSearch, searchOpen, onRead }: { onSearch: () => void; searchOpen: boolean; onRead: (s: Story) => void }) {
   const wants = useWishlist();
-  return <header className="eh-act eh-masthead">
-    <div className="eh-rail">
-      <span className="eh-rail-issue"><span className="eh-rail-issue-word">Issue</span> <span className="eh-rail-issue-no">01</span><span className="eh-rail-city"> <span aria-hidden>//</span> Paris — New York</span></span>
-      <button type="button" className="eh-rail-now" onClick={() => play(index)} aria-label={`${playing ? "Pause" : "Play"} ${track.title} by ${track.artist}`}>
-        <Waveform playing={playing} />
-        <span className="eh-rail-now-label">{playing ? "Now playing:" : <span className="eh-rail-upnext">Up next:</span>}</span>
-        <span className="eh-rail-now-track">{track.title} — {track.artist}</span>
-      </button>
-      <div className="eh-rail-tools">
-        <Button variant="edRail" size="roundSm" className="size-11" aria-label="Fashion and music search" aria-haspopup="dialog" aria-expanded={searchOpen} onClick={onSearch}><Search aria-hidden /></Button>
-        <span className="eh-rail-sep" aria-hidden />
-        <a className="eh-link eh-rail-want" href="#wishlist">Want list ({nn(wants.length)})</a>
+  const { mark, flight, strap, bar, logo, docked, open, live } = useDockingMark();
+  const toTop = (e: React.MouseEvent) => { e.preventDefault(); window.scrollTo({ top: 0, behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }); };
+  return <>
+    <div className="eh-topbar" data-shown={docked} data-open={open} data-live={live}>
+      <div ref={bar} className="eh-bar-main">
+        <div className="eh-act eh-rail">
+          <div className="eh-rail-lead">
+            <a ref={logo} className="eh-rail-logo" href="#" onClick={toTop} aria-label="Melody Lust, back to the top"><span>MELODYLUST</span></a>
+            <p className="eh-rail-issue"><span className="eh-rail-no"><span className="eh-rail-issue-word">Issue</span> <span className="eh-rail-issue-no">01</span></span><i aria-hidden /><span className="eh-rail-tag">Fashion runway<br />soundtrack magazine</span><span className="eh-rail-here" aria-hidden>Editorial</span></p>
+          </div>
+          <SoundStyleLine onRead={onRead} />
+          <div className="eh-rail-tools">
+            <Button variant="edRail" size="cta" className="eh-rail-tool" aria-label="Search fashion and music" aria-haspopup="dialog" aria-expanded={searchOpen} onClick={onSearch}><Search aria-hidden /><span>Search</span></Button>
+            <span className="eh-rail-sep" aria-hidden />
+            <Button asChild variant="edRail" size="cta" className="eh-rail-tool eh-rail-want"><a href="#wishlist" aria-label={`Want list (${nn(wants.length)})`}><Bookmark aria-hidden /><span>Want list ({nn(wants.length)})</span>{wants.length > 0 && <sup aria-hidden>{wants.length}</sup>}</a></Button>
+          </div>
+        </div>
+      </div>
+      <div className="eh-bar-more">
+        <nav className="eh-act eh-bar-nav" aria-label="Main">
+          <Link to="/home" aria-current="page">Editorial</Link>
+          <Link to="/runway-songs">Runway<span> archive</span></Link>
+          <Link to="/" activeOptions={{ exact: true }}><span>Listening </span>Room <ArrowUpRight aria-hidden /></Link>
+        </nav>
+        <BarPlayer />
       </div>
     </div>
-    <h1 className="eh-mark" aria-label="Melody Lust">MELODYLUST</h1>
-    <p className="eh-submark"><span>Fashion runway soundtracks</span></p>
-  </header>;
+    <span ref={flight} className="eh-mark-flight" data-live={live} aria-hidden="true">MELODYLUST</span>
+    <header className="eh-act eh-masthead" data-live={live}>
+      <h1 ref={mark} className="eh-mark" aria-label="Melody Lust">MELODYLUST</h1>
+      <p ref={strap} className="eh-submark"><span>Fashion runway soundtracks</span></p>
+    </header>
+  </>;
 }
 
 /* ─── Act II ────────────────────────────────────────────────────────────── */
 export function ActLeadStory({ onRead }: { onRead: (s: Story) => void }) {
-  const { queue, index, playing, play } = usePlayer();
+  const { queue, index, playing, play } = useRunwayPlayer();
   const magnet = useMagnet<HTMLButtonElement>();
   const lead = queue[0]!;
   const leadPlaying = playing && index === 0;
@@ -96,7 +159,7 @@ export function ActLeadStory({ onRead }: { onRead: (s: Story) => void }) {
 
 /* ─── Act III ───────────────────────────────────────────────────────────── */
 export function ActShopTheSound() {
-  const { queue, index, playing, play } = usePlayer();
+  const { queue, index, playing, play } = useRunwayPlayer();
   const featureAt = queue.length + FEATURE_INDEX;
   const onRecord = playing && index === featureAt;
   return <section className="eh-act eh-shop" aria-labelledby="eh-shop-title">
@@ -112,6 +175,7 @@ export function ActShopTheSound() {
         <p className="eh-caption">{onRecord ? "Tap the record to lift the needle." : "Tap the record to drop the needle."} <span className="sr-only">{featureAlt}</span></p>
       </div>
       <div className="eh-formula">
+        <h3 className="eh-mix eh-formula-title"><i>The</i> <b>Runway</b> <b>Formula</b></h3>
         <p className="eh-formula-lead">{runwayFormula.lead} <b>{runwayFormula.equation}</b></p>
         <LookCarousel items={runwayFormula.items} from="Prada SS27" />
       </div>
@@ -131,12 +195,21 @@ export function ActShopTheSound() {
 }
 
 /** Section 02's looks: a native scroll-snap row (swipe, trackpad or the arrow buttons), one card per formula piece,
- *  each photograph credited and each piece one tap from the Want List. */
+ *  each a poster in moving type with its Want List button underneath. The type runs only while its card is on screen, and
+ *  the reader can hold it. */
 function LookCarousel({ items, from }: { items: readonly FormulaItem[]; from: string }) {
   const wants = useWishlist();
   const track = useRef<HTMLOListElement>(null);
   const [edge, setEdge] = useState({ start: true, end: false });
   const [current, setCurrent] = useState(0);
+  const [held, setHeld] = useState(false);
+  useEffect(() => {
+    const cards = [...(track.current?.children ?? [])] as HTMLElement[];
+    if (typeof IntersectionObserver === "undefined") return;
+    const io = new IntersectionObserver(seen => seen.forEach(({ target, isIntersecting }) => { (target as HTMLElement).dataset["live"] = String(isIntersecting); }), { threshold: 0.2 });
+    cards.forEach(c => io.observe(c.querySelector(".eh-look-frame") ?? c));
+    return () => io.disconnect();
+  }, []);
   const measure = useCallback(() => {
     const el = track.current;
     if (!el) return;
@@ -164,10 +237,11 @@ function LookCarousel({ items, from }: { items: readonly FormulaItem[]; from: st
     const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
     el.scrollBy({ left: dir * step, behavior: still ? "auto" : "smooth" });
   };
-  return <div className="eh-looks" role="region" aria-roledescription="carousel" aria-label="The formula, piece by piece">
+  return <div className="eh-looks" data-held={held} role="region" aria-roledescription="carousel" aria-label="The formula, piece by piece">
     <div className="eh-looks-bar">
       <span className="eh-looks-count" aria-live="polite"><b>{nn(current + 1)}</b> / {nn(items.length)}</span>
       <div className="eh-looks-nav">
+        <Button variant="edDockIcon" size="roundMd" className="eh-looks-hold size-11" aria-label={held ? "Resume the moving type" : "Hold the moving type still"} onClick={() => setHeld(h => !h)}>{held ? <Play aria-hidden /> : <Pause aria-hidden />}</Button>
         <Button variant="edWant" size="roundMd" className="size-11" aria-label="Previous piece" disabled={edge.start} onClick={() => go(-1)}><ArrowLeft aria-hidden /></Button>
         <Button variant="edWant" size="roundMd" className="size-11" aria-label="Next piece" disabled={edge.end} onClick={() => go(1)}><ArrowRight aria-hidden /></Button>
       </div>
@@ -176,16 +250,15 @@ function LookCarousel({ items, from }: { items: readonly FormulaItem[]; from: st
       {items.map((item, i) => {
         const saved = findWish(wants, "piece", item.label, from);
         return <li key={item.label} className="eh-look" aria-roledescription="slide" aria-label={`${i + 1} of ${items.length}: ${item.label}`}>
-          <figure className="eh-look-frame">
-            <img src={item.image} alt={item.alt} width={800} height={1000} loading="lazy" decoding="async" />
-            <span className="eh-look-no" aria-hidden>{nn(i + 1)}</span>
-            <span className="eh-look-credit">Photo: {item.credit}</span>
-            <Button variant="edWant" size="roundMd" className="eh-look-want size-11" aria-pressed={!!saved}
-              aria-label={saved ? `Remove ${item.label} from your Want List` : `Add ${item.label} to your Want List`}
-              onClick={() => saved ? removeWish(saved.id) : addWish({ kind: "piece", name: item.label, detail: item.price ? `${item.caption} · ${item.price}` : item.caption, link: "", note: "", from })}>
-              {saved ? <Check aria-hidden /> : <Plus aria-hidden />}
-            </Button>
-          </figure>
+          <div className="eh-look-frame">
+            <KineticPiece poster={item.poster} no={nn(i + 1)} />
+          </div>
+          <Button variant="edWantBar" size="cta" className="eh-want-bar" aria-pressed={!!saved}
+            aria-label={saved ? `Remove ${item.label} from your Want List` : `Add ${item.label} to your Want List`}
+            onClick={() => saved ? removeWish(saved.id) : addWish({ kind: "piece", name: item.label, detail: item.price ? `${item.caption} · ${item.price}` : item.caption, link: "", note: "", from })}>
+            <span className="eh-mix"><i>{saved ? "On your" : "Add to"}</i> <b>Want</b> <b>List</b></span>
+            {saved ? <Check aria-hidden /> : <Plus aria-hidden />}
+          </Button>
           <div className="eh-look-text">
             <span className="eh-look-kicker">{item.role} <span aria-hidden>·</span> {item.designer}</span>
             <h3 className="eh-look-name">{item.label}</h3>
@@ -205,12 +278,13 @@ export function ActStoryGrid({ onRead }: { onRead: (s: Story) => void }) {
     <ActHead number="03" kicker="Fashion soundscapes" id="eh-grid-title">Stories in a minor key</ActHead>
     <div className="eh-grid-cols">
       <article className="eh-portrait">
-        <button type="button" className="eh-portrait-frame eh-hover-img" onClick={() => onRead(portraitStory)} aria-label={`Read ${portraitStory.title}`}>
-          <img src={portraitStory.image} alt="" width={1600} height={2133} loading="lazy" />
-          <span className="eh-tag">{portraitStory.genre} &amp; minimalist tailoring</span>
-        </button>
+        {/* A drawn cover, no photo: one soft green form on fig, with the title set over it. */}
+        <h3 className="eh-cover-head"><button type="button" className="eh-portrait-frame eh-cover" onClick={() => onRead(portraitStory)}>
+          <CoverForm />
+          <span className="eh-cover-title">{portraitStory.title}</span>
+          <span className="eh-cover-line" aria-hidden>{portraitStory.genre} &amp; minimalist tailoring</span>
+        </button></h3>
         <span className="eh-kicker">{portraitStory.category} · {portraitStory.date}</span>
-        <h3 className="eh-portrait-title"><button type="button" className="eh-link" onClick={() => onRead(portraitStory)}>{portraitStory.title}</button></h3>
         <p className="eh-portrait-deck">{deckOf(portraitStory.intro, 1)}</p>
       </article>
       <figure className="eh-pull">
@@ -222,9 +296,12 @@ export function ActStoryGrid({ onRead }: { onRead: (s: Story) => void }) {
   </section>;
 }
 
+/** Joint credits break between names, never inside one: "Thomas Tallis · / The Tallis Scholars". */
+const wholeNames = (credit: string) => credit.split(" · ").map(name => name.replace(/ /g, "\u00a0")).join(" · ");
+
 /** Act III's runway tracks as a record player: the loaded track as a feature card with its sleeve, the next five beneath. */
 function AlbumPlayer() {
-  const { queue, index, playing, positionMs, durationMs, play } = usePlayer();
+  const { queue, index, playing, positionMs, durationMs, play } = useRunwayPlayer();
   const at = queue[index] ? index : 0;
   const now = queue[at];
   if (!now) return null;
@@ -243,8 +320,9 @@ function AlbumPlayer() {
       </div>
       <div className="eh-album-meta">
         <span className="eh-kicker eh-album-state">{playing ? <><Waveform playing bars={3} /> Now playing</> : positionMs > 0 ? "Paused" : "Up first"}</span>
+        <p className="eh-album-house"><b>{now.house}</b><span>{now.show}</span></p>
         <h4 className="eh-album-title">{now.title}</h4>
-        <p className="eh-album-credit"><span>{now.artist}</span><span>{now.house} · {now.show}</span></p>
+        <p className="eh-album-credit">{now.artist}</p>
         <div className="eh-album-progress" aria-hidden><span style={{ width: `${progress}%` }} /></div>
         <span className="eh-album-time">{live || positionMs > 0 ? `${clock(positionMs)} / ${clock(durationMs)}` : "Press play to hear the runway"}</span>
       </div>
@@ -254,15 +332,21 @@ function AlbumPlayer() {
       {upNext.map(i => {
         const t = queue[i]!;
         return <li key={t.link} className="eh-feed-row eh-album-row">
-          <button type="button" className="eh-album-row-btn" aria-label={`Play ${t.title} by ${t.artist}`} onClick={() => play(i)}>
+          <button type="button" className="eh-album-row-btn" aria-label={`Play ${t.title} by ${t.artist}, heard at ${t.house}`} onClick={() => play(i)}>
             {t.art ? <img src={t.art} alt="" width={56} height={56} loading="lazy" /> : <span className="eh-album-thumb-blank" aria-hidden />}
-            <span className="eh-feed-text"><b>{t.title}</b><span>{t.artist} · {t.house}</span></span>
+            <span className="eh-feed-text"><i className="eh-album-row-house">{t.house}</i><b>{t.title}</b><span>{wholeNames(t.artist)}</span></span>
             <span className="eh-feed-time">{nn(i + 1)}</span>
           </button>
         </li>;
       })}
+      <li className="eh-feed-row eh-album-row">
+        <Link to="/runway-songs" className="eh-album-row-btn eh-album-all">
+          <span className="eh-album-all-tile" aria-hidden><Play /></span>
+          <span className="eh-feed-text"><i className="eh-album-row-house">All the shows</i> <b>Runway Songs</b> <span>{wholeNames("One runway at a time")}</span></span>
+          <ArrowRight className="eh-album-all-go" aria-hidden />
+        </Link>
+      </li>
     </ol>
-    <Link to="/runway-songs" className="eh-link eh-quiet">The full runway archive</Link>
   </div>;
 }
 
