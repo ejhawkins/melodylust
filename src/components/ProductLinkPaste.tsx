@@ -2,7 +2,9 @@ import { useRef, useState } from 'react';
 import { ArrowUpRight, Check, Link2, LoaderCircle, Undo2 } from 'lucide-react';
 import { extractProductFromUrl, type ProductLinkResult } from '@/lib/product-link.functions';
 import { normaliseProductUrl, productPrice, type ProductLink } from '@/lib/product-link';
+import { shortName } from '@/lib/want-posters';
 import { addWish, removeWish, useWishlist } from '@/lib/wishlist';
+import { Button } from './ui/button';
 
 type State =
   | { step: 'idle' }
@@ -32,8 +34,15 @@ const wishFor = (product: ProductLink) => ({
 const announce = (state: State) => state.step === 'reading' ? `Reading ${state.host}` : state.step === 'error' ? state.message
   : state.step === 'finish' ? state.message : state.step === 'added' ? `${state.product.name} ${state.already ? 'is already on' : 'added to'} your Want List` : '';
 
-/** Paste a store link, and the piece lands on the Want List: name, brand, price and photo read from the page itself. */
-export function ProductLinkPaste() {
+/** The added piece as the posters set it: what it's like in light type, what it is in bold. */
+function PieceName({ name }: { name: string }) {
+  const cut = name.lastIndexOf(' ');
+  return <span className="link-short-name">{cut > 0 && `${name.slice(0, cut)} `}<b>{name.slice(cut + 1)}</b></span>;
+}
+
+/** Paste a store link, and the piece lands on the Want List: name, brand, price and photo read from the page itself.
+ *  `short` is the Editorial Home's one-line version: no photo, and the piece is saved under a short name. */
+export function ProductLinkPaste({ short = false }: { short?: boolean } = {}) {
   const [value, setValue] = useState('');
   const [state, setState] = useState<State>({ step: 'idle' });
   const [name, setName] = useState('');
@@ -41,8 +50,11 @@ export function ProductLinkPaste() {
   const wishes = useWishlist();
   const request = useRef(0);
 
-  const commit = (product: ProductLink) => {
-    const wish = wishFor(product);
+  const commit = (page: ProductLink) => {
+    const brief = short ? shortName(page.name, page.brand || hostOf(page.url).split('.')[0]) : page.name;
+    // Two different coats from one store can't both be "Wool coat", so the second keeps its full name.
+    const taken = wishes.some(w => w.name === brief && w.from === wishFor(page).from && w.link !== page.url);
+    const product = { ...page, name: taken ? page.name : brief }, wish = wishFor(product);
     const added = addWish(wish);
     const stored = JSON.parse(window.localStorage.getItem('ml-wishlist') ?? '[]') as { id: string; kind: string; name: string; from?: string }[];
     const already = !added && stored.some(item => item.kind === 'piece' && item.name === wish.name && item.from === wish.from);
@@ -74,6 +86,27 @@ export function ProductLinkPaste() {
 
   const live = state.step === 'added' && state.wishId ? wishes.some(item => item.id === state.wishId) : true;
   const product = state.step === 'added' || state.step === 'finish' ? state.product : null;
+
+  if (short) return <section className="link-paste link-paste--short" aria-label="Paste a product link" aria-busy={state.step === 'reading'}>
+    <form className="wp-say" onSubmit={event => { event.preventDefault(); void read(value); }}>
+      <i aria-hidden="true">I found</i>
+      <input type="url" inputMode="url" autoComplete="off" spellCheck={false} aria-label="Product link" placeholder="paste a store link…" value={value}
+        onChange={event => setValue(event.target.value)}
+        onPaste={event => { const text = event.clipboardData.getData('text'); if (normaliseProductUrl(text)) { event.preventDefault(); setValue(text.trim()); void read(text); } }} />
+      <Button type="submit" variant="edInk" size="cta" className="wp-btn" disabled={state.step === 'reading'}><span className="eh-mix"><i>{state.step === 'reading' ? 'Reading' : 'Add'}</i> <b>It</b></span></Button>
+    </form>
+    <p className="sr-only" role="status">{announce(state)}</p>
+    {state.step === 'error' && <p className="link-short-line">{state.message}</p>}
+    {state.step === 'added' && product && <p className="link-short-line"><PieceName name={product.name} />
+      <span>{live ? state.already ? 'Already on your Want List' : 'On your Want List' : 'Removed'}</span>
+      {state.wishId && live && <Button variant="deskLink" size="none" onClick={() => removeWish(state.wishId!)}>Undo</Button>}</p>}
+    {state.step === 'finish' && product && <form className="wp-say link-short-finish" onSubmit={event => { event.preventDefault(); if (name.trim()) commit({ ...product, name: name.trim() }); }}>
+      <i aria-hidden="true">It’s a</i>
+      <input aria-label="Name of the piece" aria-describedby="link-short-why" value={name} maxLength={200} required onChange={event => setName(event.target.value)} placeholder="black wool coat" />
+      <Button type="submit" variant="edInk" size="cta" className="wp-btn"><span className="eh-mix"><i>Add</i> <b>It</b></span></Button>
+      <p id="link-short-why">{state.message}</p>
+    </form>}
+  </section>;
 
   return <section className="link-paste" aria-labelledby="link-paste-title" aria-busy={state.step === 'reading'}>
     <div className="link-paste-head">
