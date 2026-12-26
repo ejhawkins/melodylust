@@ -10,7 +10,7 @@ export type RadioStation = {
   /** The curator's note: how to listen, or what to notice. */
   note?: string;
   /** Records from the scene and its years, as released. */
-  tracks?: { title: string; artist: string; year: number }[];
+  tracks?: { title: string; artist: string; year: number; /** The studio recording on Spotify, checked against this title and artist (25 Dec 2026). */ spotifyId?: string }[];
 };
 
 export const RADIO_STATIONS: RadioStation[] = [
@@ -21,7 +21,7 @@ export const RADIO_STATIONS: RadioStation[] = [
     name: 'Post-Punk', place: 'Manchester ’79', uniform: ['Grey overcoat', 'Shirt buttoned to the collar', 'Pleated trousers', 'Narrow tie', 'Black Derby shoes'],
     manifesto: 'Punk tore the clothes up; this station ironed them. Office shirts, charity-shop overcoats and bass lines with nowhere to sit down.',
     note: 'Listen for the space. The bass carries the tune, the guitar only comments, and the drums sound like a room with the heating off.',
-    tracks: [{ title: 'Transmission', artist: 'Joy Division', year: 1979 }, { title: 'Shot by Both Sides', artist: 'Magazine', year: 1978 }, { title: 'Rowche Rumble', artist: 'The Fall', year: 1979 }],
+    tracks: [{ title: 'Transmission', artist: 'Joy Division', year: 1979, spotifyId: '69aXQyUnUC0BWgATlSWNB2' }, { title: 'Shot by Both Sides', artist: 'Magazine', year: 1978, spotifyId: '663GG77Wq2Z6TJW0YgqZAt' }, { title: 'Rowche Rumble', artist: 'The Fall', year: 1979, spotifyId: '4S77M9rFyct8u4QXz8C9lI' }],
   },
   { name: 'Two Tone', place: 'Coventry ’79', uniform: ['Pork pie hat', 'Tonic suit', 'Harrington jacket', 'Black-and-white checks', 'Loafers'] },
   { name: 'Acid House', place: 'London ’88', uniform: ['Smiley-face T-shirt', 'Baggy dungarees', 'Bandana', 'Oversized hoodie', 'Trainers'] },
