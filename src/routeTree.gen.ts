@@ -13,6 +13,7 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as CirclesRouteImport } from './routes/circles'
 import { Route as HomeRouteImport } from './routes/home'
 import { Route as InfluencersRouteImport } from './routes/influencers'
+import { Route as ListRouteImport } from './routes/list'
 import { Route as ListenRouteImport } from './routes/listen'
 import { Route as ProfileRouteImport } from './routes/profile'
 import { Route as RadioRouteImport } from './routes/radio'
@@ -43,6 +44,11 @@ const HomeRoute = HomeRouteImport.update({
 const InfluencersRoute = InfluencersRouteImport.update({
   id: '/influencers',
   path: '/influencers',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ListRoute = ListRouteImport.update({
+  id: '/list',
+  path: '/list',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ListenRoute = ListenRouteImport.update({
@@ -106,6 +112,7 @@ export interface FileRoutesByFullPath {
   '/circles': typeof CirclesRoute
   '/home': typeof HomeRoute
   '/influencers': typeof InfluencersRoute
+  '/list': typeof ListRoute
   '/listen': typeof ListenRoute
   '/profile': typeof ProfileRoute
   '/radio': typeof RadioRoute
@@ -123,6 +130,7 @@ export interface FileRoutesByTo {
   '/circles': typeof CirclesRoute
   '/home': typeof HomeRoute
   '/influencers': typeof InfluencersRoute
+  '/list': typeof ListRoute
   '/listen': typeof ListenRoute
   '/profile': typeof ProfileRoute
   '/radio': typeof RadioRoute
@@ -141,6 +149,7 @@ export interface FileRoutesById {
   '/circles': typeof CirclesRoute
   '/home': typeof HomeRoute
   '/influencers': typeof InfluencersRoute
+  '/list': typeof ListRoute
   '/listen': typeof ListenRoute
   '/profile': typeof ProfileRoute
   '/radio': typeof RadioRoute
@@ -160,6 +169,7 @@ export interface FileRouteTypes {
     | '/circles'
     | '/home'
     | '/influencers'
+    | '/list'
     | '/listen'
     | '/profile'
     | '/radio'
@@ -177,6 +187,7 @@ export interface FileRouteTypes {
     | '/circles'
     | '/home'
     | '/influencers'
+    | '/list'
     | '/listen'
     | '/profile'
     | '/radio'
@@ -194,6 +205,7 @@ export interface FileRouteTypes {
     | '/circles'
     | '/home'
     | '/influencers'
+    | '/list'
     | '/listen'
     | '/profile'
     | '/radio'
@@ -212,6 +224,7 @@ export interface RootRouteChildren {
   CirclesRoute: typeof CirclesRoute
   HomeRoute: typeof HomeRoute
   InfluencersRoute: typeof InfluencersRoute
+  ListRoute: typeof ListRoute
   ListenRoute: typeof ListenRoute
   ProfileRoute: typeof ProfileRoute
   RadioRoute: typeof RadioRoute
@@ -253,6 +266,13 @@ declare module '@tanstack/react-router' {
       path: '/influencers'
       fullPath: '/influencers'
       preLoaderRoute: typeof InfluencersRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/list': {
+      id: '/list'
+      path: '/list'
+      fullPath: '/list'
+      preLoaderRoute: typeof ListRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/listen': {
@@ -340,6 +360,7 @@ const rootRouteChildren: RootRouteChildren = {
   CirclesRoute: CirclesRoute,
   HomeRoute: HomeRoute,
   InfluencersRoute: InfluencersRoute,
+  ListRoute: ListRoute,
   ListenRoute: ListenRoute,
   ProfileRoute: ProfileRoute,
   RadioRoute: RadioRoute,

@@ -1,17 +1,19 @@
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { getSpotifyTrack } from "@/lib/spotify-track.functions";
+import { SharedSong } from "@/components/editorial/SharedSong";
+import { knownSong, runwaySong } from "@/lib/song-page";
 
-import { SpotifyFrame } from "@/components/SpotifyFrame";
 export const Route = createFileRoute("/song/$id")({
   loader: async ({ params }) => {
     if (!/^[A-Za-z0-9]{22}$/.test(params.id)) throw notFound();
-    const track = await getSpotifyTrack({ data: { id: params.id } });
+    const track = knownSong(params.id) ?? await getSpotifyTrack({ data: { id: params.id } });
     if (!track) throw notFound();
     return track;
   },
   head: ({ loaderData: t }) => {
     const title = t ? `${t.title} — ${t.artist} · Melodylust` : "Shared song · Melodylust";
-    const description = t ? `Listen to ${t.title} by ${t.artist}, shared from the Melodylust Studio.` : "A song shared from the Melodylust Studio.";
+    const show = t && runwaySong(t.id);
+    const description = show ? `Heard at ${show.house}, ${show.show}. Listen to ${show.title} by ${show.artist}, shared from Melodylust.` : t ? `Listen to ${t.title} by ${t.artist}, shared from the Melodylust Studio.` : "A song shared from the Melodylust Studio.";
     return { meta: [
       { title }, { name: "description", content: description },
       { property: "og:title", content: title }, { property: "og:description", content: description },
@@ -28,19 +30,5 @@ export const Route = createFileRoute("/song/$id")({
 });
 
 function SongPage() {
-  const t = Route.useLoaderData();
-  return (
-    <main className="ls-song-page min-h-screen px-5 py-10">
-      <div className="mx-auto max-w-md space-y-5">
-        <p className="ls-studio-sub">Now playing, shared from the Studio</p>
-        {t.art && <img src={t.art} alt={`${t.title} cover`} className="aspect-square w-full rounded-3xl object-cover shadow-2xl" />}
-        <div><h1 className="ls-studio-title break-words">{t.title}</h1><p className="mt-1 text-lg text-muted-foreground">{t.artist}</p></div>
-        <SpotifyFrame title={`${t.title} on Spotify`} src={`https://open.spotify.com/embed/track/${t.id}?utm_source=generator&theme=0`} width="100%" height="152" loading="lazy" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" className="block rounded-xl border-0" />
-        <div className="flex flex-wrap gap-2">
-          <a href={t.url} target="_blank" rel="noopener noreferrer" className="rounded-full bg-primary px-5 py-2 font-isidora text-sm text-primary-foreground">Open in Spotify</a>
-          <Link to="/" className="rounded-full bg-secondary px-5 py-2 font-isidora text-sm text-secondary-foreground">Explore the Listening Room</Link>
-        </div>
-      </div>
-    </main>
-  );
+  return <SharedSong song={Route.useLoaderData()} />;
 }
