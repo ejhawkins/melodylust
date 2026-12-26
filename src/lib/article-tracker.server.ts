@@ -1,5 +1,6 @@
 import { createHash } from 'node:crypto';
 import trackerCsv from '../../data/articles-tracker.csv?raw';
+import { AIConnectionError } from './ai/read-json.server';
 import { getDb } from './db.server';
 import { readApprovedTrackerCsv } from './article-source.server';
 import { parseEditorialCsv, validateEvidenceExtraction } from './style-search';
@@ -63,7 +64,7 @@ export function assembleCorpus(articles: ArticleEvidence[]): EvidenceCorpus {
 async function readBatch(batch: TrackerDocuments, reader: TrackerReader) {
   for (let attempt = 1; ; attempt++) {
     const extracted = await reader({ documents: batch });
-    if (!extracted) throw new Error('The AI reader is not connected. Configure a server-side AI provider.');
+    if (!extracted) throw new AIConnectionError('Article search isn’t connected here yet: this server has no AI key. Nothing was searched.');
     try { return validateEvidenceExtraction(extracted, batch); }
     catch (failure) {
       if (attempt >= 2) throw failure;
@@ -165,6 +166,20 @@ const loaders = new Map<string, ReturnType<typeof createTrackerLoader>>();
 /** How long a search waits for newly added articles to be read before answering with what is ready. */
 const SEARCH_BUDGET_MS = Number(process.env['MELODYLUST_INDEX_BUDGET_MS']) || 6_000;
 
+/** The approved articles as they stand: from Supabase when it is connected, else the CSV in the repo. */
+async function readTrackerCsv() {
+  const db = getDb();
+  if (db) return readApprovedTrackerCsv(db);
+  const path = process.env['MELODYLUST_TRACKER_CSV'];
+  if (!path) return trackerCsv;
+  const { readFile, stat } = await import('node:fs/promises');
+  if ((await stat(path)).size > 2000000) throw new Error('CSV exceeds the 2 MB import limit.');
+  return readFile(path, 'utf8');
+}
+
+/** The articles themselves, with nothing read by AI. */
+export const readTrackerDocuments = async () => parseEditorialCsv(await readTrackerCsv()).documents;
+
 export type TrackedEvidence = { corpus: EvidenceCorpus; pending: number; failed: number; unread: TrackerDocuments };
 
 /** `readerVersion` names how articles are read (the reader's instructions); changing it re-reads them. */
@@ -177,16 +192,8 @@ export async function readTrackedEvidenceWithStatus(reader: TrackerReader, reade
     loaders.set(loaderKey, createTrackerLoader(store, readerVersion, budgetMs));
   }
   const loadTracker = loaders.get(loaderKey)!;
-  let csv = trackerCsv;
   const source = db ? 'supabase' : 'csv';
-  const path = process.env['MELODYLUST_TRACKER_CSV'];
-  if (db) {
-    csv = await readApprovedTrackerCsv(db);
-  } else if (path) {
-    const { readFile, stat } = await import('node:fs/promises');
-    if ((await stat(path)).size > 2000000) throw new Error('CSV exceeds the 2 MB import limit.');
-    csv = await readFile(path, 'utf8');
-  }
+  const csv = await readTrackerCsv();
   const started = Date.now();
   const corpus = await loadTracker(csv, reader);
   const { pending, failed } = loadTracker.stats;

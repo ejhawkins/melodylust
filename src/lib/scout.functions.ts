@@ -15,6 +15,8 @@ async function scout(artist: string, visitor: string): Promise<LiveScoutResponse
   const { getDb } = await import('./db.server');
   const db = getDb();
   const apiKey = process.env['OPENAI_API_KEY'];
+  // Testing on your own Mac: Claude Code searches on its own login. Never on the live site.
+  const claude = process.env['NODE_ENV'] !== 'production' && process.env['MELODYLUST_AI_PROVIDER'] === 'claude';
   let blocked: LiveScoutResponse['status'] | null = null;
   const started = Date.now();
   const found = await findArtistArticles(artist, {
@@ -40,10 +42,11 @@ async function scout(artist: string, visitor: string): Promise<LiveScoutResponse
       }
     },
     async search(name) {
+      if (claude) return (await import('./claude-scout.server')).searchScoutWithClaude(name, 8);
       if (!apiKey) { blocked = 'not_configured'; return null; }
       if (!searchLimiter.allow(visitor)) { blocked = 'rate_limited'; return null; }
       const { searchScoutArticles } = await import('./article-scout.server');
-      return searchScoutArticles(apiKey, name, 8, AbortSignal.timeout(90_000));
+      return searchScoutArticles(apiKey, name, 12, AbortSignal.timeout(90_000));
     },
     async save(articles) {
       if (!db || !articles.length) return;

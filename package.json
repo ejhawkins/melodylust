@@ -12,6 +12,8 @@
     "format": "prettier --write .",
     "test": "vitest run",
     "test:watch": "vitest",
+    "claude:login": "bash scripts/claude-local.sh auth login --claudeai",
+    "claude:check": "bash scripts/claude-local.sh -p 'Reply with only: Claude is connected'",
     "scout": "node --env-file-if-exists=.env scripts/scout-articles.ts",
     "db:articles": "node --env-file-if-exists=.env scripts/db-articles.ts",
     "designers:import": "node --env-file-if-exists=.env scripts/import-vogue-designers.ts",
