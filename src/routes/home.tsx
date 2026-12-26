@@ -1,6 +1,6 @@
 // The Editorial Home: the flagship surface and the reference for the house style every other room inherits.
 // Five acts — masthead, lead runway story, Shop the Sound, the story grid, the passage to the Listening Room —
-// with the reader's tools (Stylist AI, the Want List, Styling Notes) on a desk between the grid and the passage.
+// with the reader's tools (Stylust, the Want List, Styling Notes) on a desk between the grid and the passage.
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { StyleSearch } from "@/components/StyleSearch";
@@ -11,7 +11,9 @@ import { SAMPLE_STYLING_NOTE, SAMPLE_WISH } from "@/lib/featured-note";
 import { StoryDialog } from "@/components/StoryDialog";
 import { Wishlist } from "@/components/Wishlist";
 import { EditorialPlayer, PlayerDock } from "@/components/editorial/EditorialPlayer";
-import { ActHead, ActLeadStory, ActMasthead, ActPassage, ActShopTheSound, ActStoryGrid } from "@/components/editorial/EditorialActs";
+import { ActLeadStory, ActMasthead, ActPassage, ActShopTheSound, ActStoryGrid } from "@/components/editorial/EditorialActs";
+import { RecordStack } from "@/components/editorial/RecordStack";
+import { RunwayRadio } from "@/components/editorial/RunwayRadio";
 import { playlist, stories, type Story } from "@/data/home";
 import { useStyleProfile } from "@/lib/use-style-profile";
 import { analyticsEnabled, denyGoogleAnalytics, loadGoogleAnalytics, readAnalyticsConsent, saveAnalyticsConsent, type AnalyticsConsent as AnalyticsChoice } from "@/lib/analytics";
@@ -51,16 +53,15 @@ function EditorialHome() {
 
   return <EditorialPlayer>
     <main className="eh" data-ticker={asking}>
-      <ActMasthead onSearch={() => setFindOpen(o => !o)} searchOpen={findOpen} />
+      <ActMasthead onSearch={() => setFindOpen(o => !o)} searchOpen={findOpen} onRead={setArticle} />
+      <RecordStack />
       <ActLeadStory onRead={setArticle} />
       <ActShopTheSound />
       <ActStoryGrid onRead={setArticle} />
-      <section className="eh-act eh-desk" aria-labelledby="eh-desk-title">
-        <ActHead number="04" kicker="The reader’s desk" id="eh-desk-title">Your taste, kept on this device</ActHead>
-      </section>
+      <RunwayRadio />
       <div className="eh-desk-tools">
-        <StyleSearch profile={profile} onEditProfile={() => setQuiz(true)} />
-        <Wishlist sample={SAMPLE_WISH} />
+        <StyleSearch profile={profile} onEditProfile={() => setQuiz(true)} onRead={setArticle} />
+        <Wishlist sample={SAMPLE_WISH} posters />
         <StylingNotes sample={SAMPLE_STYLING_NOTE} />
       </div>
       <ActPassage />
@@ -78,7 +79,7 @@ function EditorialHome() {
     <PlayerDock />
     <FashionMusicSearch open={findOpen} onOpenChange={setFindOpen} playlist={playlist.tracks} />
     <StoryDialog story={article} onClose={() => setArticle(null)} />
-    <StyleProfileQuiz open={quiz} onOpenChange={setQuiz} profile={profile} onSave={save} onClear={clear}
+    <StyleProfileQuiz tone="home" open={quiz} onOpenChange={setQuiz} profile={profile} onSave={save} onClear={clear}
       onRead={id => { setQuiz(false); setArticle(stories.find(s => s.id === id) ?? null); }} />
   </EditorialPlayer>;
 }
