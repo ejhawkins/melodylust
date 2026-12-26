@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="900" height="1200" viewBox="0 0 300 400">
+<!-- The drawn cover for "No photos on the dance floor", as a still. CoverForm.tsx draws the same form live. -->
+<defs>
+<linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3A1B40"/><stop offset=".46" stop-color="#1D0C20"/><stop offset=".82" stop-color="#0B040B"/></linearGradient>
+<path id="f" d="M246.5 226.0C252.5 232.8 262.4 240.8 268.2 250.7C274.1 260.6 279.8 273.3 281.6 285.6C283.3 297.9 282.7 312.2 279.0 324.3C275.2 336.4 268.1 349.3 259.2 358.1C250.2 366.9 237.5 374.1 225.4 377.2C213.2 380.3 198.5 380.1 186.3 376.6C174.1 373.2 161.4 365.4 152.1 356.5C142.9 347.7 135.5 335.0 130.9 323.7C126.4 312.4 126.3 298.0 124.8 288.5C123.3 279.1 123.4 272.7 122.0 266.8C120.5 260.9 119.2 257.4 116.2 253.2C113.2 249.0 111.1 246.3 104.2 241.7C97.2 237.2 85.6 234.0 74.5 226.0C63.4 218.0 46.6 206.8 37.4 193.8C28.2 180.8 21.2 163.6 19.2 147.9C17.3 132.3 19.8 114.3 25.8 100.0C31.7 85.7 42.8 71.7 55.0 62.2C67.1 52.7 83.4 45.9 98.6 43.0C113.8 40.1 131.2 41.0 146.0 44.8C160.8 48.7 175.9 56.6 187.4 65.9C199.0 75.3 209.1 88.1 215.4 100.9C221.8 113.8 224.0 130.2 225.4 142.9C226.7 155.5 223.4 168.1 223.4 176.9C223.3 185.8 223.6 190.5 225.1 196.0C226.6 201.6 228.8 205.1 232.3 210.1C235.9 215.1 240.5 219.2 246.5 226.0Z"/>
+<clipPath id="c"><use href="#f" xlink:href="#f"/></clipPath>
+<filter id="s" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="24"/></filter>
+<filter id="r" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="7"/></filter>
+</defs>
+<rect width="300" height="400" fill="url(#g)"/>
+<use href="#f" xlink:href="#f" fill="#050106" opacity=".75" transform="translate(12 20)" filter="url(#s)"/>
+<g clip-path="url(#c)">
+<rect width="300" height="400" fill="#1D4735"/>
+<g filter="url(#s)">
+<use href="#f" xlink:href="#f" fill="none" stroke="#07140E" stroke-width="58" transform="translate(-14 -16)"/>
+<ellipse cx="92" cy="104" rx="60" ry="50" fill="#41886A" transform="rotate(-30 92 104)"/>
+<ellipse cx="180" cy="268" rx="42" ry="40" fill="#3A7B60" transform="rotate(-30 180 268)"/>
+</g>
+<use href="#f" xlink:href="#f" fill="none" stroke="#7A4A86" stroke-width="7" opacity=".55" transform="translate(-3 -4)" filter="url(#r)"/>
+</g>
+</svg>
