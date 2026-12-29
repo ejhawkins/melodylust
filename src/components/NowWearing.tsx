@@ -1,41 +1,34 @@
-import type { CSSProperties } from "react";
 import { Link } from "@tanstack/react-router";
 import { Button } from "@/components/ui/button";
 
-/** "Now wearing", the listening room's right panel: three front-row calls to action, set in WTF Hammer. The runway
- *  report opens the room's Runway Report panel (the library on the left), Runway Radio opens /radio (its card names the
- *  first of the room's Runway Songs as now playing) and the profile opens the Style profile in the feed.
+/** "Now wearing", the listening room's right panel: three front-row calls to action, headlines in light Juana and controls
+ *  in Isidora. The runway report opens the room's Runway Report panel (the library on the left), Runway Radio opens /radio
+ *  and the profile opens the Style profile in the feed.
  *  The player bar's Now wearing button still opens and closes this panel. */
-export function NowWearing({ onProfile, onReport, nowPlaying }: { onProfile: () => void; onReport: () => void; nowPlaying?: { name: string; artist: string } | undefined }) {
-  const song = nowPlaying?.name ?? "Runway Radio";
+export function NowWearing({ onProfile, onReport }: { onProfile: () => void; onReport: () => void }) {
   return (
     <aside className="ls-panel ls-right ls-wear" id="now-wearing" aria-label="Now wearing">
       <p className="ls-wear-kicker">Your front-row pass</p>
 
       <section className="ls-wear-cta" aria-labelledby="ls-wear-report">
         <span className="ls-wear-num">01 · The runway report</span>
-        <h2 id="ls-wear-report" className="ls-wear-title">Hear what played. <em>Thom Browne <span className="ls-wear-xxx">F/W 2017</span></em></h2>
+        <h2 id="ls-wear-report" className="ls-wear-title"><span>Hear what</span> <span>played.</span></h2>
         <p className="ls-wear-copy">The season's shows, read for the sound behind the clothes. A zine worth keeping.</p>
-        <Button variant="listenSolid" size="bar" aria-controls="ls-runway-report" onClick={onReport}><span className="ls-wear-btn-hammer">Read <span className="ls-wear-xxx">the</span> report</span></Button>
+        <Button variant="listenSolid" size="bar" className="ls-wear-btn" aria-controls="ls-runway-report" onClick={onReport}>Read the report</Button>
       </section>
 
       <section className="ls-wear-cta" aria-labelledby="ls-wear-radio">
         <span className="ls-wear-num">02 · Runway Radio</span>
-        <h2 id="ls-wear-radio" className="ls-wear-title">Tune in. <em className="ls-wear-now" title={nowPlaying ? `${nowPlaying.name} by ${nowPlaying.artist}` : undefined}><span className="ls-wear-xxx">Now playing:</span>{" "}
-          {/* The song runs past as a ticker: two copies, the second a hidden repeat, so the loop has no seam. */}
-          <span className="ls-wear-song" style={{ "--ticker-chars": song.length } as CSSProperties}>
-            <span className="ls-wear-ticker"><span className="ls-wear-tick">{song}</span>{" "}<span className="ls-wear-tick" aria-hidden="true">{song}</span></span>
-          </span>
-        </em></h2>
+        <h2 id="ls-wear-radio" className="ls-wear-title">Tune in.</h2>
         <p className="ls-wear-copy">Stations from Mod to Grunge, each one playing in the uniform its scene wore.</p>
-        <Button asChild variant="listenBlack" size="bar"><Link to="/radio"><span className="ls-wear-btn-hammer">Listen <span className="ls-wear-xxx">to</span> Runway Radio</span></Link></Button>
+        <Button asChild variant="listenBlack" size="bar" className="ls-wear-btn"><Link to="/radio">Listen to Runway Radio</Link></Button>
       </section>
 
       <section className="ls-wear-cta" aria-labelledby="ls-wear-profile">
         <span className="ls-wear-num">03 · Your style profile</span>
-        <h2 id="ls-wear-profile" className="ls-wear-title">Your sound. <em>Your cut.</em> <span className="ls-wear-line">&amp; your <span className="ls-wear-xxx">Editor’s Picks.</span></span></h2>
+        <h2 id="ls-wear-profile" className="ls-wear-title"><span>Your sound.</span> <span>Your cut.</span> <span>Your editor’s picks.</span></h2>
         <p className="ls-wear-copy">Tell us what you play and what you wear. The looks come back cut to you.</p>
-        <Button variant="listenBlack" size="bar" onClick={onProfile}><span className="ls-wear-btn-hammer">Build <span className="ls-wear-xxx">my</span> profile</span></Button>
+        <Button variant="listenBlack" size="bar" className="ls-wear-btn" onClick={onProfile}>Build my profile</Button>
       </section>
     </aside>
   );

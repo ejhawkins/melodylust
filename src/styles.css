@@ -2508,45 +2508,16 @@ main .iconic-card.fu .iconic-caption, main .iconic-card.fu .iconic-listen { opac
 .ls-left[data-open="false"] { flex-basis: 76px; align-items: center; }
 .ls-center { flex: 1 1 0; min-width: 0; min-height: 0; overflow-y: auto; container-type: inline-size; background: var(--ls-paper); color: var(--ls-ink); border-radius: 4px; }
 .ls-right { flex: 0 0 290px; min-width: 0; min-height: 0; overflow-y: auto; }
-/* Now wearing: three front-row calls to action. Headlines in WTF Hammer Compressed, white with the second beat in the
-   hero's orange; the numbered labels in the cover nav's Isidora; the copy in the page's DM Sans. */
+/* Now wearing: three front-row calls to action. Headlines in light Juana; the numbered labels and buttons in Isidora. */
 .ls-wear { display: flex; flex-direction: column; padding: 16px 20px 12px; container-type: inline-size; }
 .ls-wear-kicker { margin: 0 0 4px; font-family: var(--font-isidora); font-weight: 500; font-size: 11px; letter-spacing: .2em; text-transform: uppercase; color: var(--ls-muted); }
 .ls-wear-cta { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; padding: 8px 0 12px; }
 .ls-wear-cta + .ls-wear-cta { border-top: 1px solid var(--ls-line); }
 .ls-wear-num { font-family: var(--font-isidora); font-weight: 500; font-size: 11px; letter-spacing: .18em; text-transform: uppercase; color: var(--cover-duo-light); }
-.ls-wear-title { align-self: stretch; min-width: 0; margin: 0; font-family: var(--font-hammer); font-weight: 400; font-size: min(44px, 100cqi / 7.05); line-height: .8; letter-spacing: .01em; text-transform: uppercase; color: var(--ls-paper); } /* THOM BROWNE F/W 2017, the longest line, is 7.04em: no headline line wraps at any panel width */
-.ls-wear-title em { display: block; font-style: normal; color: var(--cover-duo-light); } /* Hammer has no italic, so the accent is colour, not slant */
-.ls-wear-line { display: block; } /* a third headline line, in the headline's white: & YOUR EDITOR’S PICKS. */
-.ls-wear-xxx { font-family: var(--font-hammer-xxx); } /* F/W 2017 and the "the" in READ THE REPORT, in the XXX cut, which shares Compressed's cap height (the hero's film is this show) */
-/* NOW PLAYING: and the song, on one line at any panel width: the label keeps its size and the song's own box takes the
-   rest, where the name runs past as a ticker. Each copy is at least the box's width and the track moves one copy's width
-   per loop, so it never shows a gap; the pace is set per character. It pauses under the pointer, and holds still (trimmed
-   with an ellipsis) for reduced motion. The full name is the line's tooltip. */
-.ls-wear-title .ls-wear-now { display: flex; align-items: baseline; gap: .22em; min-width: 0; white-space: nowrap; }
-.ls-wear-now > .ls-wear-xxx { flex: none; }
-.ls-wear-song { flex: 1 1 auto; min-width: 0; overflow: hidden; padding-block: .14em; margin-block: -.14em; container-type: inline-size; -webkit-mask-image: var(--ticker-fade); mask-image: var(--ticker-fade); --ticker-fade: linear-gradient(90deg, transparent, #000 .6em, #000 calc(100% - .6em), transparent); } /* letters fade at the box's ends instead of leaving slivers */
-.ls-wear-ticker { display: flex; width: max-content; animation: ls-ticker calc((var(--ticker-chars, 12) + 6) * .42s) linear infinite; }
-.ls-wear-tick { flex: none; min-width: 100cqi; }
-.ls-wear-tick::after { content: "·"; padding: 0 .45em; }
-.ls-wear-now:hover .ls-wear-ticker { animation-play-state: paused; }
-@keyframes ls-ticker { to { transform: translateX(-50%); } }
-@media (prefers-reduced-motion: reduce) {
-  .ls-wear-song { -webkit-mask-image: none; mask-image: none; }
-  .ls-wear-ticker { width: auto; animation: none; }
-  .ls-wear-tick { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
-  .ls-wear-tick::after { content: none; }
-  .ls-wear-tick + .ls-wear-tick { display: none; }
-}
-.ls-wear-btn-hammer { position: relative; top: .06em; font-family: var(--font-hammer); font-size: min(24px, (100cqi - 58px) / 8.9); line-height: .86; letter-spacing: .02em; word-spacing: .06em; text-transform: uppercase; } /* the three calls (READ THE REPORT…) in WTF Hammer, dropped a hair so their capitals sit centred; LISTEN TO RUNWAY RADIO, the longest at 8.86em plus 58px of icon, gap, padding and border, fits the panel at any width */
+.ls-wear-title { align-self: stretch; min-width: 0; margin: 0; font-size: min(40px, 100cqi / 8.6); line-height: 1.04; color: var(--ls-paper); } /* "Your editor’s picks.", the longest line, runs 8em, so it fits at any panel width */
+.ls-wear-title > span { display: block; }
+.ls-wear-btn { min-height: 40px; height: auto; margin-top: 6px; font-size: 13px; letter-spacing: .06em; text-transform: uppercase; }
 .ls-wear-copy { margin: 0 0 2px; font-size: 13px; line-height: 1.4; color: var(--ls-muted); }
-/* Beside the feed the panel has a set height, so its seven headline lines (5.6em at line-height .8) also size to what the
-   rest leaves (about 440px of kicker, numbers, copy, buttons and spacing): a short window shrinks the headlines rather
-   than cutting off the last button. Never below 24px; past that the panel scrolls. Stacked on phones it just grows. */
-@media (min-width: 901px) {
-  .ls-wear { container-type: size; }
-  .ls-wear-title { font-size: min(44px, 100cqi / 7.05); }
-}
 .ls-scroll { flex: 1 1 auto; min-height: 0; overflow-y: auto; list-style: none; margin: 0; padding: 0 8px 8px; }
 .ls-scroll, .ls-center, .ls-right { scrollbar-width: thin; scrollbar-color: var(--ls-line) transparent; }
 .ls-center { scrollbar-color: var(--ls-ink-line) transparent; }
@@ -2874,7 +2845,7 @@ main .iconic-card.fu .iconic-caption, main .iconic-card.fu .iconic-listen { opac
   .ls-wear-cta { padding-block: 6px 8px; }
   .ls-wear-copy { font-size: 12px; }
   .ls-wear-kicker, .ls-wear-num { font-size: 10px; }
-  .ls-wear-cta > :is(button, a) { height: 36px; }
+  .ls-wear-cta > .ls-wear-btn { min-height: 36px; }
 }
 
 @media (min-width: 1440px) { .ls-left { flex-basis: 300px; } .ls-right { flex-basis: 320px; } .ls-head { grid-template-columns: 300px minmax(0, 1fr) auto; } }
@@ -3133,7 +3104,6 @@ h3.ls-toc-name { cursor: default; }
   .ls:has(.ls-issue-dock[data-docked="true"]) .ls-body { padding-bottom: calc(160px + 30vw); }
 }
 
-.ls .ls-wear-title em, .ls .ls-wear-title em .ls-wear-xxx { color: var(--color-acid-lime); }
 
 .ls-shelf-pills { display: flex; flex-wrap: wrap; gap: 8px; padding: 20px 24px 4px; }
 
@@ -6034,6 +6004,65 @@ body:has(.ms-sheet, .ls-studio-dialog) .eh-dock { z-index: 40; }
 /* The player and the visitor notice sit above ordinary pop-ups; a note being read or written goes over both. */
 body:has(.sn-dialog) :is(.eh-dock, .eh-ticker) { z-index: 40; }
 :is(#eh-lead-title, #eh-shop-title, #eh-grid-title) { scroll-margin-top: 96px; }
+
+/* ===== The Listening Room in Juana =====
+   The room's display type is light Juana, with Isidora for labels and controls; WTF Hammer stays on /home. The font names are
+   remapped once for the room and the pop-ups it opens (they are portalled, so they can't inherit from it), and the sizes
+   below are Juana's own: it runs two to three times as wide as Hammer. Without Juana every rule falls back to Bodoni Moda;
+   font-size-adjust holds that, and the few characters Juana lacks, to Juana's own letter height. */
+.ls, .ls-quiz, .ls-studio-dialog, .ls-film-notes, .fms[data-tone="room"] {
+  --font-juana: "Juana", "Bodoni Moda", "Didot", serif;
+  --font-hammer: var(--font-juana); --font-hammer-xxx: var(--font-juana); --font-heading: var(--font-juana); --font-subheading: var(--font-juana);
+  --font-poster: var(--font-juana); --font-section: var(--font-juana); --font-accent: var(--font-juana); --font-couturier: var(--font-juana);
+  --font-didot: var(--font-juana); --font-dtb-display: var(--font-juana);
+}
+/* Headlines: light, upright, in sentence case. */
+.ls :is(.ls-wear-title, .ls-toc-title, .ls-lib-kind, .ls-row-title, .ls-runway-name, .ls-hero-tagline, .ls-studio-title, .ls-share-title, .ls-cap-title, .ls-cap-section, .ls-day-title, .ls-day-h2, .ls-fashion-sub, .ls-fashion-title, .ls-boards-title, .ls-board-title, .ls-board-h2, .ls-want-shelf-head h2, .fc-panel-title, .fc-look-title, .fc-sound-title, .fc-accent-name),
+.ls main .ls-section-head h2, .ls main .ls-notes > li:first-child .ls-note-title, .ls-studio-title, .ls-quiz h2, .rso-context strong,
+.fms[data-tone="room"] :is(.fms-stylist h3, .fms-stylist h4, .fms-input, .fms-song-title) {
+  font-family: var(--font-juana); font-style: normal; font-weight: 300; letter-spacing: -.02em; word-spacing: 0; text-transform: none; line-height: 1.04; font-size-adjust: .515;
+}
+.ls :is(.ls-two-face-xxx, .ls-cap-the, .ls-favs-your, .ls-want-shelf-list), .ls .ls-toc-list .ls-two-face-xxx, .ls main .ls-section-head h2 .ls-two-face-xxx { font: inherit; letter-spacing: inherit; text-transform: inherit; }
+/* Names and numerals: light capitals, as the cover's THE LOOK. */
+.ls :is(.ls-hero-look, .ls-hero-mix, .ls-rn-card-house, .ls-toc-num, .ls-cap-num, .ls-day-num), .ls .ls-toc-list :is(.ls-toc-name, .ls-toc-num, .ls-rn-card-house) {
+  font-family: var(--font-juana); font-style: normal; font-weight: 300; letter-spacing: -.03em; word-spacing: 0; text-transform: uppercase; font-size-adjust: cap-height .728;
+}
+/* Asides: light italics. */
+.ls :is(.ls-toc-dek, .ls-hero-credit, .fc-look-num, .fc-panel-line, .ls-share-extra-label), .ls main :is(.ls-note-title, .ls-section-head span) { font-weight: 300; letter-spacing: 0; font-size-adjust: .515; }
+/* Controls: Isidora. */
+.ls .ls-issue-label { font-family: var(--font-isidora); font-weight: 500; font-size: 14px; letter-spacing: .05em; }
+.ls .zine-eyebrow { font-family: var(--font-isidora); font-weight: 500; }
+.ls :is(.ls-want-btn > span, .ls-hero-show-label), .styling-auth.ls-quiz form button[type="submit"], .ls-product-actions button[aria-label$="wishlist"] {
+  font-family: var(--font-isidora); font-style: normal; font-weight: 500; font-size: 14px; line-height: 1.2; letter-spacing: .05em; text-transform: uppercase;
+}
+.ls :is(.ls-lib-title h2, .ls-rail-label) { font-family: var(--font-isidora); font-weight: 500; font-size: 13px; line-height: 1.2; letter-spacing: .16em; text-transform: uppercase; }
+
+.ls .ls-toc-title { font-size: 66px; }
+.ls .ls-toc-dek { font-size: 20px; line-height: 1.2; color: var(--ls-paper); }
+.ls .ls-toc-head { align-items: center; }
+.ls .ls-toc-list .ls-toc-num { font-size: 68px; }
+.ls .ls-toc-list .ls-toc-name { overflow: visible; overflow-wrap: anywhere; white-space: normal; font-size: 26px; line-height: 1.04; }
+.ls .ls-toc-list .ls-toc-name .ls-toc-mix { font: inherit; letter-spacing: inherit; white-space: normal; }
+.ls .ls-toc-list .ls-toc-name .ls-toc-mix > span { font: inherit; }
+/* Under Runway Songs the note runs open on the page, without a box inside the panel. */
+.ls .ls-toc-runway-card .ls-rn-card { padding: 0; border: 0; background: none; }
+.ls .ls-toc-runway-card .ls-rn-card-why { color: var(--color-lilac-fog); }
+.ls .ls-rn-card-house { font-size: 24px; line-height: 1.04; }
+.ls .ls-toc-list .ls-runway-name { font-family: var(--font-juana); font-weight: 300; }
+.ls .ls-runway-name { font-size: 27px; }
+.ls .ls-row-title { font-size: 22px; line-height: 1.15; }
+.ls .ls-lib-kind { font-size: 38px; }
+.ls .good-reads :is(h3, .good-reads-title, .good-reads-note, .good-reads-desc) { font-family: var(--font-juana); font-weight: 300; letter-spacing: 0; font-size-adjust: .515; }
+.ls .zine-header h2, .ls .reading-word > span, .ls .ls-want-shelf-swatch, .ls .zine-header p, .ls .zine-page :is(h3, .zine-italic) { font-weight: 300; letter-spacing: -.02em; }
+.ls .ls-fashion-kicker { font-family: var(--font-juana); font-weight: 300; }
+.ls .dtb :is(h2.dtb-title, h3.dtb-name, .dtb-band p, .dtb-cta-title, .dtb-numeral, .dtb-why) { font-weight: 300; letter-spacing: -.02em; line-height: 1.04; text-transform: none; font-size-adjust: .515; }
+.ls .dtb h2.dtb-title { font-size: min(140px, 100cqi / 5.8); }
+.ls .dossier :is(h1, h2, h3, dd, .dossier-title-main, .dossier-title-slash, .dossier-title-name) { font-weight: 300; letter-spacing: -.02em; }
+.ls .film-play { font-family: var(--font-isidora); font-style: normal; font-weight: 500; font-size: 14px; letter-spacing: .05em; }
+.ls .ms-head h2 { font-family: var(--font-juana); font-weight: 300; letter-spacing: -.03em; font-size-adjust: cap-height .728; } /* MY SONGS, as light as the room's other capitals */
+.ls .ls-hero-mix { top: 0; font-size: min(96px, 100cqi / 8.4); line-height: 1; } /* THE AUTUMN MIX runs 8.2em */
+.ls .ls-hero-tagline { font-size: min(14.75rem, (100cqi - 2 * var(--hero-inset)) / 6.4); line-height: 1; letter-spacing: -.03em; } /* This is a mood, the column's full width */
+@media (min-width: 901px) { .ls .ls-player[data-expanded="true"] .ls-player-title { font-weight: 300; font-size: 38px; line-height: 1.04; letter-spacing: -.02em; text-transform: none; } }
 
 /* ===== Choose your soundtrack (ListenKinetic) =====
    A contents page of playlists: choose one, then press Listen. Lime marks the chosen row and the one action. The chosen title
