@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { featuredNote, HOUSE_NOTE, SAMPLE_STYLING_NOTE, SAMPLE_WISH } from './featured-note';
+import { featuredNote, HOUSE_NOTE, SAMPLE_STYLE_NOTES, SAMPLE_WISH } from './featured-note';
+import { ANGLE_IDS, angleOf, connectionOf } from './style-notes';
 import type { StylingNoteView } from './styling-notes.functions';
 
 const note = (over: Partial<StylingNoteView> = {}): StylingNoteView => ({
@@ -8,7 +9,7 @@ const note = (over: Partial<StylingNoteView> = {}): StylingNoteView => ({
   styling_idea: 'A camel coat over a grey hoodie, straight denim and loafers. Big headphones, small earrings.',
   tags: ['fall'], song_artist: 'Billie Eilish', song_track: 'CHIHIRO', song_reason: 'Slow build, soft layers.',
   photo_paths: ['u1/a.jpg'], photo_alts: ['Camel coat over a grey hoodie'], photo_urls: ['https://example.supabase.co/a.jpg?token=1'],
-  kind: 'look', topic: '', extra_notes: '',
+  kind: 'look', topic: '', extra_notes: '', angle: '', featured_at: null,
   rejection_reason: null, reviewed_at: '2026-10-18T09:00:00Z', reviewed_by: 'mod', created_at: '2026-10-18T08:00:00Z', updated_at: '2026-10-18T09:00:00Z',
   ...over,
 });
@@ -18,7 +19,7 @@ describe('featuredNote', () => {
     expect(featuredNote([note()])).toEqual({
       kicker: 'Featured style note',
       quote: 'A camel coat over a grey hoodie, straight denim and loafers. Big headphones, small earrings.',
-      by: 'Maya R., in Styling Notes',
+      by: 'Maya R., in Style Notes',
       song: 'CHIHIRO — Billie Eilish',
       image: 'https://example.supabase.co/a.jpg?token=1',
       alt: 'Camel coat over a grey hoodie',
@@ -35,7 +36,7 @@ describe('featuredNote', () => {
   });
 
   it('skips notes that are not approved', () => {
-    expect(featuredNote([note({ status: 'pending' }), note({ author_display_name: 'Jo', status: 'approved' })]).by).toBe('Jo, in Styling Notes');
+    expect(featuredNote([note({ status: 'pending' }), note({ author_display_name: 'Jo', status: 'approved' })]).by).toBe('Jo, in Style Notes');
   });
 
   it('keeps the house note when there is nothing to feature', () => {
@@ -44,20 +45,23 @@ describe('featuredNote', () => {
     expect(featuredNote([note({ status: 'rejected' })])).toBe(HOUSE_NOTE);
   });
 
+  it('names no song for a note without one', () => {
+    expect(featuredNote([note({ song_track: '', song_artist: '' })]).song).toBeNull();
+  });
+
   it('leaves the photo to the page when a note has none that loaded', () => {
     expect(featuredNote([note({ photo_urls: [''] })])).toMatchObject({ image: null, alt: 'Camel coat, loud headphones' });
   });
 });
 
-describe('SAMPLE_STYLING_NOTE', () => {
-  it('is a house look, not a reader, with one described photo and a song', () => {
-    expect(SAMPLE_STYLING_NOTE.author_display_name).toBe('Melody Lust stylist');
-    expect(SAMPLE_STYLING_NOTE.owner_id).toBe('');
-    expect(SAMPLE_STYLING_NOTE.kind).toBe('look');
-    expect(SAMPLE_STYLING_NOTE.photo_urls).toHaveLength(1);
-    expect(SAMPLE_STYLING_NOTE.photo_urls[0]).toMatch(/^https:\/\/images\.unsplash\.com\//);
-    expect(SAMPLE_STYLING_NOTE.photo_alts[0]).toBeTruthy();
-    expect(SAMPLE_STYLING_NOTE.song_track).toBeTruthy();
+describe('SAMPLE_STYLE_NOTES', () => {
+  it('are the house’s, one per angle, about real parts of the issue and never featured', () => {
+    expect(SAMPLE_STYLE_NOTES.map(angleOf).sort()).toEqual([...ANGLE_IDS].sort());
+    for (const n of SAMPLE_STYLE_NOTES) {
+      expect(n).toMatchObject({ author_display_name: 'Melodylust', owner_id: '', featured_at: null, photo_urls: [] });
+      expect(n.id).toMatch(/^sample-/);
+      expect(connectionOf(n)).not.toBeNull();
+    }
   });
 });
 

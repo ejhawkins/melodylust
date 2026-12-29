@@ -90,6 +90,12 @@ const buttonVariants = cva(
         msIcon: "rounded-full bg-transparent text-(--ms-ink) hover:bg-(--ms-ink)/10 data-[here=true]:bg-(--ms-live-ground) data-[here=true]:text-(--ms-live) aria-disabled:cursor-default shrink-0 [&_svg]:size-5",
         msTab: "rounded-none border-b-2 border-transparent bg-transparent text-(--ms-soft) hover:text-(--ms-ink) aria-pressed:border-(--ms-ink) aria-pressed:text-(--ms-ink) text-[15px]",
         msAdd: "ms-add rounded-none text-(--ms-ink) text-[15px]",
+        // Style Notes: quiet outlines in the section's own ink; lime only marks the view you're in and what you've saved.
+        snPill: "rounded-full border border-(--sn-ink) bg-transparent text-(--sn-ink) hover:bg-(--sn-ink) hover:text-(--sn-paper) min-h-11 px-6 text-[15px]",
+        snTab: "rounded-none bg-transparent text-(--sn-soft) hover:text-(--sn-ink) aria-pressed:text-(--sn-ink) aria-pressed:shadow-[inset_0_-3px_0_var(--sn-mark)] min-h-13 px-0 text-[15px]",
+        snText: "rounded-none bg-transparent text-(--sn-ink) hover:underline underline-offset-4 min-h-11 text-[15px] aria-pressed:[&_svg]:fill-(--sn-mark)",
+        snLine: "rounded-[2px] border border-(--sn-ink)/55 bg-transparent text-(--sn-ink) hover:border-(--sn-ink) hover:bg-(--sn-ink)/5 min-h-12 px-5 text-[15px]",
+        snSolid: "rounded-[2px] border border-(--sn-ink) bg-(--sn-ink) text-(--sn-paper) hover:bg-(--sn-ink)/85 min-h-12 px-5 text-[15px]",
         default: "bg-primary text-primary-foreground shadow hover:bg-primary/90",
         destructive: "bg-destructive text-destructive-foreground shadow-sm hover:bg-destructive/90",
         outline:

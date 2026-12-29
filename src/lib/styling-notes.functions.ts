@@ -2,23 +2,11 @@ import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import type { Database } from "@/integrations/supabase/types";
+import { ownsPhotos, styleNoteInput, styleNoteRow } from "@/lib/style-notes";
 import { canModerate as hasModeratorRole, reviewChange, runwayOpinionInput, runwayOpinionRow } from "@/lib/runway-opinion";
 
 type NoteRow = Database["public"]["Tables"]["styling_notes"]["Row"];
 export type StylingNoteView = NoteRow & { photo_urls: string[] };
-
-const noteInput = z.object({
-  id: z.string().uuid().optional(),
-  displayName: z.string().trim().min(1).max(60),
-  title: z.string().trim().min(3).max(120),
-  stylingIdea: z.string().trim().min(10).max(2000),
-  tags: z.array(z.string().trim().min(1).max(30)).max(8),
-  songArtist: z.string().trim().min(1).max(120),
-  songTrack: z.string().trim().min(1).max(160),
-  songReason: z.string().trim().min(3).max(500),
-  photoPaths: z.array(z.string().min(1).max(500)).min(1).max(4),
-  photoAlts: z.array(z.string().trim().min(3).max(240)).min(1).max(4),
-}).strict().refine(value => value.photoPaths.length === value.photoAlts.length, "Every photo needs alternative text.");
 
 const reviewInput = z.object({
   id: z.string().uuid(),
@@ -26,23 +14,27 @@ const reviewInput = z.object({
   reason: z.string().trim().max(500).optional(),
 }).strict().refine(value => value.decision === "approved" || Boolean(value.reason), "A rejection reason is required.");
 
-async function withSignedPhotos(rows: NoteRow[]): Promise<StylingNoteView[]> {
-  const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-  return Promise.all(rows.map(async note => {
-    const signed = await Promise.all(note.photo_paths.map(async path => {
-      const { data } = await supabaseAdmin.storage.from("styling-notes").createSignedUrl(path, 3600);
-      return data?.signedUrl ?? "";
-    }));
-    return { ...note, photo_urls: signed };
-  }));
+type PhotoSigner = { storage: { from: (bucket: string) => { createSignedUrl: (path: string, seconds: number) => Promise<{ data: { signedUrl: string } | null }> } } };
+/** Photos are private, so each gets an hour's link. One that can't be signed comes back empty and the note reads without it. */
+async function withSignedPhotos(rows: NoteRow[], signer?: PhotoSigner): Promise<StylingNoteView[]> {
+  const storage = async () => {
+    if (signer) return signer.storage;
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    return supabaseAdmin.storage;
+  };
+  return Promise.all(rows.map(async note => ({ ...note, photo_urls: await Promise.all(note.photo_paths.map(async path => {
+    try { return (await (await storage()).from("styling-notes").createSignedUrl(path, 3600)).data?.signedUrl ?? ""; } catch { return ""; }
+  })) })));
 }
 
+/** Every published note: Style Notes, the older photographed looks and approved film opinions. Read with the public key, as any
+ *  visitor could, so the page doesn't depend on the private one. Who owns or reviewed a note stays on the server. */
 export const listApprovedStylingNotes = createServerFn({ method: "GET" }).handler(async () => {
-  const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-  const { data, error } = await supabaseAdmin.from("styling_notes")
-    .select("*").eq("status", "approved").eq("kind", "look").order("created_at", { ascending: false }).limit(60);
-  if (error) throw new Error("Styling Notes are unavailable.");
-  return { notes: await withSignedPhotos(data) };
+  const { publicSupabase } = await import("@/lib/supabase-public.server");
+  const { data, error } = await publicSupabase().from("styling_notes")
+    .select("*").eq("status", "approved").order("created_at", { ascending: false }).limit(60);
+  if (error) { console.error("[Style Notes]", error.message); throw new Error("Style Notes are unavailable."); }
+  return { notes: (await withSignedPhotos(data)).map(note => ({ ...note, owner_id: "", photo_paths: [], reviewed_by: null, reviewed_at: null, rejection_reason: null })) };
 });
 
 export const getStylingNotesWorkspace = createServerFn({ method: "GET" })
@@ -63,35 +55,24 @@ export const getStylingNotesWorkspace = createServerFn({ method: "GET" })
     return {
       displayName: profile?.display_name ?? "",
       canModerate,
-      own: await withSignedPhotos(own ?? []),
+      own: await withSignedPhotos(own ?? [], context.supabase),
       queue: await withSignedPhotos(queue),
     };
   });
 
 export const saveStylingNote = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((input: unknown) => noteInput.parse(input))
+  .inputValidator((input: unknown) => styleNoteInput.parse(input))
   .handler(async ({ data, context }) => {
-    if (data.photoPaths.some(path => !path.startsWith(`${context.userId}/`))) throw new Error("Invalid photo path.");
-    const values = {
-      owner_id: context.userId,
-      author_display_name: data.displayName,
-      title: data.title,
-      styling_idea: data.stylingIdea,
-      tags: [...new Set(data.tags.map(tag => tag.toLowerCase()))],
-      song_artist: data.songArtist,
-      song_track: data.songTrack,
-      song_reason: data.songReason,
-      photo_paths: data.photoPaths,
-      photo_alts: data.photoAlts,
-      status: "pending" as const,
-    };
+    if (!ownsPhotos(data.photoPaths, context.userId)) throw new Error("Invalid photo path.");
+    const values = styleNoteRow(data, context.userId);
     const profileResult = await context.supabase.from("profiles").update({ display_name: data.displayName, updated_at: new Date().toISOString() }).eq("id", context.userId);
     if (profileResult.error) throw new Error("Your display name could not be saved.");
+    // An older photographed look becomes a Style Note when its author edits it; its photos, song and tags come with it.
     const result = data.id
-      ? await context.supabase.from("styling_notes").update(values).eq("id", data.id).eq("owner_id", context.userId).eq("kind", "look").select("id").single()
+      ? await context.supabase.from("styling_notes").update(values).eq("id", data.id).eq("owner_id", context.userId).in("kind", ["look", "style_note"]).select("id").single()
       : await context.supabase.from("styling_notes").insert(values).select("id").single();
-    if (result.error) throw new Error("Your Styling Note could not be submitted.");
+    if (result.error) { console.error("[Style Notes]", result.error.message); throw new Error("Your note could not be submitted."); }
     return { id: result.data.id };
   });
 
@@ -100,9 +81,9 @@ export const deleteStylingNote = createServerFn({ method: "POST" })
   .inputValidator((input: unknown) => z.object({ id: z.string().uuid() }).strict().parse(input))
   .handler(async ({ data, context }) => {
     const { data: note } = await context.supabase.from("styling_notes").select("photo_paths").eq("id", data.id).eq("owner_id", context.userId).maybeSingle();
-    if (!note) throw new Error("Styling Note not found.");
+    if (!note) throw new Error("Style Note not found.");
     const { error } = await context.supabase.from("styling_notes").delete().eq("id", data.id).eq("owner_id", context.userId);
-    if (error) throw new Error("Your Styling Note could not be deleted.");
+    if (error) throw new Error("Your Style Note could not be deleted.");
     if (note.photo_paths.length) await context.supabase.storage.from("styling-notes").remove(note.photo_paths);
     return { ok: true };
   });
@@ -119,6 +100,21 @@ export const reviewStylingNote = createServerFn({ method: "POST" })
     if (error) throw new Error("This review could not be saved.");
     return { ok: true };
   });
+
+/** An editor's choice: at most one published note is featured. The database lets only moderators change it. */
+export const featureStylingNote = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((input: unknown) => z.object({ id: z.string().uuid(), featured: z.boolean() }).strict().parse(input))
+  .handler(async ({ data, context }) => {
+    const { data: roles } = await context.supabase.from("user_roles").select("role").eq("user_id", context.userId);
+    if (!hasModeratorRole((roles ?? []).map(entry => entry.role))) throw new Error("Moderator access is required.");
+    const { data: rows, error } = await context.supabase.from("styling_notes")
+      .update({ featured_at: data.featured ? new Date().toISOString() : null }).eq("id", data.id).eq("status", "approved").select("id");
+    if (error || !rows?.length) throw new Error("This note could not be featured.");
+    if (data.featured) await context.supabase.from("styling_notes").update({ featured_at: null }).neq("id", data.id).not("featured_at", "is", null);
+    return { ok: true };
+  });
+
 /** A Runway Style Opinion: saved as a pending Styling Note owned by the signed-in visitor, under the show the page
  *  names. The author's public name is their profile's; editing one sends it back to review. */
 export const saveRunwayOpinion = createServerFn({ method: "POST" })

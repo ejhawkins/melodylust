@@ -1,191 +1,172 @@
-import { useEffect, useMemo, useState } from "react";
+// Style Notes, the readers' section of the issue: what other people made of it, and where to add your own. Reading, loading,
+// nothing published yet and "couldn't load" are four different things here and never stand in for one another.
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
-import { Bookmark, Camera, Check, LoaderCircle, LogIn, Music2, PenLine, Plus, Trash2, X } from "lucide-react";
+import { ArrowRight, X } from "lucide-react";
+import { AuthDialog } from "@/components/AuthDialog";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { supabase } from "@/integrations/supabase/client";
-import { availableGoogleFlow, signInWithGoogle, type GoogleFlow } from "@/lib/google-sign-in";
-import { authMessage } from "@/lib/auth-messages";
-import { addWish } from "@/lib/wishlist";
-import { topicLabel } from "@/lib/runway-opinion";
-import {
-  deleteStylingNote, getStylingNotesWorkspace, listApprovedStylingNotes,
-  reviewStylingNote, saveStylingNote, type StylingNoteView,
-} from "@/lib/styling-notes.functions";
+import { ISSUE_NUMBER, leadStory } from "@/lib/editorial-home";
+import { toggleSavedNote, useSavedNotes } from "@/lib/saved-notes";
+import { ANGLE_IDS, ANGLES, angleOf, featuredOf, type Angle } from "@/lib/style-notes";
+import { deleteStylingNote, featureStylingNote, getStylingNotesWorkspace, listApprovedStylingNotes, reviewStylingNote, type StylingNoteView } from "@/lib/styling-notes.functions";
+import { StyleNoteComposer } from "./StyleNoteComposer";
+import { isSample, NoteToWantList, SaveNote, StyleNoteCard, StyleNoteFull, StyleNoteSkeleton, type ReadStory } from "./StyleNoteParts";
+
+export { AuthDialog }; // its first home; other rooms still ask for it here
 
 type Workspace = Awaited<ReturnType<typeof getStylingNotesWorkspace>>;
-type AuthMode = "signin" | "signup" | "forgot" | "reset";
-const emptyForm = { displayName: "", title: "", stylingIdea: "", tags: "", songArtist: "", songTrack: "", songReason: "" };
+type Load<T> = { state: "loading" } | { state: "failed" } | { state: "ready"; data: T };
+type View = "all" | Angle | "mine" | "review";
+const STATUS = { pending: "In review", approved: "Published", rejected: "Changes requested" } as const;
+const PAGE = 6;
 
-export function StylingNotes({ context, sample }: { context?: { title: string; tags: string[] }; sample?: StylingNoteView }) {
-  const listPublic = useServerFn(listApprovedStylingNotes);
-  const getWorkspace = useServerFn(getStylingNotesWorkspace);
-  const saveNote = useServerFn(saveStylingNote);
-  const removeNote = useServerFn(deleteStylingNote);
-  const reviewNote = useServerFn(reviewStylingNote);
-  const [notes, setNotes] = useState<StylingNoteView[]>([]);
-  const [workspace, setWorkspace] = useState<Workspace | null>(null);
-  const [session, setSession] = useState(false);
-  const [loading, setLoading] = useState(true);
-  const [message, setMessage] = useState("");
-  const [authOpen, setAuthOpen] = useState(false);
-  const [compose, setCompose] = useState(false);
-  const [editing, setEditing] = useState<StylingNoteView | null>(null);
-  const [form, setForm] = useState(emptyForm);
-  const [files, setFiles] = useState<File[]>([]);
-  const previews = useMemo(() => files.map(file => ({ file, url: URL.createObjectURL(file) })), [files]);
+export function StylingNotes({ samples = [], onRead }: { samples?: readonly StylingNoteView[]; onRead?: ReadStory }) {
+  const listPublic = useServerFn(listApprovedStylingNotes), getWorkspace = useServerFn(getStylingNotesWorkspace);
+  const [notes, setNotes] = useState<Load<StylingNoteView[]>>({ state: "loading" });
+  const [mine, setMine] = useState<Load<Workspace>>({ state: "loading" });
+  const [signedIn, setSignedIn] = useState(false);
+  const [view, setView] = useState<View>("all"), [shown, setShown] = useState(PAGE);
+  const [reading, setReading] = useState<StylingNoteView | null>(null);
+  const [composing, setComposing] = useState(false), [editing, setEditing] = useState<StylingNoteView | null>(null);
+  const [authOpen, setAuthOpen] = useState(false), [recovering, setRecovering] = useState(false);
+  const [said, setSaid] = useState(""), [live, setLive] = useState(false); // a message is only announced if its element was there first
+  const views = useRef<HTMLDivElement>(null);
+  // Closing a note or the form puts focus back on the button that opened it (Safari doesn't focus a clicked button, so it's noted here).
+  const opener = useRef<HTMLElement | null>(null);
+  const goBack = (event: Event) => { event.preventDefault(); (opener.current?.isConnected ? opener.current : views.current?.querySelector<HTMLElement>("[aria-pressed=true]"))?.focus({ preventScroll: true }); };
 
-  const refreshPublic = async () => setNotes((await listPublic()).notes);
-  const refreshWorkspace = async () => {
-    try { setWorkspace(await getWorkspace()); }
-    catch { setWorkspace(null); }
-  };
-  // A password-reset link lands here with "type=recovery" in the address; Supabase clears it once read.
-  const [recovering, setRecovering] = useState(false);
+  const loadNotes = useCallback(async (quiet = false) => {
+    if (!quiet) setNotes({ state: "loading" });
+    try { const { notes: data } = await listPublic(); setNotes({ state: "ready", data }); }
+    catch { setNotes(was => quiet && was.state === "ready" ? was : { state: "failed" }); }
+  }, [listPublic]);
+  const loadMine = useCallback(async () => {
+    try { const data = await getWorkspace(); setMine({ state: "ready", data }); }
+    catch { setMine({ state: "failed" }); }
+  }, [getWorkspace]);
+
   useEffect(() => {
-    let live = true;
+    setLive(true);
+    // A password-reset link lands here with "type=recovery" in the address; Supabase clears it once read.
     if (/[#&]type=recovery\b/.test(window.location.hash)) { setRecovering(true); setAuthOpen(true); }
-    void Promise.all([listPublic(), supabase.auth.getSession()]).then(async ([publicResult, authResult]) => {
-      if (!live) return;
-      setNotes(publicResult.notes);
-      const signedIn = Boolean(authResult.data.session);
-      setSession(signedIn);
-      if (signedIn) await refreshWorkspace();
-    }).catch(() => setMessage("Styling Notes are taking a moment to load.")).finally(() => setLoading(false));
+    void loadNotes();
+    void supabase.auth.getSession().then(({ data }) => { if (data.session) { setSignedIn(true); void loadMine(); } }).catch(() => {});
     const { data } = supabase.auth.onAuthStateChange(event => {
-      if (event !== "SIGNED_IN" && event !== "SIGNED_OUT" && event !== "USER_UPDATED" && event !== "PASSWORD_RECOVERY") return;
       if (event === "PASSWORD_RECOVERY") { setRecovering(true); setAuthOpen(true); return; }
-      const signedIn = event !== "SIGNED_OUT";
-      setSession(signedIn);
-      if (signedIn) void refreshWorkspace(); else setWorkspace(null);
+      if (event === "SIGNED_OUT") { setSignedIn(false); setMine({ state: "loading" }); setView(v => v === "review" ? "all" : v); }
+      else if (event === "SIGNED_IN" || event === "USER_UPDATED") { setSignedIn(true); void loadMine(); }
     });
-    return () => { live = false; data.subscription.unsubscribe(); previews.forEach(preview => URL.revokeObjectURL(preview.url)); };
+    return () => data.subscription.unsubscribe();
+    // Once per visit: the loaders are stable server calls.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const openComposer = (note?: StylingNoteView) => {
-    if (!session) { setAuthOpen(true); return; }
-    setEditing(note ?? null);
-    setFiles([]);
-    setForm(note ? {
-      displayName: note.author_display_name, title: note.title, stylingIdea: note.styling_idea,
-      tags: note.tags.join(", "), songArtist: note.song_artist, songTrack: note.song_track, songReason: note.song_reason,
-    } : { ...emptyForm, displayName: workspace?.displayName ?? "", title: context?.title ?? "", tags: context?.tags.join(", ") ?? "" });
-    setCompose(true);
-  };
+  const write = (note: StylingNoteView | null = null) => { setEditing(note); setComposing(true); };
+  const show = (next: View) => { setView(next); setShown(PAGE); };
+  const workspace = mine.state === "ready" ? mine.data : null;
+  const everything = notes.state === "ready" ? notes.data : [];
+  const showSamples = notes.state === "ready" && everything.length === 0;
+  const listed = (showSamples ? samples : everything).filter(n => view === "all" || angleOf(n) === view);
+  const lead = showSamples ? listed[0] ?? null : view === "all" ? featuredOf(listed) : null;
+  const rest = listed.filter(n => n !== lead);
+  const collection = view !== "mine" && view !== "review";
+  const tab = (id: View, label: string) => <Button key={id} variant="snTab" size="none" aria-pressed={view === id} onClick={() => show(id)}>{label}</Button>;
 
-  const submit = async (event: React.FormEvent) => {
-    event.preventDefault(); setLoading(true); setMessage("");
-    const uploaded: string[] = [];
-    try {
-      const { data } = await supabase.auth.getUser();
-      const userId = data.user?.id;
-      if (!userId) throw new Error("Please sign in again.");
-      let paths = editing?.photo_paths ?? [];
-      let alts = editing?.photo_alts ?? [];
-      if (files.length) {
-        paths = [];
-        alts = [];
-        for (const [index, file] of files.entries()) {
-          const ext = file.name.split(".").pop()?.toLowerCase() || "jpg";
-          const path = `${userId}/${crypto.randomUUID()}.${ext}`;
-          const { error } = await supabase.storage.from("styling-notes").upload(path, file, { contentType: file.type, upsert: false });
-          if (error) throw new Error("A photo could not be uploaded.");
-          uploaded.push(path); paths.push(path); alts.push(`${form.title || "Styling look"}, photo ${index + 1}`);
-        }
-      }
-      await saveNote({ data: {
-        ...(editing ? { id: editing.id } : {}), displayName: form.displayName, title: form.title,
-        stylingIdea: form.stylingIdea, tags: form.tags.split(",").map(tag => tag.trim()).filter(Boolean),
-        songArtist: form.songArtist, songTrack: form.songTrack, songReason: form.songReason,
-        photoPaths: paths, photoAlts: alts,
-      } });
-      setCompose(false); setEditing(null); setFiles([]);
-      setMessage("Your Styling Note is in review. You can follow its status in My submissions.");
-      await refreshWorkspace(); await refreshPublic();
-    } catch (error) {
-      if (uploaded.length) await supabase.storage.from("styling-notes").remove(uploaded);
-      setMessage(error instanceof Error ? error.message : "Your Styling Note could not be submitted.");
-    } finally { setLoading(false); }
-  };
-
-  return <section className="styling-notes chapter-reveal" id="styling-notes" aria-labelledby="styling-notes-title">
-    <div className="styling-wipe" aria-hidden="true"><span>PLAY IT. WEAR IT.</span></div>
-    <header className="styling-notes-head">
-      <p className="styling-kicker">Community issue / 001</p>
-      <h2 id="styling-notes-title">STYLING{" "}<br />NOTES</h2>
-      <div><p>One look. One track. Your point of view.</p><Button onClick={() => openComposer()}><PenLine />Share your note</Button></div>
+  return <section className="sn" id="styling-notes" aria-labelledby="styling-notes-title" onClickCapture={e => { if (e.currentTarget.contains(e.target as Node)) opener.current = (e.target as Element).closest("button"); }}>
+    <header className="sn-head">
+      <p className="sn-kicker"><span>The readers’ edit</span><i aria-hidden>/</i><span>Issue {ISSUE_NUMBER}</span></p>
+      <h2 id="styling-notes-title">Style Notes</h2>
+      <p className="sn-deck">Your take. Your spin. Your connection.</p>
+      <p className="sn-about">Personal notes on the clothes, sounds and ideas in this issue.</p>
+      <Button variant="snPill" size="fit" onClick={() => write()}>Write a note <ArrowRight aria-hidden /></Button>
     </header>
-    {message && <p className="styling-status" role="status">{message}</p>}
-    {loading && !notes.length ? <p className="styling-empty"><LoaderCircle className="motion-safe:animate-spin" />Loading the community edit…</p>
-      : notes.length ? <div className="styling-notes-grid">{notes.map((note, index) => <NoteCard key={note.id} note={note} index={index} saveable />)}</div>
-      : <div className={sample ? "styling-notes-grid styling-notes-grid--sample" : undefined}>{sample && <NoteCard note={sample} index={0} sample />}<div className="styling-empty"><span>Issue 001</span><h3>The first page is yours.</h3><p>{sample ? "This sample shows the format. No reader’s note has been approved yet." : "No Styling Notes have been approved yet."}</p><Button variant="outline" onClick={() => openComposer()}><Plus />Submit the first look</Button></div></div>}
+    <div className="sn-issue"><p><span className="sn-kicker">Current issue</span><span className="sn-issue-name"><b>{ISSUE_NUMBER}</b> Leads with “{leadStory.title}”</span></p><a href="/home#eh-lead-title">Explore the issue <ArrowRight aria-hidden /></a></div>
+    <div ref={views} className="sn-views" role="group" aria-label="Show">
+      {tab("all", "All notes")}{ANGLE_IDS.map(a => tab(a, ANGLES[a].many))}<span className="sn-views-own">{tab("mine", "My notes")}{workspace?.canModerate && tab("review", `Review (${workspace.queue.length})`)}</span>
+    </div>
+    <p className="sr-only" role="status">{live && collection && notes.state === "loading" ? "Loading Style Notes" : said}</p>
 
-    {session && workspace && <section className="styling-workspace" aria-labelledby="my-styling-notes"><div className="styling-section-label"><h3 id="my-styling-notes">My submissions</h3><span>{workspace.own.length}</span></div>{workspace.own.length ? <div className="styling-submission-list">{workspace.own.map(note => <article key={note.id}><span className="styling-state" data-status={note.status}>{note.status}</span><div><h4>{note.title}</h4>{note.rejection_reason && <p>{note.rejection_reason}</p>}</div>{note.kind === "look" && <Button size="icon" variant="ghost" aria-label={`Edit ${note.title}`} onClick={() => openComposer(note)}><PenLine /></Button>}<Button size="icon" variant="ghost" aria-label={`Delete ${note.title}`} onClick={async () => { if (!window.confirm("Delete this Styling Note?")) return; await removeNote({ data: { id: note.id } }); await refreshWorkspace(); }}><Trash2 /></Button></article>)}</div> : <p className="styling-workspace-empty">Nothing submitted yet.</p>}</section>}
+    {collection && notes.state === "loading" && <StyleNoteSkeleton />}
+    {collection && notes.state === "failed" && <div className="sn-blank" role="alert"><h3>The notes couldn’t be loaded.</h3><p>That’s a problem on our side, not an empty page. You can still write one.</p><div><Button variant="snPill" size="fit" onClick={() => void loadNotes()}>Retry</Button></div></div>}
+    {collection && notes.state === "ready" && <>
+      {(showSamples || !listed.length) && <div className="sn-blank"><h3>{showSamples && view === "all" ? "The first perspective could be yours." : `No ${view === "all" ? "notes" : ANGLES[view as Angle].many.toLowerCase()} yet.`}</h3>
+        <p>{showSamples && listed.length ? `No reader’s note has been published yet. ${listed.length > 1 ? "These are samples" : "This is a sample"} we wrote to show the format.` : showSamples ? "No reader’s note has been published yet." : "Readers have taken other angles so far. Yours could open this one."}</p>
+        <div><Button variant={showSamples && view === "all" ? "snText" : "snPill"} size={showSamples && view === "all" ? "none" : "fit"} onClick={() => write()}>Write a note <ArrowRight aria-hidden /></Button></div></div>}
+      {lead && <StyleNoteCard lead note={lead} onOpen={setReading} onRead={onRead} />}
+      {rest.length > 0 && <div className="sn-grid">{rest.slice(0, shown).map(note => <StyleNoteCard key={note.id} note={note} onOpen={setReading} onRead={onRead} />)}</div>}
+      {rest.length > shown && <Button variant="snLine" size="fit" className="sn-older" onClick={() => setShown(shown + PAGE)}>Show more notes</Button>}
+    </>}
 
-    {workspace?.canModerate && <section className="styling-workspace" aria-labelledby="review-queue"><div className="styling-section-label"><h3 id="review-queue">Review queue</h3><span>{workspace.queue.length}</span></div>{workspace.queue.map(note => <article className="styling-review-row" key={note.id}><NoteCard note={note} index={0} /><div><Button onClick={async () => { await reviewNote({ data: { id: note.id, decision: "approved" } }); await refreshWorkspace(); await refreshPublic(); }}><Check />Approve</Button><Button variant="outline" onClick={async () => { const reason = window.prompt("Reason for the author?"); if (!reason) return; await reviewNote({ data: { id: note.id, decision: "rejected", reason } }); await refreshWorkspace(); }}><X />Reject</Button></div></article>)}</section>}
+    {view === "mine" && <MyNotes signedIn={signedIn} mine={mine} published={everything} onSignIn={() => setAuthOpen(true)} onRetry={() => { setMine({ state: "loading" }); void loadMine(); }} onWrite={write} onOpen={setReading}
+      onDeleted={async () => { setSaid("Note deleted."); await Promise.all([loadMine(), loadNotes(true)]); }} />}
+    {view === "review" && workspace?.canModerate && <Review queue={workspace.queue} onRead={onRead} onDone={async word => { setSaid(word); await Promise.all([loadMine(), loadNotes(true)]); }} />}
 
-    <AuthDialog open={authOpen} onOpenChange={setAuthOpen} initialMode={recovering ? "reset" : "signin"} onPasswordUpdated={() => setRecovering(false)} onSignedIn={refreshWorkspace} />
-    <Dialog open={compose} onOpenChange={setCompose}><DialogContent className="styling-compose"><DialogTitle>{editing ? "Edit your Styling Note" : "Share a Styling Note"}</DialogTitle><DialogDescription>Pair a real styling idea with the track you hear in it. Submissions are reviewed before publication.</DialogDescription><form onSubmit={submit}>
-      <label>Public display name<input required minLength={1} maxLength={60} value={form.displayName} onChange={e => setForm({ ...form, displayName: e.target.value })} /></label>
-      <label>Title<input required minLength={3} maxLength={120} value={form.title} onChange={e => setForm({ ...form, title: e.target.value })} /></label>
-      <label className="styling-wide">Styling idea<textarea required minLength={10} maxLength={2000} rows={5} value={form.stylingIdea} onChange={e => setForm({ ...form, stylingIdea: e.target.value })} /></label>
-      <label className="styling-wide">Tags<input maxLength={240} placeholder="tailoring, after dark, silver" value={form.tags} onChange={e => setForm({ ...form, tags: e.target.value })} /></label>
-      <label>Song artist<input required maxLength={120} value={form.songArtist} onChange={e => setForm({ ...form, songArtist: e.target.value })} /></label>
-      <label>Track<input required maxLength={160} value={form.songTrack} onChange={e => setForm({ ...form, songTrack: e.target.value })} /></label>
-      <label className="styling-wide">Why this song?<textarea required minLength={3} maxLength={500} rows={3} value={form.songReason} onChange={e => setForm({ ...form, songReason: e.target.value })} /></label>
-      <label className="styling-upload styling-wide"><Camera />{editing ? "Replace photos (optional)" : "Add 1–4 photos"}<input required={!editing} type="file" accept="image/jpeg,image/png,image/webp" multiple onChange={e => { const chosen = Array.from(e.target.files ?? []).slice(0, 4); if (chosen.some(file => file.size > 8 * 1024 * 1024)) { setMessage("Each photo must be 8 MB or smaller."); return; } setFiles(chosen); }} /></label>
-      {previews.length > 0 && <div className="styling-previews styling-wide">{previews.map(preview => <img key={preview.url} src={preview.url} alt="Selected styling preview" />)}</div>}
-      <Button className="styling-wide" type="submit" disabled={loading}>{loading ? <LoaderCircle className="motion-safe:animate-spin" /> : <ArrowIcon />}Submit for review</Button>
-    </form></DialogContent></Dialog>
+    <Dialog open={reading !== null} onOpenChange={open => { if (!open) setReading(null); }}>{reading && <DialogContent className="sn-dialog sn-read" aria-describedby={undefined} onCloseAutoFocus={goBack}>
+      <header className="sn-dialog-head"><DialogTitle className="sn-kicker">Style Note</DialogTitle><Button variant="snText" size="round" aria-label="Close" onClick={() => setReading(null)}><X aria-hidden /></Button></header>
+      <StyleNoteFull note={reading} sample={isSample(reading)} onRead={onRead && (story => { setReading(null); onRead(story); })} />
+      {!isSample(reading) && <div className="sn-read-foot">
+        {reading.status === "approved" ? <><SaveNote note={reading} /><NoteToWantList note={reading} />{workspace?.canModerate && <Feature note={reading} on={featuredOf(everything)?.id === reading.id} onDone={() => loadNotes(true)} />}</>
+          : <p className="sn-hint">{STATUS[reading.status]}. Only you and our editors can see this.</p>}
+      </div>}
+    </DialogContent>}</Dialog>
+    <StyleNoteComposer open={composing} onOpenChange={setComposing} onClosed={goBack} editing={editing} signedIn={signedIn} publicName={workspace?.displayName ?? ""}
+      onSignedIn={async () => { setSignedIn(true); await loadMine(); }} onSent={async () => { await Promise.all([loadMine(), loadNotes(true)]); }}
+      onMyNotes={() => { show("mine"); requestAnimationFrame(() => views.current?.scrollIntoView?.({ block: "start" })); }} />
+    <AuthDialog open={authOpen} onOpenChange={setAuthOpen} initialMode={recovering ? "reset" : "signin"} onPasswordUpdated={() => setRecovering(false)} onSignedIn={loadMine} />
   </section>;
 }
 
-function ArrowIcon() { return <span aria-hidden="true">↗</span>; }
-
-function saveNoteToWantList(note: StylingNoteView) {
-  const from = `Styling Note · ${note.title}`;
-  addWish({ kind: "piece", name: note.title, detail: `Styling Note by ${note.author_display_name}`, link: "", note: note.styling_idea, from });
-  addWish({ kind: "song", name: note.song_track, detail: note.song_artist, link: "", note: note.song_reason, from });
+function MyNotes({ signedIn, mine, published, onSignIn, onRetry, onWrite, onOpen, onDeleted }: { signedIn: boolean; mine: Load<Workspace>; published: readonly StylingNoteView[]; onSignIn: () => void; onRetry: () => void; onWrite: (note?: StylingNoteView | null) => void; onOpen: (note: StylingNoteView) => void; onDeleted: () => Promise<void> }) {
+  const saved = useSavedNotes();
+  return <div className="sn-mine">
+    {!signedIn ? <div className="sn-blank"><h3>Your notes live here.</h3><p>Sign in to see what you’ve sent and where it is in review.</p><div><Button variant="snPill" size="fit" onClick={onSignIn}>Sign in</Button></div></div>
+      : mine.state === "loading" ? <StyleNoteSkeleton />
+      : mine.state === "failed" ? <div className="sn-blank" role="alert"><h3>Your notes couldn’t be loaded.</h3><p>They’re safe: we just couldn’t reach them.</p><div><Button variant="snPill" size="fit" onClick={onRetry}>Retry</Button></div></div>
+      : mine.data.own.length === 0 ? <div className="sn-blank"><h3>You haven’t sent a note yet.</h3><p>When you do, its progress shows here.</p><div><Button variant="snPill" size="fit" onClick={() => onWrite()}>Write a note <ArrowRight aria-hidden /></Button></div></div>
+      : <ul className="sn-rows">{mine.data.own.map(note => <OwnNote key={note.id} note={note} onOpen={onOpen} onEdit={onWrite} onDeleted={onDeleted} />)}</ul>}
+    {saved.length > 0 && <section aria-labelledby="sn-saved"><h3 id="sn-saved" className="sn-kicker">Saved on this device</h3><ul className="sn-rows">{saved.map(kept => {
+      const note = published.find(n => n.id === kept.id);
+      return <li key={kept.id}><div><h4>{kept.title}</h4><p className="sn-hint">By {kept.by}{note ? "" : ". Not on the page right now."}</p></div><div className="sn-row-does">{note && <Button variant="snText" size="none" aria-label={`Read note: ${kept.title}`} onClick={() => onOpen(note)}>Read</Button>}<Button variant="snText" size="none" aria-label={`Remove from saved: ${kept.title}`} onClick={() => toggleSavedNote(kept)}>Remove</Button></div></li>;
+    })}</ul></section>}
+  </div>;
 }
 
-function NoteCard({ note, index, saveable = false, sample = false }: { note: StylingNoteView; index: number; saveable?: boolean; sample?: boolean }) {
-  // A Runway Style Opinion (in the review queue) has no photos or song: it names its show and carries optional notes.
-  if (note.kind === "runway_opinion") return <article className="styling-note styling-note--opinion">
-    <div className="styling-note-folio"><span>By {note.author_display_name}</span><span>Runway Style Opinion · {topicLabel(note.topic)}</span></div>
-    <h3>{note.title}</h3><p>{note.styling_idea}</p>
-    {note.extra_notes && <p className="styling-note-extra">{note.extra_notes}</p>}
-  </article>;
-  return <article className="styling-note" style={{ "--note-delay": `${Math.min(index, 8) * 70}ms` } as React.CSSProperties}>
-    <div className="styling-note-images" data-count={note.photo_urls.length}>{note.photo_urls.map((url, imageIndex) => url && <img key={url} src={url} alt={note.photo_alts[imageIndex] ?? note.title} loading="lazy" />)}</div>
-    <div className="styling-note-folio"><span>By {note.author_display_name}</span><span>{sample ? "Sample note · Photo: Unsplash" : new Date(note.created_at).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })}</span></div>
-    <h3>{note.title}</h3><p>{note.styling_idea}</p>
-    {note.tags.length > 0 && <div className="styling-tags">{note.tags.map(tag => <span key={tag}>{tag}</span>)}</div>}
-    <div className="styling-song"><Music2 aria-hidden="true" /><div><strong>{note.song_track}</strong><span>{note.song_artist}</span><p>{note.song_reason}</p></div></div>
-    {saveable && <Button variant="outline" size="sm" className="styling-save" onClick={() => saveNoteToWantList(note)}><Bookmark />Save to Want List</Button>}
-  </article>;
+function OwnNote({ note, onOpen, onEdit, onDeleted }: { note: StylingNoteView; onOpen: (note: StylingNoteView) => void; onEdit: (note: StylingNoteView) => void; onDeleted: () => Promise<void> }) {
+  const remove = useServerFn(deleteStylingNote);
+  const [sure, setSure] = useState(false), [problem, setProblem] = useState("");
+  const drop = async () => {
+    if (!sure) { setSure(true); return; }
+    try { await remove({ data: { id: note.id } }); await onDeleted(); } catch { setSure(false); setProblem("It couldn’t be deleted. Try again."); }
+  };
+  return <li><div><p className="sn-state" data-status={note.status}>{STATUS[note.status]}</p><h4>{note.title}</h4>
+    {note.status === "rejected" && note.rejection_reason && <p className="sn-asked">{note.rejection_reason}</p>}{problem && <p className="sn-error" role="alert">{problem}</p>}</div>
+    <div className="sn-row-does"><Button variant="snText" size="none" aria-label={`Read note: ${note.title}`} onClick={() => onOpen(note)}>Read</Button>
+      {note.kind !== "runway_opinion" && <Button variant="snText" size="none" aria-label={`Edit ${note.title}`} onClick={() => onEdit(note)}>Edit</Button>}
+      <Button variant="snText" size="none" aria-label={sure ? `Delete ${note.title} for good` : `Delete ${note.title}`} onBlur={() => setSure(false)} onClick={() => void drop()}>{sure ? "Delete for good?" : "Delete"}</Button></div></li>;
 }
 
-/** `tone="room"` sets the dialog in the Listening Room's tokens (it is portalled, so it can't inherit them). */
-export function AuthDialog({ open, onOpenChange, onSignedIn, initialMode = "signin", onPasswordUpdated, tone }: { open: boolean; onOpenChange: (open: boolean) => void; onSignedIn: () => Promise<void>; initialMode?: AuthMode; onPasswordUpdated?: () => void; tone?: "room" | undefined }) {
-  const [mode, setMode] = useState<AuthMode>(initialMode); const [email, setEmail] = useState(""); const [password, setPassword] = useState(""); const [displayName, setDisplayName] = useState(""); const [status, setStatus] = useState(""); const [busy, setBusy] = useState(false);
-  // Each time it opens, start where the visit needs it: a reset link goes straight to a new password.
-  useEffect(() => { if (open) { setMode(initialMode); setStatus(""); } }, [open, initialMode]);
-  // Google only shows where it can work: Lovable's hosting, or once the Supabase provider is on.
-  const [google, setGoogle] = useState<GoogleFlow>(null);
-  useEffect(() => { if (open) void availableGoogleFlow().then(setGoogle); }, [open]);
-  const submit = async (event: React.FormEvent) => { event.preventDefault(); setBusy(true); setStatus(""); try {
-    if (mode === "forgot") { const { error } = await supabase.auth.resetPasswordForEmail(email, { redirectTo: `${window.location.origin}/` }); if (error) throw error; setStatus("Check your email for the recovery link."); }
-    else if (mode === "reset") { const { error } = await supabase.auth.updateUser({ password }); if (error) throw error; setStatus("Your password is updated."); setMode("signin"); onPasswordUpdated?.(); }
-    else if (mode === "signup") { const { data, error } = await supabase.auth.signUp({ email, password, options: { data: { display_name: displayName }, emailRedirectTo: `${window.location.origin}/` } }); if (error) throw error; if (!data.session) setStatus("Check your email to confirm your account."); else { await onSignedIn(); onOpenChange(false); } }
-    else { const { error } = await supabase.auth.signInWithPassword({ email, password }); if (error) throw error; await onSignedIn(); onOpenChange(false); }
-  } catch (error) { setStatus(authMessage(error)); } finally { setBusy(false); } };
-  // A message belongs to the screen it came from; switching screens starts clean.
-  const go = (next: AuthMode) => { setMode(next); setStatus(""); };
-  return <Dialog open={open} onOpenChange={onOpenChange}><DialogContent className={tone === "room" ? "styling-auth ls-quiz" : "styling-auth"}><DialogTitle>{mode === "signup" ? "Join Styling Notes" : mode === "forgot" ? "Reset your password" : mode === "reset" ? "Choose a new password" : "Sign in to contribute"}</DialogTitle><DialogDescription>Browse freely. Sign in only when you want to submit or manage your notes.</DialogDescription><form onSubmit={submit}>
-    {mode === "signup" && <label>Display name<input required maxLength={60} value={displayName} onChange={e => setDisplayName(e.target.value)} /></label>}
-    {mode !== "reset" && <label>Email<input required type="email" value={email} onChange={e => setEmail(e.target.value)} /></label>}
-    {mode !== "forgot" && <label>Password<input required minLength={8} type="password" value={password} onChange={e => setPassword(e.target.value)} /></label>}
-    {status && <p role="status">{status}</p>}<Button type="submit" disabled={busy}>{busy ? <LoaderCircle className="motion-safe:animate-spin" /> : <LogIn />}{mode === "signup" ? "Create account" : mode === "forgot" ? "Send recovery link" : mode === "reset" ? "Update password" : "Sign in"}</Button>
-  </form>{mode !== "reset" && google && <><div className="styling-auth-or"><span>or</span></div><Button variant="outline" onClick={async () => { setBusy(true); const error = await signInWithGoogle(google); setBusy(false); if (error) setStatus(authMessage(error)); }}>Continue with Google</Button></>}
-  <div className="styling-auth-links">{mode === "signin" ? <><button onClick={() => go("signup")}>Create account</button><button onClick={() => go("forgot")}>Forgot password?</button></> : mode !== "reset" && <button onClick={() => go("signin")}>Back to sign in</button>}</div></DialogContent></Dialog>;
+/** The editors' queue: publish a note, or send it back saying what to change. */
+function Review({ queue, onRead, onDone }: { queue: readonly StylingNoteView[]; onRead?: ReadStory | undefined; onDone: (word: string) => Promise<void> }) {
+  if (!queue.length) return <div className="sn-blank"><h3>Nothing waiting for review.</h3></div>;
+  return <ul className="sn-queue">{queue.map(note => <ReviewNote key={note.id} note={note} onRead={onRead} onDone={onDone} />)}</ul>;
+}
+function ReviewNote({ note, onRead, onDone }: { note: StylingNoteView; onRead?: ReadStory | undefined; onDone: (word: string) => Promise<void> }) {
+  const review = useServerFn(reviewStylingNote);
+  const [asking, setAsking] = useState(false), [reason, setReason] = useState(""), [busy, setBusy] = useState(false), [problem, setProblem] = useState("");
+  const decide = async (decision: "approved" | "rejected") => {
+    setBusy(true); setProblem("");
+    try { await review({ data: { id: note.id, decision, ...(decision === "rejected" ? { reason } : {}) } }); await onDone(decision === "approved" ? "Note published." : "Changes requested."); }
+    catch { setProblem("That didn’t save. Try again."); } finally { setBusy(false); }
+  };
+  return <li><StyleNoteFull note={note} onRead={onRead} />
+    {asking && <div className="sn-field"><label htmlFor={`sn-reason-${note.id}`}>What should change? The author sees this.</label><textarea id={`sn-reason-${note.id}`} rows={3} maxLength={500} value={reason} onChange={e => setReason(e.target.value)} /></div>}
+    {problem && <p className="sn-error" role="alert">{problem}</p>}
+    <div className="sn-form-foot sn-two">{asking ? <><Button variant="snLine" size="fit" disabled={busy} onClick={() => setAsking(false)}>Cancel</Button><Button variant="snSolid" size="fit" disabled={busy || !reason.trim()} onClick={() => void decide("rejected")}>Send back</Button></>
+      : <><Button variant="snLine" size="fit" disabled={busy} onClick={() => setAsking(true)}>Request changes</Button><Button variant="snSolid" size="fit" disabled={busy} onClick={() => void decide("approved")}>Publish</Button></>}</div></li>;
+}
+function Feature({ note, on, onDone }: { note: StylingNoteView; on: boolean; onDone: () => Promise<void> }) {
+  const feature = useServerFn(featureStylingNote), [problem, setProblem] = useState("");
+  return <><Button variant="snText" size="none" onClick={async () => { try { await feature({ data: { id: note.id, featured: !on } }); setProblem(""); await onDone(); } catch { setProblem("That didn’t save. Try again."); } }}>{on ? "Stop featuring" : "Feature this note"}</Button>{problem && <p className="sn-error" role="alert">{problem}</p>}</>;
 }

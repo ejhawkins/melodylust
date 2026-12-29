@@ -16,7 +16,7 @@ export function dossierRole({ canModerate, notes }: { canModerate: boolean; note
 export const NOTE_STATUS = {
   pending: { label: "In Review", tone: "amber" },
   approved: { label: "Published", tone: "emerald" },
-  rejected: { label: "Declined", tone: "muted" },
+  rejected: { label: "Changes requested", tone: "muted" },
 } as const;
 export type NoteStatus = keyof typeof NOTE_STATUS;
 

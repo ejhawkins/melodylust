@@ -26,18 +26,18 @@ describe('Opinions step', () => {
     render(<GuidedStory />);
     expect(await screen.findByText('Featured style note')).toBeInTheDocument();
     expect(screen.getByText('“A camel coat over a grey hoodie, straight denim and loafers.”')).toBeInTheDocument();
-    expect(screen.getByText(/Maya R\., in Styling Notes/)).toBeInTheDocument();
+    expect(screen.getByText(/Maya R\., in Style Notes/)).toBeInTheDocument();
     expect(screen.getByText('On repeat: CHIHIRO — Billie Eilish')).toBeInTheDocument();
     expect(screen.getByAltText('Camel coat over a grey hoodie')).toHaveAttribute('src', 'https://example.supabase.co/a.jpg?token=1');
-    expect(screen.getByRole('link', { name: 'Read more Styling Notes' })).toHaveAttribute('href', '#styling-notes');
+    expect(screen.getByRole('link', { name: 'Read more Style Notes' })).toHaveAttribute('href', '#styling-notes');
   });
 
-  it('keeps the house stylist note when Styling Notes cannot load', async () => {
-    listApprovedStylingNotes.mockRejectedValue(new Error('Styling Notes are unavailable.'));
+  it('keeps the house stylist note when Style Notes cannot load', async () => {
+    listApprovedStylingNotes.mockRejectedValue(new Error('Style Notes are unavailable.'));
     render(<GuidedStory />);
     await Promise.resolve();
     expect(screen.getByText('Style note')).toBeInTheDocument();
-    expect(screen.getByText(/Melody Lust stylist, on the street in Paris/)).toBeInTheDocument();
-    expect(screen.queryByRole('link', { name: 'Read more Styling Notes' })).toBeNull();
+    expect(screen.getByText(/Melodylust stylist, on the street in Paris/)).toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: 'Read more Style Notes' })).toBeNull();
   });
 });
