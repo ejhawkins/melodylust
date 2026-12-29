@@ -10,7 +10,7 @@ type PlayerState = {
   queue: HomeTrack[];
   index: number;
   track: HomeTrack;
-  /** The era loaded from Runway Radio, or null while the player is on the runway queue. */
+  /** The list that has the player in place of the runway queue: an era from Runway Radio or the reader's own songs. */
   era: readonly HomeTrack[] | null;
   playing: boolean;
   positionMs: number;
@@ -21,6 +21,8 @@ type PlayerState = {
   play: (i: number) => void;
   /** Plays an era's records from the first, or pauses/resumes them when they're already loaded. */
   playEra: (tracks: readonly HomeTrack[]) => void;
+  /** Plays another list, such as the reader's saved songs, from its `at`th track. */
+  playList: (tracks: readonly HomeTrack[], at: number) => void;
   toggle: () => void;
   next: () => void;
   seek: (ms: number) => void;
@@ -34,7 +36,10 @@ export function usePlayer() {
   return player;
 }
 
-/** The player as the runway queue's own controls see it: silent while an era from Runway Radio has the player, so a
+/** The player where there is one: the Want List is also drawn on pages without it. */
+export const usePlayerIfAny = () => useContext(PlayerContext);
+
+/** The player as the runway queue's own controls see it: silent while Runway Radio or My Songs has the player, so a
  *  sleeve or a row never says it's playing somebody else's record. */
 export function useRunwayPlayer(): PlayerState {
   const player = usePlayer();
@@ -82,6 +87,12 @@ export function EditorialPlayer({ children }: { children: ReactNode }) {
     if (era?.tracks === tracks) { toggle(); return; }
     swap(tracks[0], () => setEra({ tracks, at: 0 }));
   }, [era, toggle, swap]);
+  const playList = useCallback((tracks: readonly HomeTrack[], at: number) => {
+    const t = tracks[at];
+    // The same record from another list is already loaded: keep it, and only start it if it was stopped.
+    if (t && spotifyUri(t.link) === uri) { setEra({ tracks, at }); if (paused) toggle(); return; }
+    swap(t, () => setEra({ tracks, at }));
+  }, [uri, paused, toggle, swap]);
   const next = () => {
     if (!era) { play((index + 1) % queue.length); return; }
     const at = (era.at + 1) % era.tracks.length;
@@ -90,7 +101,7 @@ export function EditorialPlayer({ children }: { children: ReactNode }) {
 
   const value: PlayerState = {
     queue, index, track, era: era?.tracks ?? null, playing: !paused, positionMs, durationMs, blocked: stalled || failed,
-    play, playEra, toggle, next, seek: embed.seek,
+    play, playEra, playList, toggle, next, seek: embed.seek,
   };
   return <PlayerContext.Provider value={value}>
     {children}

@@ -2,10 +2,13 @@ import { useEffect, useRef, useState } from "react";
 import { ArrowUpRight, Download, X, Plus, Music2, Bookmark, Check, LoaderCircle, Mail, Camera } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
-import { addWish, exportWishlist, removeWish, updateWish, useWishlist, type WishItem } from "@/lib/wishlist";
+import { addWish, exportWishlist, useWishlist, type WishItem } from "@/lib/wishlist";
+import { NO_ARTIST } from "@/lib/studio";
+import { noteOnList, takeOffList, useWantList, type WantItem } from "@/lib/want-songs";
 import { isUploadedPhoto, shrinkPhoto } from "@/lib/upload-photo";
 import { ProductLinkPaste } from "./ProductLinkPaste";
 import { ShareList } from "./ShareList";
+import { MySongs } from "./editorial/MySongs";
 import { WantPosters } from "./editorial/WantPosters";
 import type { SAMPLE_WISH } from "@/lib/featured-note";
 import { askFor } from "@/lib/stylist-checklist";
@@ -35,7 +38,8 @@ function photoSource(product: { image: string; link?: string }) {
  *  `posters`: the Editorial Home's version, where the saved list opens the section as two type posters and the plain
  *  columns, with their photos, fold away underneath. */
 export function Wishlist({ sample, posters = false }: { sample?: typeof SAMPLE_WISH; posters?: boolean } = {}) {
-  const items = useWishlist();
+  const wishes = useWishlist(), all = useWantList();
+  const items: WantItem[] = posters ? all : wishes; // the Editorial Home keeps saved songs on this same list
   const nextRow = useRef(4);
   const returnToRotation = useRef(false);
   const [rotation, setRotation] = useState<RotationRow[]>([1, 2, 3].map(index => ({ id: `rotation-${index}`, artist: "", song: "", expanded: index === 1 })));
@@ -55,6 +59,10 @@ export function Wishlist({ sample, posters = false }: { sample?: typeof SAMPLE_W
   const [formMessage, setFormMessage] = useState("");
   const photoInput = useRef<HTMLInputElement>(null);
   const activeRotation = rotation.filter(row => row.artist.trim());
+  // What gets styled: on the Editorial Home the latest songs in My Songs, elsewhere the typed rotation. Styling asks an AI, so
+  // a song whose details were read from Spotify is never part of it.
+  const pasted = items.some(item => item.song?.pasted);
+  const mine = items.flatMap(item => item.song && !item.song.pasted && item.song.artist !== NO_ARTIST ? [{ artist: item.song.artist, song: item.song.title }] : []).reverse().slice(0, 10);
 
   useEffect(() => {
     try {
@@ -137,9 +145,9 @@ export function Wishlist({ sample, posters = false }: { sample?: typeof SAMPLE_W
         <div className="wish-body">
           <p className="wish-name">{i.link ? <a href={i.link} target="_blank" rel="noreferrer">{i.name} <ArrowUpRight /></a> : i.name}</p>
           {(i.detail || i.from) && <p className="wish-meta">{[i.detail, i.from && `for ${i.from}`].filter(Boolean).join(" · ")}</p>}
-          <textarea className="wish-note" rows={1} placeholder="Add a reference, size, colour or thought…" defaultValue={i.note} onBlur={e => updateWish(i.id, { note: e.target.value })} aria-label={`Notes for ${i.name}`} />
+          <textarea className="wish-note" rows={1} placeholder="Add a reference, size, colour or thought…" defaultValue={i.note} onBlur={e => noteOnList(i, e.target.value)} aria-label={`Notes for ${i.name}`} />
         </div>
-        <button type="button" className="wish-remove" onClick={() => removeWish(i.id)} aria-label={`Remove ${i.name}`}><X /></button>
+        <button type="button" className="wish-remove" onClick={() => takeOffList(i)} aria-label={`Remove ${i.name}`}><X /></button>
       </li>)}</ol>}
     </div>;
   };
@@ -160,11 +168,15 @@ export function Wishlist({ sample, posters = false }: { sample?: typeof SAMPLE_W
     {posters ? <WantPosters items={items} sample={sample} /> : <header className="want-masthead">
       <h2 className="want-heading"><span className="want-heading-want">Want</span> <span className="want-heading-list">List</span></h2>
     </header>}
-    <form className="want-rotation" aria-label="Your rotation" onSubmit={event => {
+    {posters ? <section className="want-songs" aria-label="Add songs and style them">
+      <div className="want-section-label"><h3>I. Input / My Songs</h3><span>{items.filter(item => item.saved).length} saved</span></div>
+      <MySongs />
+      <div className="want-rotation-actions"><p>{mine.length ? "Your latest songs, up to ten, become the stylist’s brief." : "Save a song, then have it styled."}{pasted && " Songs added from a Spotify link are left out: search for them by name to include them."}</p><Button className="want-primary" disabled={styling || !mine.length} onClick={() => style(mine)}>{styling ? <LoaderCircle className="motion-safe:animate-spin" aria-hidden="true" /> : <ArrowUpRight aria-hidden="true" />}{styling ? "Going through the racks" : "Style my list"}</Button></div>
+    </section> : <form className="want-rotation" aria-label="Your rotation" onSubmit={event => {
       event.preventDefault();
       if (styling || !activeRotation.length) return;
       setMessage("");
-      for (const row of activeRotation) addWish({ kind: "song", name: row.song.trim() || row.artist.trim(), detail: row.song.trim() ? row.artist.trim() : "Artist rotation", link: `https://open.spotify.com/search/${encodeURIComponent(`${row.artist.trim()} ${row.song.trim()}`.trim())}`, note: "Added from your rotation. Spotify search, not a created playlist." });
+      for (const row of activeRotation) addWish({ kind: "song", name: row.song.trim() || row.artist.trim(), detail: row.song.trim() ? row.artist.trim() : "Artist rotation", link: `https://open.spotify.com/search/${encodeURIComponent(`${row.artist.trim()} ${row.song.trim()}`.trim())}`, note: "" });
       style(activeRotation);
     }}>
       <div className="want-section-label"><h3>I. Input / Your rotation</h3><span>{activeRotation.length} of 10</span></div>
@@ -178,11 +190,11 @@ export function Wishlist({ sample, posters = false }: { sample?: typeof SAMPLE_W
         </div>)}
       </div>
       <div className="want-rotation-actions"><Button variant="outline" className="want-add" type="button" disabled={styling || rotation.length >= 10} onClick={() => changeRotation([...rotation, { id: `rotation-${nextRow.current++}`, artist: "", song: "", expanded: false }])}><Plus aria-hidden="true" />Add an artist</Button><Button className="want-primary" type="submit" disabled={styling || !activeRotation.length}>{styling ? <LoaderCircle className="motion-safe:animate-spin" aria-hidden="true" /> : <ArrowUpRight aria-hidden="true" />}{styling ? "Going through the racks" : "Style my list"}</Button></div>
-    </form>
+    </form>}
     {message && <p className="want-status" role="status">{message}</p>}
     <section className="want-output" aria-labelledby="want-output-heading" aria-busy={styling}>
-      <div className="want-section-label"><h3 id="want-output-heading">II. Output / {checking ? "Stylist’s checklist" : yourLooks.length ? "Your edit" : "Preview edit"}</h3><span>{checking ? `${askFor(activeRotation).length} on the list` : "02 looks"}</span></div>
-      {checking ? <StylistChecklist pulls={pulls} working={styling} playlist={playlist} /> : <div className="want-output-grid">
+      <div className="want-section-label"><h3 id="want-output-heading">II. Output / {checking ? "Stylist’s checklist" : yourLooks.length ? "Your edit" : "Preview edit"}</h3><span>{checking ? `${askFor(posters ? mine : activeRotation).length} on the list` : "02 looks"}</span></div>
+      {checking ? <StylistChecklist pulls={pulls} working={styling} playlist={posters ? null : playlist} /> : <div className="want-output-grid">
         {looks.map((look, index) => <article className="want-look" key={look.id} data-real={look.real}>
           <button type="button" className="want-look-image" onClick={() => setSelectedLook(look)} aria-label={`View ${look.title} pieces`}><img src={look.products[0]!.image} alt={look.real ? look.products[0]!.name : `${look.products[0]!.name} product placeholder`} loading="lazy" onError={look.real ? () => brokenPhoto(look.products[0]!.image) : undefined} /><span>{look.real ? photoSource(look.products[0]!) : "Product placeholder"}</span><ArrowUpRight aria-hidden="true" /></button>
           <div className="want-look-meta"><span>Look {String(index + 1).padStart(2, "0")}</span><span>{look.real ? "Your edit" : "Editorial preview"}</span></div>
@@ -213,7 +225,7 @@ export function Wishlist({ sample, posters = false }: { sample?: typeof SAMPLE_W
             <span>{photoBusy ? "Preparing your photo…" : "Upload a photo of the piece"}</span>
             <input ref={photoInput} type="file" accept="image/*" disabled={photoBusy} onChange={e => void pickPhoto(e.target.files?.[0])} />
           </label>}
-        <p className="wish-photo-note">Optional. Your photo stays on this device and is never uploaded to Melody Lust.</p>
+        <p className="wish-photo-note">Optional. Your photo stays on this device and is never uploaded to Melodylust.</p>
       </div>}
       <Button type="submit" variant="soundCta" disabled={photoBusy}><Plus /> Add</Button>
       {formMessage && <p className="wish-form-status" role="status">{formMessage}</p>}
@@ -234,7 +246,7 @@ export function Wishlist({ sample, posters = false }: { sample?: typeof SAMPLE_W
       window.location.href = `mailto:${encodeURIComponent(email)}?subject=${encodeURIComponent("My Want List")}&body=${encodeURIComponent(body)}`;
     }}><label htmlFor="want-email">Email my edit</label><input id="want-email" type="email" value={email} onChange={event => setEmail(event.target.value)} required placeholder="you@example.com" /><Button variant="outline" type="submit" disabled={!items.length}><Mail aria-hidden="true" />Open email</Button></form>
     </section>
-    <footer className="want-footer"><span>Stylus / Your personal edit</span><a href="/profile">Open your dossier <ArrowUpRight aria-hidden="true" /></a><a href="#styling-notes">Share your Styling Notes <ArrowUpRight aria-hidden="true" /></a><button type="button" onClick={() => setPromo(true)}>Next issue <ArrowUpRight aria-hidden="true" /></button></footer>
+    <footer className="want-footer"><span>Stylus / Your personal edit</span><button type="button" onClick={() => setPromo(true)}>Next issue <ArrowUpRight aria-hidden="true" /></button></footer>
     <Dialog open={selectedLook !== null} onOpenChange={open => { if (!open) setSelectedLook(null); }}><DialogContent className="want-product-dialog">
       <DialogTitle>{selectedLook?.title}</DialogTitle><DialogDescription>{selectedLook?.real ? "Your saved pieces: Farfetch finds and your own photos. Stock can change at the retailer." : "Product placeholders. No verified brand, price or availability."}</DialogDescription>
       <div className="want-dialog-products">{selectedLook?.products.map(product => <figure key={product.name}><img src={product.image} alt={selectedLook.real ? product.name : `${product.name} product placeholder`} /><figcaption>{product.name}{selectedLook.real && product.detail && <span className="want-dialog-detail">{product.detail}</span>}{selectedLook.real && product.link && <a href={product.link} target="_blank" rel="noopener noreferrer">{/farfetch\.com/i.test(product.link) ? "Farfetch" : "Shop"} <ArrowUpRight aria-hidden="true" /></a>}</figcaption></figure>)}</div>

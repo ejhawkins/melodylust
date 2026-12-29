@@ -1,13 +1,21 @@
 // The Want List, fashion then music: each saved item is one full-width line of type, and the picked line stands tall while the
 // rest make room. Fashion is Juana (the describing words light, the product bold); a song opens in Hammer and finishes in
 // Condensed XXX. Under the fashion poster, the same pieces as squares: the name moving the way the product does, and a small
-// description. Type only, no photos. It reads and writes the same device-only list as the rest of the page.
+// description. Type only, no photos. It reads and writes the same device-only list as the rest of the page. A song is found
+// and saved in the Add a song sheet, then stands here like anything else, and the page's own player plays it.
 import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type RefObject } from "react";
-import { ArrowLeft, ArrowRight, ArrowUpRight } from "lucide-react";
+import { ArrowLeft, ArrowRight, ArrowUpRight, Pause, Play } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { AddSongSheet } from "@/components/StudioAddSong";
+import { NoticeLine, type Notice } from "@/components/StudioParts";
+import { listNames, PlaylistSheet } from "@/components/StudioPlaylistSheet";
+import { songQueue, songSound, type SongSound } from "@/lib/editorial-home";
 import type { SAMPLE_WISH } from "@/lib/featured-note";
+import { playable, playlistsWith, setInPlaylists, useStudio } from "@/lib/studio";
+import { noteOnList, takeOffList, type WantItem } from "@/lib/want-songs";
 import { posterLines, type PosterLine } from "@/lib/want-posters";
-import { addWish, removeWish, updateWish, type WishItem } from "@/lib/wishlist";
+import { addWish, type WishItem } from "@/lib/wishlist";
+import { usePlayerIfAny } from "./EditorialPlayer";
 
 const useIsoLayoutEffect = typeof window === "undefined" ? useEffect : useLayoutEffect;
 const nn = (n: number) => String(n).padStart(2, "0");
@@ -15,10 +23,11 @@ const at = (i: number) => ({ "--i": i }) as CSSProperties;
 const calm = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 /** The poster holds the latest pieces; the rest are one tap away. */
 const SHOWN = 8;
+const FULL: Notice = { tone: "problem", text: "This browser wouldn’t keep that. Nothing has changed." };
 
 const COPY = {
-  piece: { first: "Want", lead: "I want", one: "piece, so far", many: "pieces, so far", tip: "Tap a piece", hints: ["a silver boot", "that Prada skirt", "one good coat"], ask: "What do you want?", blank: "A piece you want to find." },
-  song: { first: "Play", lead: "I want to hear", one: "song, on repeat", many: "songs, on repeat", tip: "Tap a song", hints: ["that finale", "the opener", "it again"], ask: "What do you want to hear?", blank: "A song you want to hear." },
+  piece: { first: "Want", lead: "I want", one: "piece, so far", many: "pieces, so far", tip: "Tap a piece", hints: ["a silver boot", "that Prada skirt", "one good coat"], ask: "What do you want?", blank: "A piece you want to find.", go: "Add", thought: "Size, colour, a thought…" },
+  song: { first: "Play", lead: "I want to hear", one: "song, on repeat", many: "songs, on repeat", tip: "Tap a song", hints: ["a song", "an artist", "a Spotify link"], ask: "What do you want to hear?", blank: "A song you want to hear.", go: "Find", thought: "Where you heard it, a thought…" },
 } as const;
 
 /** The element's width, and whether its fonts are in: type is measured again whenever either changes. */
@@ -51,7 +60,7 @@ function Letters({ text, kind }: { text: string; kind: WishItem["kind"] }) {
 }
 
 /** The sentence that adds something: the reader's words drop in, already set in the face they'll have on the poster. */
-function Sentence({ kind, live, onAdd }: { kind: WishItem["kind"]; live: boolean; onAdd: (name: string) => boolean }) {
+function Sentence({ kind, live, onAdd, onEmpty }: { kind: WishItem["kind"]; live: boolean; onAdd: (name: string) => boolean; onEmpty?: (() => void) | undefined }) {
   const copy = COPY[kind];
   const [value, setValue] = useState("");
   const [hint, setHint] = useState(0);
@@ -72,17 +81,17 @@ function Sentence({ kind, live, onAdd }: { kind: WishItem["kind"]; live: boolean
   return <form className="wp-say" onSubmit={event => {
     event.preventDefault();
     const name = value.trim();
-    if (!name) { input.current?.focus(); return; }
+    if (!name) { if (onEmpty) onEmpty(); else input.current?.focus(); return; }
     if (onAdd(name)) { setValue(""); input.current?.blur(); }
   }}>
     <i>{copy.lead}</i>
     <span className="wp-write">
-      <input ref={input} value={value} maxLength={80} aria-label={copy.ask} autoComplete="off" autoCapitalize="off" enterKeyHint="done" onChange={event => setValue(event.target.value)} />
+      <input ref={input} value={value} maxLength={kind === "song" ? 200 : 80} aria-label={copy.ask} autoComplete="off" autoCapitalize="off" enterKeyHint="done" onChange={event => setValue(event.target.value)} />
       <span className="wp-ghost" ref={ghost} aria-hidden="true">
         {value ? <><Letters text={value} kind={kind} /><u /></> : <><u /><span className="wp-hint">{copy.hints[hint]}…</span></>}
       </span>
     </span>
-    <Button type="submit" variant="edInk" size="cta" className="wp-btn"><span className="eh-mix"><i>Add</i> <b>It</b></span></Button>
+    <Button type="submit" variant="edInk" size="cta" className="wp-btn"><span className="eh-mix"><i>{copy.go}</i> <b>It</b></span></Button>
   </form>;
 }
 
@@ -149,7 +158,10 @@ function Squares({ lines, on, onPick }: { lines: PosterLine[]; on: number; onPic
   </div>;
 }
 
-function Board({ kind, items, sample }: { kind: WishItem["kind"]; items: WishItem[]; sample?: typeof SAMPLE_WISH | undefined }) {
+const SAYS: Record<SongSound, string> = { off: "", loaded: "In the player", playing: "Playing", paused: "Paused" };
+const trackLink = (id: string) => `https://open.spotify.com/track/${id}`;
+
+function Board({ kind, items, sample }: { kind: WishItem["kind"]; items: WantItem[]; sample?: typeof SAMPLE_WISH | undefined }) {
   const copy = COPY[kind];
   const saved = useMemo(() => posterLines(items, kind), [items, kind]);
   // An empty fashion list shows the labelled example piece, so the poster is never blank on a first visit.
@@ -162,6 +174,12 @@ function Board({ kind, items, sample }: { kind: WishItem["kind"]; items: WishIte
   const [held, setHeld] = useState(false);
   const [live, setLive] = useState(false);
   const [message, setMessage] = useState("");
+  const [notice, setNotice] = useState<Notice | null>(null);
+  const [finding, setFinding] = useState<{ start: string; from: HTMLElement | null; had: number } | null>(null);
+  const [filing, setFiling] = useState<{ item: WantItem; from: HTMLElement | null } | null>(null);
+  const [landed, setLanded] = useState<string | null>(null);
+  const player = usePlayerIfAny();
+  const studio = useStudio();
   const touched = useRef(false);
   const root = useRef<HTMLElement>(null);
   const list = useRef<HTMLOListElement>(null);
@@ -171,7 +189,20 @@ function Board({ kind, items, sample }: { kind: WishItem["kind"]; items: WishIte
   const on = Math.max(0, lines.findIndex(line => line.id === picked));
   const line = lines[on];
   const key = lines.map(entry => entry.id + entry.title).join("|");
-  const pick = (id: string) => { touched.current = true; setMessage(""); setPicked(id); };
+  const pick = (id: string) => { touched.current = true; setMessage(""); setNotice(null); setLanded(null); setPicked(id); };
+  const item = items.find(entry => entry.id === line?.id);
+  const track = studio.tracks.find(t => t.id === item?.saved);
+  const filed = track ? playlistsWith(studio, track.id) : [];
+  const sounds = Boolean(player && item?.song && playable(item.song));
+  const sound = sounds ? songSound(player!, trackLink(item!.song!.spotify!)) : "off";
+  /** Plays the song that stands tall, with the rest of the list behind it; pressed again, it pauses or resumes. */
+  const listen = () => {
+    touched.current = true;
+    if (!player || !item?.song) return;
+    if (sound !== "off") { player.toggle(); return; }
+    const songs = [...items].reverse().flatMap(({ song }) => song && playable(song) ? [song] : []);
+    player.playList(songQueue(songs.map(s => ({ ...s, link: trackLink(s.spotify!) }))), songs.indexOf(item.song));
+  };
 
   useEffect(() => {
     if (!root.current || typeof IntersectionObserver === "undefined") return;
@@ -214,6 +245,21 @@ function Board({ kind, items, sample }: { kind: WishItem["kind"]; items: WishIte
     return () => clearTimeout(next);
   }, [live, held, leaving, on, key]);
 
+  const find = (start: string) => {
+    touched.current = true;
+    setMessage(""); setNotice(null); setLanded(null);
+    setFinding({ start, from: document.activeElement as HTMLElement | null, had: items.length });
+    return true;
+  };
+  const stopFinding = () => { if (finding && items.length > finding.had) setPicked(null); setFinding(null); };
+  /** Closes the sheet on a song that is already here. */
+  const view = (savedId: string) => {
+    const there = items.find(entry => entry.saved === savedId);
+    setFinding(null); setNotice(null);
+    if (!there) return;
+    if (every.findIndex(entry => entry.id === there.id) >= SHOWN) setAll(true);
+    setPicked(there.id); setLanded(there.id);
+  };
   const add = (name: string) => {
     touched.current = true;
     if (addWish({ kind, name, detail: "", link: "", note: "" })) { setPicked(null); setMessage(""); return true; }
@@ -223,12 +269,15 @@ function Board({ kind, items, sample }: { kind: WishItem["kind"]; items: WishIte
     return false;
   };
   const takeOff = () => {
-    if (!line || leaving) return;
+    if (!line || !item || leaving) return;
     touched.current = true;
+    setNotice(null); setLanded(null);
     setLeaving(line.id);
     leave.current = setTimeout(() => {
       setPicked((lines[on + 1] ?? lines[on - 1])?.id ?? null);
-      removeWish(line.id); setLeaving(null);
+      const back = takeOffList(item);
+      setNotice(back ? { tone: "note", text: `Took “${line.name}” off the list`, actions: [{ label: "Undo", onClick: () => { if (back()) { setPicked(line.id); setNotice({ tone: "note", text: `“${line.name}” is back on the list` }); } else setNotice(FULL); } }] } : FULL);
+      setLeaving(null);
     }, calm() ? 0 : 360);
   };
 
@@ -237,7 +286,7 @@ function Board({ kind, items, sample }: { kind: WishItem["kind"]; items: WishIte
       <h2 id={headingId} aria-label={`${copy.first} List`}><span>{copy.first}</span> <span style={{ transform: `scaleY(${Math.min(1.24, 1 + saved.length * .03)})` }}>List</span></h2>
       <p><b>{nn(saved.length)}</b> {saved.length === 1 ? copy.one : copy.many}</p>
     </header>}
-    <Sentence kind={kind} live={live && !held} onAdd={add} />
+    <Sentence kind={kind} live={live && !held} onAdd={kind === "song" ? find : add} onEmpty={kind === "song" ? () => find("") : undefined} />
     {message && <p className="wp-message" role="status">{message}</p>}
     <div className="wp-poster">
       <div className="wp-bar"><span>{line?.sample ? "Sample piece" : kind === "song" ? `${nn(saved.length)} ${saved.length === 1 ? copy.one : copy.many}` : copy.tip}</span>
@@ -245,24 +294,36 @@ function Board({ kind, items, sample }: { kind: WishItem["kind"]; items: WishIte
       {lines.length === 0 && <p className="wp-empty">Nothing yet. Finish the sentence above.</p>}
       <ol className="wp-lines" ref={list} hidden={!lines.length} aria-label={`Your ${copy.first} List`}>
         {lines.map((entry, i) => <li key={entry.id} data-on={i === on} data-leaving={entry.id === leaving || undefined}>
-          <button type="button" className="wp-line" aria-label={entry.name} aria-pressed={i === on} onClick={() => pick(entry.id)} onPointerEnter={event => { if (event.pointerType === "mouse") pick(entry.id); }}><Letters text={entry.title} kind={kind} /></button>
+          <button type="button" className="wp-line" aria-label={entry.name} aria-pressed={i === on} data-land={entry.id === landed || undefined} onClick={() => pick(entry.id)} onPointerEnter={event => { if (event.pointerType === "mouse") pick(entry.id); }}><Letters text={entry.title} kind={kind} /></button>
         </li>)}
       </ol>
       {every.length > SHOWN && <button type="button" className="wp-hold wp-all" aria-expanded={all} onClick={() => { touched.current = true; setAll(value => !value); }}>{all ? "Show the latest" : `Show all ${every.length}`}</button>}
-      {line && <div className="wp-card">
+      {line && <div className="wp-card" data-sounds={sounds || undefined}>
         <span className="wp-no">{line.sample ? "00" : nn(on + 1)}</span>
-        <p><small>{line.from}</small>{[line.name !== line.title && line.name, line.detail].filter(Boolean).join(" · ") || copy.blank}
-          {line.link && <> <a href={line.link} target="_blank" rel="noopener noreferrer" aria-label={`Open ${line.name}`}>Open<ArrowUpRight aria-hidden /></a></>}</p>
+        <p><small>{line.from}{sound !== "off" && <> · <mark data-live={sound === "playing" || undefined}>{SAYS[sound]}</mark></>}</small>{[line.name !== line.title && line.name, line.detail].filter(Boolean).join(" · ") || copy.blank}
+          {line.link && <> <a href={line.link} target="_blank" rel="noopener noreferrer" aria-label={`Open ${line.name}`}>Open<ArrowUpRight aria-hidden /></a></>}
+          {track && <button type="button" className="wp-file" aria-label={`Add ${line.name} to a playlist`} onClick={event => setFiling({ item: item!, from: event.currentTarget })}>{filed.length ? `In ${listNames(filed.map(p => p.name))}` : "Add to playlist"}</button>}</p>
+        {sounds && <Button variant="edLine" size="cta" className="wp-btn wp-play" data-live={sound === "playing" || undefined} aria-label={sound === "playing" ? `Pause ${line.name}` : `Play ${line.name}`} onClick={listen}>{sound === "playing" ? <Pause className="fill-current" aria-hidden /> : <Play className="fill-current" aria-hidden />}<span className="eh-mix"><i>{sound === "playing" ? "Pause" : "Play"}</i> <b data-face="xxx">It</b></span></Button>}
         {line.sample
           ? <><p className="wp-sample">{line.note}</p><Button variant="edLine" size="cta" className="wp-btn" aria-label={`Keep the sample ${line.name} on your Want List`} onClick={() => { touched.current = true; if (sample) { const { alt: _alt, ...wish } = sample; addWish(wish); } }}><span className="eh-mix"><i>Keep it</i> <b data-face="xxx">On the list</b></span></Button></>
-          : <><input key={line.id} defaultValue={line.note} maxLength={200} aria-label={`Your note on ${line.name}`} placeholder="Size, colour, a thought…" onBlur={event => { if (event.target.value !== line.note) updateWish(line.id, { note: event.target.value }); }} />
+          : <><textarea key={line.id} rows={Math.max(1, Math.ceil(line.note.length / 34))} defaultValue={line.note} maxLength={200} aria-label={`Your note on ${line.name}`} placeholder={copy.thought} onBlur={event => { if (item && event.target.value !== line.note) noteOnList(item, event.target.value); }} />
             <Button variant="edLine" size="cta" className="wp-btn" aria-label={`Take ${line.name} off the list`} onClick={takeOff}><span className="eh-mix"><i>Take it</i> <b data-face="xxx">Off the list</b></span></Button></>}
       </div>}
     </div>
+    <div className="ms wp-note"><NoticeLine notice={finding ? null : notice} onClose={() => setNotice(null)} /></div>
+    {finding && <AddSongSheet start={finding.start} opener={finding.from} notice={notice} setNotice={setNotice} onClose={stopFinding} onView={view}
+      onPreview={() => { if (player?.playing) player.toggle(); }}
+      onPlaylist={(id, from) => { const entry = items.find(x => x.saved === id); if (entry) setFiling({ item: entry, from }); }}
+      onImported={text => { stopFinding(); setNotice({ tone: "done", text }); }} />}
+    {filing && <PlaylistSheet track={studio.tracks.find(t => t.id === filing.item.saved)!} opener={filing.from} onClose={() => setFiling(null)} onAdded={lists => {
+      const id = filing.item.saved!, name = filing.item.name;
+      setFiling(null);
+      setNotice({ tone: "done", text: `Added “${name}” to ${listNames(lists.map(p => p.name))}`, actions: [{ label: "Undo", onClick: () => setNotice(setInPlaylists(lists.map(p => p.id), id, false) ? { tone: "note", text: `Took “${name}” back out` } : FULL) }] });
+    }} />}
     {kind === "piece" && lines.length > 0 && <Squares lines={lines} on={on} onPick={pick} />}
   </section>;
 }
 
-export function WantPosters({ items, sample }: { items: WishItem[]; sample?: typeof SAMPLE_WISH | undefined }) {
+export function WantPosters({ items, sample }: { items: WantItem[]; sample?: typeof SAMPLE_WISH | undefined }) {
   return <div className="wp-lists"><Board kind="piece" items={items} sample={sample} /><Board kind="song" items={items} /></div>;
 }

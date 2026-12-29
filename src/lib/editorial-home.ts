@@ -7,6 +7,9 @@ import { runwayShelf, type ShelfSong } from "./runway-shelf";
 /** A song the home page's player can load: a shelf song, or the Shop the Sound record dressed as one. */
 export type HomeTrack = { title: string; artist: string; link: string; house: string; show: string; art?: string | undefined };
 
+/** The issue on the stands. It has a number and no title of its own. */
+export const ISSUE_NUMBER = "01";
+
 const byId = (id: number): Story => {
   const story = stories.find(s => s.id === id);
   if (!story) throw new Error(`No story ${id} in the journal`);
@@ -118,6 +121,14 @@ export function spotifyUri(link: string): string | null {
   const id = /^https:\/\/open\.spotify\.com\/track\/([A-Za-z0-9]{22})(?:[?#]|$)/.exec(link)?.[1];
   return id ? `spotify:track:${id}` : null;
 }
+
+/** The reader's own songs as this page's player takes them. */
+export const songQueue = (songs: readonly { title: string; artist: string; link: string; art?: string | undefined }[]): HomeTrack[] =>
+  songs.map(({ title, artist, link, art }) => ({ title, artist, link, art, house: "My Songs", show: "" }));
+export type SongSound = "off" | "loaded" | "playing" | "paused";
+/** What the player is doing with one of the reader's songs, wherever on the page it was started. */
+export const songSound = (player: { track: HomeTrack; playing: boolean; positionMs: number }, link: string): SongSound =>
+  player.track.house !== "My Songs" || player.track.link !== link ? "off" : player.playing ? "playing" : player.positionMs > 0 ? "paused" : "loaded";
 
 /** m:ss for a playback position; an unknown length reads as an em dash pair rather than 0:00. */
 export function clock(ms: number): string {

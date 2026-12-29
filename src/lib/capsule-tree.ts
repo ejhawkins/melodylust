@@ -3,7 +3,7 @@
 // the Style matrix), so the tree is rebuilt from the Want List alone. Plain data, no React, safe anywhere.
 import { GENRES, mixGenres, type Genre, type GenreWeights } from "./genre-shapes";
 import type { MixSong } from "./listening-room";
-import { CATALOG, studioMix } from "./studio";
+import { CATALOG, studioMix, UNPLAYABLE } from "./studio";
 import type { WishItem } from "./wishlist";
 
 export type CapsuleSong = MixSong & { genres: readonly Genre[] };
@@ -90,8 +90,6 @@ export function capsuleTree({ saved, songs, pool, looks, examples = 3 }: {
   return { example, branches, genres };
 }
 
-// After the Storm and Doja carry Spotify IDs that Spotify no longer knows, so they would sit silent on the bar.
-export const UNPLAYABLE: ReadonlySet<string> = new Set(["c3", "c8"]);
 /** The Studio's playable songs, each placed in the shape lexicon. */
 export const studioSongs: CapsuleSong[] = CATALOG.flatMap(track => {
   const song = studioMix(track);

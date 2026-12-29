@@ -1,4 +1,5 @@
-import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { saveSong } from "@/lib/studio";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { SAMPLE_WISH } from "@/lib/featured-note";
 
@@ -20,18 +21,20 @@ beforeEach(() => {
 });
 afterEach(cleanup);
 const ask = () => {
-  fireEvent.change(screen.getByLabelText("Artist 1"), { target: { value: "Ana Vale" } });
-  fireEvent.change(screen.getByLabelText("Song for artist 1"), { target: { value: "Low Tide" } });
-  fireEvent.change(screen.getByLabelText("Artist 2"), { target: { value: "Cleo Hart" } });
+  act(() => {
+    saveSong({ title: "Low Tide", artist: "Ana Vale" });
+    saveSong({ title: "Gold", artist: "Cleo Hart" });
+    saveSong({ title: "Read From Spotify", artist: "Dana Moss", spotify: "2ZWlPOoWh0626oTaHrnl2a", pasted: true });
+  });
   fireEvent.click(screen.getByRole("button", { name: "Style my list" }));
 };
 
 it("searches every artist on the list and lays the pieces out to tick", async () => {
-  expect(screen.getByText("Add the artists and songs you like, then press Style my list.")).toBeInTheDocument();
+  expect(screen.getByText("Save the songs you like, then press Style my list.")).toBeInTheDocument();
   ask();
   const coat = await screen.findByRole("checkbox", { name: "Red coat, Ana Vale" });
   expect(await screen.findByRole("checkbox", { name: "Red coat, Cleo Hart" })).not.toBeChecked();
-  expect(mocks.evidence.mock.calls.map(([call]) => call.data.query).sort()).toEqual(["Ana Vale", "Cleo Hart", "Low Tide by Ana Vale"]);
+  expect(mocks.evidence.mock.calls.map(([call]) => call.data.query).sort()).toEqual(["Ana Vale", "Cleo Hart", "Gold by Cleo Hart", "Low Tide by Ana Vale"]);
   expect(within(screen.getByRole("region", { name: "Outerwear" })).getByText(/“Low Tide”/)).toBeInTheDocument();
   fireEvent.click(coat);
   await waitFor(() => expect(coat).toBeChecked());

@@ -83,6 +83,13 @@ const buttonVariants = cva(
         edDisc: "rounded-full bg-chalk-white text-fig-black hover:bg-chalk-white [&_svg]:fill-current [&_svg]:stroke-0",
         edAct: "rounded-none border border-chalk-white/50 bg-transparent text-chalk-white hover:bg-chalk-white/15 aria-pressed:border-acid-lime aria-pressed:bg-acid-lime aria-pressed:text-fig-black",
         edActSolid: "rounded-none border border-chalk-white bg-chalk-white text-fig-black hover:bg-chalk-white/85",
+        // My Songs (the Studio and its sheets): quiet rectangles in the section's own ink and paper; lime only ticks what is saved.
+        msSolid: "rounded-[2px] bg-(--ms-ink) text-(--ms-paper) hover:bg-(--ms-ink)/85 disabled:bg-(--ms-ink)/20 disabled:text-(--ms-ink)/70 disabled:opacity-100 data-[saved=true]:bg-transparent data-[saved=true]:text-(--ms-ink) data-[saved=true]:cursor-default",
+        msLine: "rounded-[2px] border border-(--ms-ink)/45 bg-transparent text-(--ms-ink) hover:border-(--ms-ink) hover:bg-(--ms-ink)/8",
+        msText: "rounded-none min-h-11 bg-transparent text-(--ms-ink) underline underline-offset-[5px] decoration-(--ms-ink)/45 hover:decoration-(--ms-ink)",
+        msIcon: "rounded-full bg-transparent text-(--ms-ink) hover:bg-(--ms-ink)/10 data-[here=true]:bg-(--ms-live-ground) data-[here=true]:text-(--ms-live) aria-disabled:cursor-default shrink-0 [&_svg]:size-5",
+        msTab: "rounded-none border-b-2 border-transparent bg-transparent text-(--ms-soft) hover:text-(--ms-ink) aria-pressed:border-(--ms-ink) aria-pressed:text-(--ms-ink) text-[15px]",
+        msAdd: "ms-add rounded-none text-(--ms-ink) text-[15px]",
         default: "bg-primary text-primary-foreground shadow hover:bg-primary/90",
         destructive: "bg-destructive text-destructive-foreground shadow-sm hover:bg-destructive/90",
         outline:
@@ -109,6 +116,7 @@ const buttonVariants = cva(
         roundSm: "size-7 p-0",
         roundMd: "size-10 p-0",
         none: "h-auto p-0",
+        fit: "h-auto",
       },
     },
     defaultVariants: {

@@ -1,289 +1,225 @@
-import { useId, useMemo, useState, type FormEvent } from "react";
+// My Songs, the Studio in the Listening Room and on the Editorial Home: the reader's saved songs and their playlists. Saving, organising and playing are three
+// separate presses. The sheets it opens are in StudioAddSong and StudioPlaylistSheet; the rules are in lib/studio.
+import { useEffect, useId, useMemo, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { toast } from "sonner";
-import { Check, Download, Import, Link2, ListMusic, Loader2, MoreHorizontal, Pause, Play, Plus, Share2, Sparkles, Trash2, X } from "lucide-react";
+import { ArrowLeft, ArrowUpRight, Disc3, Download, Link2, Loader2, MoreHorizontal, Pause, Play, Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { getSpotifyArtist } from "@/lib/spotify-track.functions";
-import { useAlbumArt } from "@/lib/album-art";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
+import { AddSongSheet } from "@/components/StudioAddSong";
+import { listNames, PlaylistSheet, RemoveSheet } from "@/components/StudioPlaylistSheet";
+import { NoticeLine, RecordMotif, SavedMark, SongArt, type Notice } from "@/components/StudioParts";
+import { PlaylistCover } from "@/components/PlaylistCover";
 import {
-  createStudioPlaylist, deleteStudioPlaylist, importTracks, matchCatalog, parseMusicLink, spotifyTrackInfo, parseSongList,
-  setInPlaylist, studioMix, useStudio, type StudioTrack,
+  addCovers, canKeep, createStudioPlaylist, deleteStudioPlaylist, playable, playlistsWith, removeSaved, saveSong, setInPlaylist,
+  setInPlaylists, studioMix, useStudio, type StudioPlaylist, type StudioTrack,
 } from "@/lib/studio";
 import type { MixSong } from "@/lib/listening-room";
+import { getSongCovers, MAX_COVERS } from "@/lib/song-cover.functions";
 import { useWishlist, type WishItem } from "@/lib/wishlist";
 import { AI_PLAYLIST_LENGTHS, localPlaylist, type AIPlaylist } from "@/lib/ai-playlist";
 import { generateAIPlaylist } from "@/lib/ai-playlist.functions";
-import { UNPLAYABLE } from "@/lib/capsule-tree";
 import { FIT_ITEMS, fitWishName } from "@/lib/fit-compass";
 import { stories } from "@/data/home";
 
-import { SpotifyFrame } from "@/components/SpotifyFrame";
-import { PlaylistCover } from "@/components/PlaylistCover";
-type Tab = "library" | "explore" | "import";
-const pill = "rounded-full px-4 py-1.5 text-sm transition-colors";
+const songCount = (n: number) => (n === 1 ? "1 song" : `${n} songs`);
+const KEEPING: Notice = { tone: "problem", text: "Couldn’t save that. This browser isn’t keeping anything right now." };
 
-/** A song's album art: its own, or its record's cover from Spotify when it came in without one. */
-function TrackArt({ t }: { t: StudioTrack }) {
-  const fetched = useAlbumArt(t.art ? null : t.spotify);
-  const art = t.art ?? fetched;
-  return art ? <img src={art} alt="" className="size-full object-cover" loading="lazy" /> : <ListMusic className="m-auto size-5 text-muted-foreground" />;
+/** Covers for songs that were typed in or listed by name, looked up once each. */
+function useMissingCovers(tracks: readonly StudioTrack[]) {
+  const asked = useRef(new Set<string>());
+  useEffect(() => {
+    const bare = tracks.filter(t => !t.art && !t.spotify && !t.apple && !asked.current.has(t.id)).slice(0, MAX_COVERS);
+    if (!bare.length) return;
+    for (const t of bare) asked.current.add(t.id);
+    getSongCovers({ data: { songs: bare.map(({ title, artist }) => ({ title, artist })) } })
+      .then(covers => addCovers(new Map(covers.flatMap((c, i) => (c ? [[bare[i]!.id, c] as const] : [])))), () => { /* the plain record stays */ });
+  }, [tracks]);
 }
 
-function Eq({ on }: { on: boolean }) {
-  return <span className="ls-studio-eq" data-on={on} aria-hidden><i /><i /><i /><i /></span>;
-}
+type Sheet = { kind: "playlist" | "remove"; track: StudioTrack; from: HTMLElement | null };
 
-/** The Studio: My Library, Explore, Import, with an Add-to-playlist sheet, Spotify previews and a share card. In the
- *  listening room a song plays through the room's player bar (`onPlay`), queued with the rest of the list it was pressed
- *  in, so the bar's next and previous walk that list; `nowPlaying` is the bar's song, marked in the rows. Without `onPlay`
- *  the Studio previews in its own Spotify player. */
-export function ListenStudio({ onPlay, nowPlaying }: { onPlay?: (queue: MixSong[], index: number) => void; nowPlaying?: string | undefined } = {}) {
+type Props = {
+  /** Hands a queue to the page's own player, the only thing here that plays a song. */
+  onPlay: (queue: MixSong[], index: number) => void;
+  /** The caption of the player's song, when it is one of these. */
+  nowPlaying?: string | undefined;
+  /** What the player reports. The Listening Room's is a plain Spotify embed that reports nothing, so its rows only say the song is in it. */
+  playerSays?: "playing" | "paused" | "loaded" | undefined;
+  /** Pauses or resumes the player's song, where the player allows it. */
+  onToggle?: (() => void) | undefined;
+  /** A preview is opening, so the page can hush its own player first. */
+  onPreview?: (() => void) | undefined;
+  /** Takes a song out, for a page that keeps it somewhere else as well. */
+  onRemove?: typeof removeSaved | undefined;
+};
+const SAYS = { playing: "Playing", paused: "Paused", loaded: "In the player" } as const;
+
+export function ListenStudio({ onPlay, nowPlaying, playerSays = "loaded", onToggle, onPreview, onRemove = removeSaved }: Props) {
   const studio = useStudio();
-  const [tab, setTab] = useState<Tab>("library");
+  const [view, setView] = useState<"saved" | "playlists">("saved");
   const [openList, setOpenList] = useState<string | null>(null);
-  const [playing, setPlaying] = useState<StudioTrack | null>(null);
-  const [adding, setAdding] = useState<StudioTrack | null>(null);
+  const [notice, setNotice] = useState<Notice | null>(null);
+  const [adding, setAdding] = useState<HTMLElement | null | false>(false);
+  const [sheet, setSheet] = useState<Sheet | null>(null);
   const [sharing, setSharing] = useState<StudioTrack | null>(null);
-  const [newName, setNewName] = useState("");
-  const byId = useMemo(() => new Map(studio.tracks.map(t => [t.id, t])), [studio.tracks]);
-  const list = studio.playlists.find(p => p.id === openList);
-  const listTracks = (list?.trackIds ?? []).flatMap(i => byId.get(i) ?? []);
+  const [landing, setLanding] = useState<string | null>(null);
+  const [keeps, setKeeps] = useState(true);
+  useEffect(() => setKeeps(canKeep()), []);
 
-  // The bar's song, when it is a Studio song: matched on the caption the bar plays it under.
-  const onBar = (t: StudioTrack) => Boolean(onPlay && nowPlaying && studioMix(t)?.caption === nowPlaying);
+  const byId = useMemo(() => new Map(studio.tracks.map(t => [t.id, t])), [studio.tracks]);
+  const saved = useMemo(() => [...studio.saved].reverse().flatMap(x => byId.get(x.id) ?? []), [studio.saved, byId]);
+  const isSaved = useMemo(() => new Set(studio.saved.map(x => x.id)), [studio.saved]);
+  const list = studio.playlists.find(p => p.id === openList);
+  const listTracks = useMemo(() => (list?.trackIds ?? []).flatMap(i => byId.get(i) ?? []), [list, byId]);
+  useMissingCovers(list ? listTracks : saved);
+
+  const show = (next: "saved" | "playlists", id: string | null = null) => { setView(next); setOpenList(id); };
+  const pick = (next: "saved" | "playlists") => { show(next); setNotice(null); };
+  const more = (id: string) => document.querySelector<HTMLElement>(`[data-more="${id}"]`);
+  // A menu gives focus back to its button; when the row went with it, Add a song takes it.
+  const settle = () => window.setTimeout(() => { if (document.activeElement === document.body) document.querySelector<HTMLElement>("[data-add-song]")?.focus({ preventScroll: true }); }, 60);
+  const inBar = (t: StudioTrack) => Boolean(nowPlaying && studioMix(t)?.caption === nowPlaying);
   const play = (t: StudioTrack, from: readonly StudioTrack[]) => {
-    if (!t.spotify) { toast("No preview for this song yet", { description: `${t.title} · ${t.artist}` }); return; }
-    if (onPlay) {
-      const playable = from.filter(track => track.spotify);
-      onPlay(playable.flatMap(track => studioMix(track) ?? []), Math.max(0, playable.findIndex(track => track.id === t.id)));
-      return;
-    }
-    setPlaying(p => p?.id === t.id ? null : t);
+    const queue = from.filter(playable);
+    onPlay(queue.flatMap(x => studioMix(x) ?? []), Math.max(0, queue.findIndex(x => x.id === t.id)));
+  };
+  const undo = (label: string, back: () => boolean): NonNullable<Notice["actions"]>[number] => ({ label: "Undo", onClick: () => setNotice(back() ? { tone: "note", text: label } : KEEPING) });
+
+  const removed = (t: StudioTrack, back: () => boolean, alsoLists = false) => { setNotice({ tone: "note", text: `Removed “${t.title}” from your songs${alsoLists ? " and your playlists" : ""}`, actions: [undo(`“${t.title}” is back in your songs`, back)] }); settle(); };
+  const askRemove = (t: StudioTrack) => {
+    if (playlistsWith(studio, t.id).length) { setSheet({ kind: "remove", track: t, from: more(t.id) }); return; }
+    const back = onRemove(t.id);
+    if (back) removed(t, back); else setNotice(KEEPING);
+  };
+  const saveRow = (t: StudioTrack) => {
+    if (saveSong(t).status === "failed") { setNotice({ ...KEEPING, actions: [{ label: "Try again", onClick: () => saveRow(t) }] }); return; }
+    setNotice({ tone: "done", text: "Saved to your songs", actions: [{ label: "Undo", onClick: () => { const back = onRemove(t.id); if (back) removed(t, back); } }] });
+  };
+  const takeOut = (t: StudioTrack, from: StudioPlaylist) => {
+    const at = from.trackIds;
+    if (!setInPlaylist(from.id, t.id, false)) { setNotice(KEEPING); return; }
+    setNotice({ tone: "note", text: `Took “${t.title}” out of ${from.name}${isSaved.has(t.id) ? ". It’s still in your songs" : ""}`, actions: [undo(`“${t.title}” is back in ${from.name}`, () => setInPlaylist(from.id, t.id, true, at.indexOf(t.id)))] });
+    settle();
   };
 
-  const Row = ({ t, playlistId, from }: { t: StudioTrack; playlistId?: string; from: readonly StudioTrack[] }) => {
-    const previewing = !onPlay && playing?.id === t.id;
-    const live = previewing || onBar(t);
+  const row = (t: StudioTrack, from: readonly StudioTrack[], inside?: StudioPlaylist): ReactNode => {
+    const here = inBar(t), kept = isSaved.has(t.id);
     return (
-    <li className="grid grid-cols-[44px_minmax(0,1fr)_auto] items-center gap-3 rounded-xl px-2 py-2 hover:bg-secondary/60">
-      <button type="button" onClick={() => play(t, from)} aria-label={previewing ? `Pause ${t.title}` : onBar(t) ? `Playing ${t.title}, play it from the start` : `Play ${t.title}`} className="relative size-11 overflow-hidden rounded-lg bg-secondary">
-        <TrackArt t={t} />
-        <span className="absolute inset-0 grid place-items-center bg-background/50">{previewing ? <Pause className="size-4 text-primary" /> : <Play className="size-4 text-primary" />}</span>
-      </button>
-      <div className="min-w-0">
-        <p className="flex items-center gap-2 truncate font-medium text-foreground">{t.title}<Eq on={live} /></p>
-        <p className="truncate text-xs text-muted-foreground">{t.artist}{t.album ? ` · ${t.album}` : ""}{t.duration ? ` · ${t.duration}` : ""}</p>
-      </div>
-      <div className="flex items-center gap-1">
-        <Button size="sm" variant="ghost" className="text-primary" onClick={() => setAdding(t)} aria-label={`Add ${t.title} to a playlist`}><Plus className="size-4" /><span className="max-sm:sr-only">Add</span></Button>
-        <DropdownMenu>
-          <DropdownMenuTrigger asChild><Button size="icon" variant="ghost" aria-label="More"><MoreHorizontal className="size-4" /></Button></DropdownMenuTrigger>
-          <DropdownMenuContent align="end">
-            <DropdownMenuItem onSelect={() => setSharing(t)}><Share2 className="size-4" />Share card</DropdownMenuItem>
-            <DropdownMenuItem onSelect={() => setAdding(t)}><Plus className="size-4" />Add to another playlist</DropdownMenuItem>
-            {playlistId && <DropdownMenuItem onSelect={() => {
-              setInPlaylist(playlistId, t.id, false);
-              toast("Removed from playlist", { action: { label: "Undo", onClick: () => setInPlaylist(playlistId, t.id, true) } });
-            }}><Trash2 className="size-4" />Remove</DropdownMenuItem>}
-          </DropdownMenuContent>
-        </DropdownMenu>
-      </div>
-    </li>
-  );
+      <li key={t.id} className="ms-row" data-song={t.id} data-land={landing === t.id || undefined} tabIndex={-1} onBlur={() => setLanding(l => (l === t.id ? null : l))}>
+        <SongArt song={t} />
+        <div className="ms-row-text">
+          <p className="ms-title">{t.title}</p>
+          <p className="ms-meta">{t.artist}{t.album && <> · {t.album}</>}</p>
+          <p className="ms-state">{kept ? <SavedMark /> : <Button variant="msText" size="none" aria-label={`Save ${t.title} to your songs`} onClick={() => saveRow(t)}>Save song</Button>}{here && <span className="ms-here" data-live={playerSays === "playing" || undefined}>{SAYS[playerSays]}</span>}</p>
+        </div>
+        <div className="ms-row-acts">
+          {here && onToggle
+            ? <Button variant="msIcon" size="round" data-here={playerSays === "playing" || undefined} aria-label={playerSays === "playing" ? `Pause ${t.title}` : `Play ${t.title} by ${t.artist}`} onClick={onToggle}>{playerSays === "playing" ? <Pause className="fill-current" /> : <Play className="fill-current" />}</Button>
+          : playable(t)
+            ? <Button variant="msIcon" size="round" data-here={here || undefined} aria-disabled={here || undefined} aria-label={here ? `${t.title} is in the player` : `Play ${t.title} by ${t.artist}`} onClick={() => { if (!here) play(t, from); }}>{here ? <Disc3 /> : <Play className="fill-current" />}</Button>
+            : t.apple
+              ? <Button asChild variant="msIcon" size="round"><a href={t.apple} target="_blank" rel="noopener noreferrer" aria-label={`Hear ${t.title} on Apple Music`} title="Hear it on Apple Music"><ArrowUpRight /></a></Button>
+              : <span className="ms-none">No preview</span>}
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild><Button variant="msIcon" size="round" data-more={t.id} aria-label={`More for ${t.title}`}><MoreHorizontal /></Button></DropdownMenuTrigger>
+            <DropdownMenuContent align="end" className="ms ms-menu">
+              <DropdownMenuItem onSelect={() => setSheet({ kind: "playlist", track: t, from: more(t.id) })}>Add to playlist</DropdownMenuItem>
+              <DropdownMenuItem onSelect={() => setSharing(t)}>Share</DropdownMenuItem>
+              {inside && <DropdownMenuItem onSelect={() => takeOut(t, inside)}>Take out of this playlist</DropdownMenuItem>}
+              {kept && <DropdownMenuItem onSelect={() => askRemove(t)}>Remove from saved songs</DropdownMenuItem>}
+            </DropdownMenuContent>
+          </DropdownMenu>
+        </div>
+      </li>
+    );
   };
 
   return (
-    <section className="ls-section ls-studio rounded-3xl border border-border bg-card/70 p-4 text-card-foreground backdrop-blur sm:p-6" aria-labelledby="ls-studio-h">
-      <header className="mb-4 flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <h2 id="ls-studio-h" className="ls-studio-title"><span className="ls-studio-the">The</span> Studio</h2>
-          <p className="ls-studio-sub">Build playlists, preview songs, share the look of what you're hearing.</p>
-        </div>
-        <nav className="flex gap-1 rounded-full bg-secondary p-1" aria-label="Studio">
-          {([["library", "My Library"], ["explore", "Explore"], ["import", "Import Music"]] as const).map(([id, label]) =>
-            <button key={id} type="button" aria-pressed={tab === id} onClick={() => { setTab(id); setOpenList(null); }}
-              className={`${pill} ${tab === id ? "bg-primary text-primary-foreground" : "text-foreground/80 hover:text-foreground"}`}>{label}</button>)}
-        </nav>
+    <section className="ls-section ls-studio ms" aria-labelledby="ls-studio-h">
+      <header className="ms-head">
+        <h2 id="ls-studio-h">My Songs</h2>
+        <p>Save first. Organise later. Play when you choose.</p>
       </header>
+      <div className="ms-tabs" role="group" aria-label="My Songs">
+        {([["saved", "Saved songs", saved.length], ["playlists", "Playlists", studio.playlists.length]] as const).map(([id, label, n]) =>
+          <Button key={id} variant="msTab" size="cta" aria-pressed={view === id} onClick={() => pick(id)}>{label}{n > 0 && <small>{n}</small>}</Button>)}
+      </div>
+      {!keeps && <p className="ms-problem ms-warn">This browser isn’t keeping anything for this page, so songs you save would be lost. Private browsing often does this.</p>}
+      <NoticeLine notice={adding === false ? notice : null} onClose={() => setNotice(null)} />
 
-      {tab === "library" && !list && (
-        <ul className="grid grid-cols-2 gap-3 pb-4 sm:grid-cols-4">
-          {studio.playlists.map(p => {
-            // Its own sleeve: the name in Bodoni Moda, with the first song that has album art faded in behind.
-            const first = p.trackIds.flatMap(i => byId.get(i) ?? []).find(t => t.art || t.spotify);
-            return <li key={p.id}>
-              <button type="button" onClick={() => setOpenList(p.id)} className="group w-full text-left">
-                <div className="transition-transform group-hover:-translate-y-0.5"><PlaylistCover name={p.name} count={p.trackIds.length} art={first?.art} spotify={first?.spotify} /></div>
-                <p className="mt-2 truncate font-medium">{p.name}</p>
-                <p className="text-xs text-muted-foreground">{p.trackIds.length} {p.trackIds.length === 1 ? "song" : "songs"}</p>
-              </button>
-            </li>;
-          })}
-          <li>
-            <form className="flex aspect-square flex-col justify-center gap-2 rounded-2xl border border-dashed border-border p-3" onSubmit={e => {
-              e.preventDefault(); const p = createStudioPlaylist(newName); setNewName(""); toast(`Made “${p.name}”`);
-            }}>
-              <Plus className="mx-auto size-6 text-primary" />
-              <input value={newName} onChange={e => setNewName(e.target.value)} placeholder="New playlist" aria-label="New playlist name" className="rounded-lg bg-secondary px-2 py-1.5 text-sm text-foreground placeholder:text-muted-foreground" />
-              <Button type="submit" size="sm">Create</Button>
-            </form>
-          </li>
-          <li className="col-span-2"><AIPlaylistCard tracks={studio.tracks} onMade={setOpenList} /></li>
-        </ul>
-      )}
+      {view === "saved" && (saved.length
+        ? <><h3 className="ms-sr">Saved songs</h3><ul className="ms-rows">{saved.map(t => row(t, saved))}</ul></>
+        : <div className="ms-empty">
+            <RecordMotif />
+            <h3>Your favourites<br />start here</h3>
+            <p>Find a song or paste a Spotify track link.</p>
+            <Button variant="msLine" size="field" onClick={e => setAdding(e.currentTarget)}>Add your first song</Button>
+          </div>)}
 
-      {tab === "library" && list && (
-        <div>
-          <div className="mb-3 flex items-center justify-between gap-2">
-            <Button variant="ghost" size="sm" onClick={() => setOpenList(null)}>← All playlists</Button>
-            <Button variant="ghost" size="sm" className="text-muted-foreground" onClick={() => { deleteStudioPlaylist(list.id); setOpenList(null); toast(`Deleted “${list.name}”`); }}><Trash2 className="size-4" />Delete</Button>
-          </div>
-          <div className="flex items-center justify-between gap-3">
-            <h3 className="ls-studio-list-title">{list.name}</h3>
-            {onPlay && listTracks.some(t => t.spotify) && <Button size="sm" onClick={() => { const first = listTracks.find(t => t.spotify); if (first) play(first, listTracks); }}><Play className="size-4" />Play all</Button>}
-          </div>
-          {listTracks.length ? <ul>{listTracks.map(t => <Row key={t.id} t={t} playlistId={list.id} from={listTracks} />)}</ul>
-            : <p className="py-6 text-sm text-muted-foreground">Empty for now. Tap + Add on any song in Explore.</p>}
+      {view === "playlists" && !list && <Playlists studio={studio} byId={byId} onOpen={id => { setNotice(null); setOpenList(id); }} onNotice={setNotice} />}
+
+      {view === "playlists" && list && <div>
+        <div className="ms-list-bar">
+          <Button variant="msText" size="none" onClick={() => { setOpenList(null); setNotice(null); }}><ArrowLeft aria-hidden />All playlists</Button>
+          <Button variant="msText" size="none" onClick={() => { const back = deleteStudioPlaylist(list.id); setOpenList(null); setNotice(back ? { tone: "note", text: `Deleted ${list.name}. Your saved songs are untouched`, actions: [undo(`${list.name} is back`, back)] } : KEEPING); settle(); }}>Delete playlist</Button>
         </div>
-      )}
-
-      {tab === "explore" && <ul>{studio.tracks.map(t => <Row key={t.id} t={t} from={studio.tracks} />)}</ul>}
-
-      {tab === "import" && <Importer onDone={id => { setTab("library"); setOpenList(id); }} />}
-
-      {playing?.spotify && (
-        <div className="mt-4 overflow-hidden rounded-2xl border border-border">
-          <div className="flex items-center justify-between bg-secondary px-3 py-2 text-xs">
-            <span className="flex items-center gap-2 text-primary"><Eq on />Now previewing · {playing.title}</span>
-            <button type="button" aria-label="Close preview" onClick={() => setPlaying(null)}><X className="size-4" /></button>
-          </div>
-          <SpotifyFrame key={playing.spotify} title={`Spotify preview: ${playing.title}`} src={`https://open.spotify.com/embed/track/${playing.spotify}?utm_source=generator&theme=0`} width="100%" height="152" loading="lazy" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" className="block border-0" />
+        <div className="ms-list-head">
+          <h3>{list.name}</h3><span>{songCount(listTracks.length)}</span>
+          {listTracks.some(playable) && <Button variant="msLine" size="cta" onClick={() => { const first = listTracks.find(playable); if (first) play(first, listTracks); }}><Play className="fill-current" aria-hidden />Play all</Button>}
         </div>
-      )}
+        {listTracks.length ? <ul className="ms-rows">{listTracks.map(t => row(t, listTracks, list))}</ul>
+          : <div className="ms-empty ms-empty-small"><p>Nothing in here yet. Open a saved song’s menu and choose Add to playlist.</p><Button variant="msLine" size="field" onClick={() => pick("saved")}>Go to saved songs</Button></div>}
+      </div>}
 
-      <AddSheet track={adding} onClose={() => setAdding(null)} onView={id => { setTab("library"); setOpenList(id); }} />
+      <p className="ms-foot-note">Nothing plays until you press play. Your songs are kept on this device only.</p>
+      <Button variant="msAdd" size="none" data-add-song onClick={e => { setNotice(null); setAdding(e.currentTarget); }}><Plus aria-hidden />Add a song</Button>
+
+      {adding !== false && <AddSongSheet onPreview={onPreview} opener={adding} notice={notice} setNotice={setNotice} onClose={() => setAdding(false)}
+        onView={id => { setAdding(false); setNotice(null); show("saved"); setLanding(id); }}
+        onPlaylist={(id, from) => { const track = byId.get(id) ?? studio.tracks.find(t => t.id === id); if (track) setSheet({ kind: "playlist", track, from }); }}
+        onImported={(text, id) => { setAdding(false); show(id ? "playlists" : "saved", id); setNotice({ tone: "done", text }); }} />}
+      {sheet?.kind === "playlist" && <PlaylistSheet track={sheet.track} opener={sheet.from} onClose={() => setSheet(null)} onAdded={lists => {
+        const { track } = sheet; setSheet(null);
+        setNotice({ tone: "done", text: `Added “${track.title}” to ${listNames(lists.map(p => p.name))}`, actions: [undo(`Took “${track.title}” back out`, () => setInPlaylists(lists.map(p => p.id), track.id, false))] });
+      }} />}
+      {sheet?.kind === "remove" && <RemoveSheet remove={onRemove} track={sheet.track} lists={playlistsWith(studio, sheet.track.id)} opener={sheet.from} onClose={() => setSheet(null)} onRemoved={(back, also) => { const { track } = sheet; setSheet(null); removed(track, back, also); }} />}
       <ShareCard track={sharing} onClose={() => setSharing(null)} />
     </section>
   );
 }
 
-function AddSheet({ track, onClose, onView }: { track: StudioTrack | null; onClose: () => void; onView: (id: string) => void }) {
-  const studio = useStudio();
-  const [name, setName] = useState("");
-  if (!track) return null;
-  const toggle = (pid: string, pname: string, on: boolean) => {
-    setInPlaylist(pid, track.id, on);
-    if (on) toast(`Added to ${pname}`, { description: track.title, action: { label: "Undo", onClick: () => setInPlaylist(pid, track.id, false) }, cancel: { label: "View", onClick: () => onView(pid) } });
+/** Every playlist as its own sleeve, then a place to make one by hand or from a mood. */
+function Playlists({ studio, byId, onOpen, onNotice }: { studio: ReturnType<typeof useStudio>; byId: ReadonlyMap<string, StudioTrack>; onOpen: (id: string) => void; onNotice: (notice: Notice | null) => void }) {
+  const [name, setName] = useState(""), [problem, setProblem] = useState("");
+  const field = useId();
+  const create = (e: FormEvent) => {
+    e.preventDefault();
+    if (!name.trim()) { setProblem("Give the playlist a name first."); document.getElementById(field)?.focus(); return; }
+    const made = createStudioPlaylist(name);
+    if (!made) { onNotice(KEEPING); return; }
+    setName(""); onNotice({ tone: "done", text: `Made “${made.name}”` });
   };
-  return (
-    <Dialog open onOpenChange={o => !o && onClose()}>
-      <DialogContent className="ls-studio-dialog max-w-sm">
-        <DialogHeader><DialogTitle>Add “{track.title}”</DialogTitle></DialogHeader>
-        <ul className="max-h-72 space-y-1 overflow-y-auto">
-          {studio.playlists.map(p => {
-            const on = p.trackIds.includes(track.id);
-            const cover = studio.tracks.find(t => t.id === p.trackIds[0])?.art;
-            return <li key={p.id}>
-              <button type="button" aria-pressed={on} onClick={() => toggle(p.id, p.name, !on)} className="flex w-full items-center gap-3 rounded-xl p-2 text-left hover:bg-secondary">
-                <span className="size-10 overflow-hidden rounded-md bg-secondary">{cover && <img src={cover} alt="" className="size-full object-cover" />}</span>
-                <span className="min-w-0 flex-1"><span className="block truncate">{p.name}</span><span className="text-xs text-muted-foreground">{p.trackIds.length} songs</span></span>
-                <span className={`grid size-6 place-items-center rounded-full border ${on ? "border-primary bg-primary text-primary-foreground" : "border-border"}`}>{on && <Check className="size-3.5" />}</span>
-              </button>
-            </li>;
-          })}
-        </ul>
-        <form className="flex gap-2" onSubmit={e => { e.preventDefault(); const p = createStudioPlaylist(name); setName(""); toggle(p.id, p.name, true); }}>
-          <input value={name} onChange={e => setName(e.target.value)} placeholder="New playlist name" aria-label="New playlist name" className="min-w-0 flex-1 rounded-lg bg-secondary px-3 text-sm" />
-          <Button type="submit" size="sm"><Plus className="size-4" />Create & add</Button>
-        </form>
-      </DialogContent>
-    </Dialog>
-  );
+  return <>
+    {studio.playlists.length > 0
+      ? <ul className="ms-sleeves">{studio.playlists.map(p => {
+          const first = p.trackIds.flatMap(i => byId.get(i) ?? []).find(t => t.art || t.spotify);
+          return <li key={p.id}><button type="button" onClick={() => onOpen(p.id)}><PlaylistCover name={p.name} count={p.trackIds.length} art={first?.art} spotify={first?.spotify} /><span className="ms-title">{p.name}</span><span className="ms-meta">{songCount(p.trackIds.length)}</span></button></li>;
+        })}</ul>
+      : <p className="ms-hint ms-none-yet">No playlists yet. They’re optional: your saved songs don’t need one.</p>}
+    <div className="ms-make">
+      <form className="ms-field" onSubmit={create} noValidate>
+        <label htmlFor={field}>New playlist name</label>
+        <div><input id={field} value={name} maxLength={60} autoComplete="off" placeholder="e.g. Morning Vibes" aria-invalid={problem !== ""} aria-describedby={problem ? `${field}-p` : undefined} onChange={e => { setName(e.target.value); setProblem(""); }} /><Button type="submit" variant="msLine" size="field">Create playlist</Button></div>
+        <p className="ms-problem" id={`${field}-p`} role="alert">{problem}</p>
+      </form>
+      <AIPlaylistCard tracks={studio.tracks} onMade={(id, text) => { onOpen(id); onNotice({ tone: "done", text }); }} onProblem={text => onNotice({ tone: "problem", text })} />
+    </div>
+  </>;
 }
 
-function Importer({ onDone }: { onDone: (playlistId: string) => void }) {
-  const studio = useStudio();
-  const [link, setLink] = useState("");
-  const [embed, setEmbed] = useState<string | null>(null);
-  const [text, setText] = useState("");
-  const [rows, setRows] = useState<(Omit<StudioTrack, "id"> & { keep: boolean })[]>([]);
-  const [target, setTarget] = useState("new");
-
-  const [found, setFound] = useState<Omit<StudioTrack, "id"> | null>(null);
-  const [linkTarget, setLinkTarget] = useState("new");
-  const readLink = async () => {
-    const l = parseMusicLink(link.trim());
-    setFound(null);
-    if (!l) { toast("That doesn't look like a Spotify or YouTube link"); return; }
-    if (l.source === "spotify") {
-      setEmbed(`https://open.spotify.com/embed/${l.kind}/${l.id}?utm_source=generator&theme=0`);
-      if (l.kind === "track") { const [info, who] = await Promise.all([spotifyTrackInfo(l.id), getSpotifyArtist({ data: { id: l.id } }).catch(() => ({ artist: null }))]); if (info && who.artist) info.artist = who.artist; setFound(info ?? { title: "Spotify track", artist: "Spotify", spotify: l.id }); }
-      else toast(`Spotify ${l.kind} loaded`, { description: "Press play below. To bring its songs in, paste their names in the box underneath." });
-    }
-    else { setEmbed(l.kind === "playlist" ? `https://www.youtube.com/embed/videoseries?list=${l.id}` : `https://www.youtube.com/embed/${l.id}`); }
-  };
-  const review = () => {
-    const parsed = matchCatalog(parseSongList(text), studio.tracks);
-    if (!parsed.length) { toast("No songs found", { description: "Try one per line, like: Frank Ocean - Ivy" }); return; }
-    setRows(parsed.map(r => ({ ...r, keep: true })));
-  };
-  const confirm = () => {
-    const keep = rows.filter(r => r.keep).map(({ keep: _k, ...r }) => r);
-    if (!keep.length) return;
-    const pid = target === "new" ? createStudioPlaylist(`Imported ${new Date().toLocaleDateString()}`).id : target;
-    const n = importTracks(pid, keep);
-    toast(`Imported ${n} ${n === 1 ? "song" : "songs"}`);
-    setRows([]); setText(""); onDone(pid);
-  };
-
-  return (
-    <div className="grid gap-5 md:grid-cols-2">
-      <div className="space-y-2">
-        <h3 className="ls-studio-list-title flex items-center gap-2"><Link2 className="size-4 text-primary" />Paste a link</h3>
-        <p className="text-xs text-muted-foreground">A public Spotify track, album or playlist, or a YouTube playlist.</p>
-        <div className="flex gap-2">
-          <input value={link} onChange={e => setLink(e.target.value)} placeholder="https://open.spotify.com/playlist/…" aria-label="Spotify or YouTube link" className="min-w-0 flex-1 rounded-lg bg-secondary px-3 py-2 text-sm" />
-          <Button size="sm" onClick={() => void readLink()}><Play className="size-4" />Play</Button>
-        </div>
-        {embed && <SpotifyFrame title="Imported link preview" src={embed} width="100%" height="352" loading="lazy" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" className="rounded-xl border-0" />}
-        {found && <div className="flex flex-wrap items-center gap-2 rounded-xl border border-border p-3">
-          {found.art && <img src={found.art} alt="" className="size-11 rounded-lg object-cover" />}
-          <div className="min-w-0 flex-1"><p className="truncate font-medium text-foreground">{found.title}</p><p className="truncate text-xs text-muted-foreground">{found.artist}</p></div>
-          <select value={linkTarget} onChange={e => setLinkTarget(e.target.value)} aria-label="Add to playlist" className="ls-studio-btn rounded-lg bg-secondary px-2 py-1.5 text-sm">
-            <option value="new">New playlist</option>
-            {studio.playlists.map(p => <option key={p.id} value={p.id}>{p.name}</option>)}
-          </select>
-          <Button size="sm" onClick={() => {
-            const pid = linkTarget === "new" ? createStudioPlaylist(`Imported ${new Date().toLocaleDateString()}`).id : linkTarget;
-            importTracks(pid, [found]); toast(`Added ${found.title}`); setFound(null); setLink(""); onDone(pid);
-          }}><Plus className="size-4" />Add to playlist</Button>
-        </div>}
-      </div>
-      <div className="space-y-2">
-        <h3 className="ls-studio-list-title flex items-center gap-2"><Import className="size-4 text-primary" />Paste a song list</h3>
-        <p className="text-xs text-muted-foreground">One per line: “Artist - Title”, CSV “Title, Artist”, SongShift text or M3U.</p>
-        <textarea value={text} onChange={e => setText(e.target.value)} rows={6} placeholder={"Frank Ocean - Ivy\nSZA - Kill Bill\nDaft Punk - Get Lucky"} aria-label="Song list" className="w-full rounded-lg bg-secondary p-3 font-mono text-xs" />
-        <Button size="sm" variant="secondary" onClick={review}>Review songs</Button>
-        {rows.length > 0 && <div className="space-y-2 rounded-xl border border-border p-3">
-          <p className="text-xs text-muted-foreground">{rows.filter(r => r.keep).length} of {rows.length} selected · lime = has a preview</p>
-          <ul className="max-h-56 space-y-1 overflow-y-auto">
-            {rows.map((r, i) => <li key={i}><label className="flex items-center gap-2 text-sm">
-              <input type="checkbox" checked={r.keep} onChange={e => setRows(rs => rs.map((x, j) => j === i ? { ...x, keep: e.target.checked } : x))} className="accent-primary" />
-              <span className={r.spotify ? "text-primary" : ""}>{r.title}</span><span className="text-muted-foreground">· {r.artist}</span>
-            </label></li>)}
-          </ul>
-          <div className="flex flex-wrap gap-2">
-            <select value={target} onChange={e => setTarget(e.target.value)} aria-label="Import into" className="rounded-lg bg-secondary px-2 text-sm">
-              <option value="new">New playlist</option>
-              {studio.playlists.map(p => <option key={p.id} value={p.id}>{p.name}</option>)}
-            </select>
-            <Button size="sm" onClick={confirm}>Confirm & import to Library</Button>
-          </div>
-        </div>}
-      </div>
-    </div>
-  );
+function Eq({ on }: { on: boolean }) {
+  return <span className="ls-studio-eq" data-on={on} aria-hidden><i /><i /><i /><i /></span>;
 }
 
 /** Draws the branded card at Story size on a canvas and downloads it. */
@@ -418,20 +354,21 @@ function ShareCard({ track, onClose }: { track: StudioTrack | null; onClose: () 
 const EXAMPLES = ["Front row at a fall show", "A Sunday thrift run", "Getting ready for a night out"];
 
 /** The Studio's AI playlist generator: describe a mood, a look or an occasion, pick a length, and a new playlist is made
- *  from songs already in the Studio — the AI can only choose among them, never add one. With no AI configured, or when
- *  it can't answer, the prompt's words pick the songs on this device instead, and the toast says which made it. */
-function AIPlaylistCard({ tracks, onMade }: { tracks: readonly StudioTrack[]; onMade: (id: string) => void }) {
+ *  from songs already in the Studio: the AI can only choose among them, never add one, and is never sent a song whose
+ *  details came from a Spotify link. With no AI configured, or when it can't answer, the prompt's words pick the songs on
+ *  this device instead, and the message says which made it. The songs it picks aren't marked as saved. */
+function AIPlaylistCard({ tracks, onMade, onProblem }: { tracks: readonly StudioTrack[]; onMade: (id: string, text: string) => void; onProblem: (text: string) => void }) {
   const [prompt, setPrompt] = useState("");
   const [length, setLength] = useState<number>(10);
   const [busy, setBusy] = useState(false);
   const field = useId();
-  const candidates = tracks.filter(t => t.spotify && !UNPLAYABLE.has(t.id)).map(t => ({ id: t.id, title: t.title, artist: t.artist, ...(t.genre ? { genre: t.genre } : {}) }));
+  const pool = tracks.filter(playable), slim = ({ id, title, artist, genre }: StudioTrack) => ({ id, title, artist, ...(genre ? { genre } : {}) });
   const make = (playlist: AIPlaylist, by: string) => {
     const p = createStudioPlaylist(playlist.title);
+    if (!p) { onProblem(KEEPING.text); return; }
     for (const pick of playlist.picks) setInPlaylist(p.id, pick.id, true);
-    toast(`Made “${p.name}”`, { description: `${playlist.picks.length} ${playlist.picks.length === 1 ? "song" : "songs"} from your Studio · ${by}` });
     setPrompt("");
-    onMade(p.id);
+    onMade(p.id, `Made “${p.name}” with ${songCount(playlist.picks.length)}, ${by}`);
   };
   const submit = async (e: FormEvent) => {
     e.preventDefault();
@@ -439,29 +376,21 @@ function AIPlaylistCard({ tracks, onMade }: { tracks: readonly StudioTrack[]; on
     if (text.length < 2 || busy) return;
     setBusy(true);
     try {
-      const answer = await generateAIPlaylist({ data: { prompt: text, length, candidates } }).catch(() => null);
+      const answer = await generateAIPlaylist({ data: { prompt: text, length, candidates: pool.filter(t => !t.pasted).map(slim) } }).catch(() => null);
       if (answer?.playlist) return make(answer.playlist, "picked by AI");
-      const local = localPlaylist(text, candidates, length);
-      if (local) return make(local, answer?.status === "rate_limited" ? "AI is busy, matched on your words" : "matched on your words");
-      toast("Nothing in your Studio fits that yet", { description: "Try a mood, an occasion or an artist you have, or import more songs." });
+      const local = localPlaylist(text, pool.map(slim), length);
+      if (local) return make(local, answer?.status === "rate_limited" ? "matched on your words because AI is busy" : "matched on your words");
+      onProblem("Nothing here fits that yet. Try a mood, an occasion or an artist you’ve saved.");
     } finally { setBusy(false); }
   };
   return (
-    <form className="ls-ai-card flex flex-col gap-2 rounded-2xl border border-primary/40 bg-secondary/40 p-3" onSubmit={submit} aria-busy={busy}>
-      <label htmlFor={field} className="ls-ai-title"><Sparkles className="text-primary" aria-hidden /><span><span className="ls-ai-xxx">AI</span> Playlist</span></label>
-      <textarea id={field} value={prompt} onChange={e => setPrompt(e.target.value)} rows={2} maxLength={200} placeholder={EXAMPLES[0]}
-        className="min-h-14 resize-none rounded-lg bg-secondary px-2 py-1.5 text-sm text-foreground placeholder:text-muted-foreground" />
-      <div className="flex flex-wrap gap-1" role="group" aria-label="Try a prompt">
-        {EXAMPLES.map(x => <button key={x} type="button" onClick={() => setPrompt(x)} className="rounded-full border border-border px-2 py-0.5 text-xs text-muted-foreground hover:text-foreground">{x}</button>)}
-      </div>
-      <div className="mt-auto flex items-center gap-2">
-        <div className="flex gap-1 rounded-full bg-secondary p-0.5" role="group" aria-label="Playlist length">
-          {AI_PLAYLIST_LENGTHS.map(n => <button key={n} type="button" aria-pressed={length === n} onClick={() => setLength(n)}
-            className={`rounded-full px-2.5 py-1 text-xs ${length === n ? "bg-primary text-primary-foreground" : "text-foreground/80 hover:text-foreground"}`}>{n}</button>)}
-        </div>
-        <Button type="submit" size="sm" className="ml-auto" disabled={busy || prompt.trim().length < 2}>
-          {busy ? <Loader2 className="size-4 animate-spin" aria-hidden /> : <Sparkles className="size-4" aria-hidden />}<span className="ls-ai-go">{busy ? "Making…" : "Generate"}</span>
-        </Button>
+    <form className="ms-field ms-ai" onSubmit={submit} aria-busy={busy}>
+      <label htmlFor={field}>Or describe a mood and let AI pick</label>
+      <textarea id={field} value={prompt} onChange={e => setPrompt(e.target.value)} rows={2} maxLength={200} placeholder={EXAMPLES[0]} />
+      <div className="ms-ideas" role="group" aria-label="Try one of these">{EXAMPLES.map(x => <Button key={x} variant="msText" size="none" onClick={() => setPrompt(x)}>{x}</Button>)}</div>
+      <div className="ms-ai-go">
+        <div className="ms-lengths" role="group" aria-label="How many songs">{AI_PLAYLIST_LENGTHS.map(n => <Button key={n} variant="msTab" size="cta" aria-pressed={length === n} aria-label={`${n} songs`} onClick={() => setLength(n)}>{n}</Button>)}</div>
+        <Button type="submit" variant="msLine" size="field" disabled={busy || prompt.trim().length < 2}>{busy && <Loader2 className="animate-spin" aria-hidden />}{busy ? "Making it" : "Make playlist"}</Button>
       </div>
     </form>
   );

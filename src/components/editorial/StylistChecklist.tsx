@@ -101,7 +101,8 @@ function BlankSheet({ busy }: { busy: boolean }) {
   </div>;
 }
 
-/** `playlist` is the reader's own list of songs, which sits beside the clothes. */
+/** `playlist` is the reader's own list of songs, beside the clothes, with how each artist's search went. A page that already
+ *  shows the songs passes null, and the searches are listed under the heading instead. */
 export function StylistChecklist({ pulls, working, playlist }: { pulls: readonly Pull[]; working: boolean; playlist: ReactNode }) {
   const saved = useWishlist();
   const sheet = checklist(pulls), pieces = sheet.flatMap(d => d.pieces);
@@ -119,12 +120,13 @@ export function StylistChecklist({ pulls, working, playlist }: { pulls: readonly
   return <div className="want-check">
     <header>
       <h4 aria-label="Stylist’s checklist"><span aria-hidden="true"><i>Stylist’s</i> <b>Check</b><b data-face="xxx">list</b></span></h4>
-      <p role="status">{!pulls.length ? "Add the artists and songs you like, then press Style my list."
+      <p role="status">{!pulls.length ? playlist ? "Add the artists and songs you like, then press Style my list." : "Save the songs you like, then press Style my list."
         : working ? `Going through the racks for ${who}. About 20 seconds for an artist nobody has searched yet.`
         : pieces.length ? `Pulled for ${who}. Tick a piece to hang it on the rail and save it to your Want List.`
         : `Nothing in the coverage describes what ${who} wore yet. Try another artist.`}</p>
+      {!playlist && pulls.length > 0 && <ul className="want-check-asks">{pulls.map(p => <li key={p.artist}><b>{p.artist}</b> {pullNote(p)}</li>)}</ul>}
     </header>
-    <div className="want-check-grid">
+    <div className="want-check-grid" data-alone={!playlist || undefined}>
       <div>
         {pieces.length > 0 ? <>
           <OutfitRail key={rail.map(p => p.wish).join("|")} pieces={rail} />
