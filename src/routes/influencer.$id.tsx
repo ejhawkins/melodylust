@@ -24,7 +24,7 @@ export const Route = createFileRoute("/influencer/$id")({
   },
   errorComponent: () => <main className="ls-board-page grid min-h-screen place-items-center p-6 text-center"><p>This page couldn't load. Please try again.</p></main>,
   notFoundComponent: () => <main className="ls-board-page grid min-h-screen place-items-center p-6 text-center">
-    <div><h1 className="ls-board-title">Influencer not found</h1><Link to="/" className="mt-4 inline-block underline">Open the Listening Room</Link></div>
+    <div><h1 className="ls-board-title">Influencer not found</h1><Link to="/listening-room" className="mt-4 inline-block underline">Open the Listening Room</Link></div>
   </main>,
   component: InfluencerPage,
 });
@@ -60,7 +60,7 @@ function InfluencerPage() {
       {tab === "notes" && <section id="sp-notes" role="tabpanel" aria-labelledby="sp-tab-notes">
         {profile.notes.length ? <ul className="ls-inf-boards">{profile.notes.map((n, i) => <li key={i}>
           <p className="ls-board-item-name">{n.title}</p><p className="ls-board-note">{n.idea}</p>
-          <p className="ls-board-item-detail">Soundtrack: {n.track} — {n.artist}{n.reason ? ` · ${n.reason}` : ""}</p>
+          {n.track && <p className="ls-board-item-detail">Soundtrack: {n.track} — {n.artist}{n.reason ? ` · ${n.reason}` : ""}</p>}
           {n.tags.length > 0 && <p className="ls-board-item-detail">{n.tags.map(t => `#${t}`).join(" ")}</p>}
         </li>)}</ul> : <p className="ls-board-note">No approved styling notes yet.</p>}
       </section>}
@@ -85,7 +85,7 @@ function InfluencerPage() {
       <section aria-labelledby="inf-boards"><h2 id="inf-boards" className="ls-board-h2">Boards</h2>
         <ul className="ls-inf-boards">{boards.map(b => <li key={b.id}><Link to="/board/$id" params={{ id: b.id }}>{b.title}</Link><p>{b.note.slice(0, 140)}</p></li>)}</ul></section>
       </div>}
-      <Link to="/" className="inline-block rounded-full bg-primary px-5 py-2 font-isidora text-sm text-primary-foreground">Make your own in the Listening Room</Link>
+      <Link to="/listening-room" className="inline-block rounded-full bg-primary px-5 py-2 font-isidora text-sm text-primary-foreground">Make your own in the Listening Room</Link>
     </article>
   </main>;
 }

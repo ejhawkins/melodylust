@@ -37,7 +37,7 @@ function InfluencersPage() {
       <section aria-labelledby="inf-all"><h2 id="inf-all" className="ls-board-h2">All stylists</h2>
         {influencers.length ? <ul className="ls-infdir">{influencers.map(i => <Card key={i.id} i={i} />)}</ul>
           : <p className="ls-board-note">No stylists yet — the first approved board will appear here.</p>}</section>
-      <Link to="/" className="inline-block rounded-full bg-primary px-5 py-2 font-isidora text-sm text-primary-foreground">Post a board in the Listening Room</Link>
+      <Link to="/listening-room" className="inline-block rounded-full bg-primary px-5 py-2 font-isidora text-sm text-primary-foreground">Post a board in the Listening Room</Link>
     </div>
   </main>;
 }

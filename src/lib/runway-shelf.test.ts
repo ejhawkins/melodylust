@@ -12,7 +12,7 @@ describe('the home listen shelf', () => {
   });
   it('hands a song to the Listening Room and reads it back', () => {
     const third = songs[2]!;
-    expect(runwayFromSearch(runwayRoomLink(third).slice(1), songs)).toBe(2);
+    expect(runwayFromSearch(runwayRoomLink(third).replace('/listening-room', ''), songs)).toBe(2);
     expect(runwayFromSearch('', songs)).toBe(-1);
     expect(runwayFromSearch('?runway=https%3A%2F%2Fopen.spotify.com%2Ftrack%2Fnope', songs)).toBe(-1);
   });

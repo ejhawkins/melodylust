@@ -4,10 +4,11 @@ import { Link } from "@tanstack/react-router";
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { ArrowLeft, ArrowRight, ArrowUpRight, Bookmark, Check, Pause, Play, Plus, Search } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { useWantList } from "@/lib/want-songs";
 import { addWish, removeWish, useWishlist } from "@/lib/wishlist";
 import { findWish } from "@/lib/listening-room";
 import { runwayRoomLink } from "@/lib/runway-shelf";
-import { clock, deckOf, featureAlt, featureTrack, leadStory, nn, portraitStory, quoteStory, runwayFormula, soundStyles, splitWord, type FormulaItem } from "@/lib/editorial-home";
+import { clock, deckOf, featureAlt, featureTrack, ISSUE_NUMBER, leadStory, nn, portraitStory, quoteStory, runwayFormula, soundStyles, splitWord, type FormulaItem } from "@/lib/editorial-home";
 import type { Story } from "@/data/home";
 import { CoverForm } from "./CoverForm";
 import { KineticPiece } from "./KineticPiece";
@@ -86,7 +87,7 @@ function BarPlayer() {
  *  behind it as it lands (or sooner, for anyone who tabs into it). The menu and sound rows fold away while reading down
  *  the page and return on the way up. */
 export function ActMasthead({ onSearch, searchOpen, onRead }: { onSearch: () => void; searchOpen: boolean; onRead: (s: Story) => void }) {
-  const wants = useWishlist();
+  const wants = useWantList();
   const { mark, flight, strap, bar, logo, docked, open, live } = useDockingMark();
   const toTop = (e: React.MouseEvent) => { e.preventDefault(); window.scrollTo({ top: 0, behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }); };
   return <>
@@ -94,8 +95,8 @@ export function ActMasthead({ onSearch, searchOpen, onRead }: { onSearch: () => 
       <div ref={bar} className="eh-bar-main">
         <div className="eh-act eh-rail">
           <div className="eh-rail-lead">
-            <a ref={logo} className="eh-rail-logo" href="#" onClick={toTop} aria-label="Melody Lust, back to the top"><span>MELODYLUST</span></a>
-            <p className="eh-rail-issue"><span className="eh-rail-no"><span className="eh-rail-issue-word">Issue</span> <span className="eh-rail-issue-no">01</span></span><i aria-hidden /><span className="eh-rail-tag">Fashion runway<br />soundtrack magazine</span><span className="eh-rail-here" aria-hidden>Editorial</span></p>
+            <a ref={logo} className="eh-rail-logo" href="#" onClick={toTop} aria-label="Melodylust, back to the top"><span>MELODYLUST</span></a>
+            <p className="eh-rail-issue"><span className="eh-rail-no"><span className="eh-rail-issue-word">Issue</span> <span className="eh-rail-issue-no">{ISSUE_NUMBER}</span></span><i aria-hidden /><span className="eh-rail-tag">Fashion runway<br />soundtrack magazine</span><span className="eh-rail-here" aria-hidden>Editorial</span></p>
           </div>
           <SoundStyleLine onRead={onRead} />
           <div className="eh-rail-tools">
@@ -109,14 +110,14 @@ export function ActMasthead({ onSearch, searchOpen, onRead }: { onSearch: () => 
         <nav className="eh-act eh-bar-nav" aria-label="Main">
           <Link to="/home" aria-current="page">Editorial</Link>
           <Link to="/runway-songs">Runway<span> archive</span></Link>
-          <Link to="/" activeOptions={{ exact: true }}><span>Listening </span>Room <ArrowUpRight aria-hidden /></Link>
+          <Link to="/listening-room" activeOptions={{ exact: true }}><span>Listening </span>Room <ArrowUpRight aria-hidden /></Link>
         </nav>
         <BarPlayer />
       </div>
     </div>
     <span ref={flight} className="eh-mark-flight" data-live={live} aria-hidden="true">MELODYLUST</span>
     <header className="eh-act eh-masthead" data-live={live}>
-      <h1 ref={mark} className="eh-mark" aria-label="Melody Lust">MELODYLUST</h1>
+      <h1 ref={mark} className="eh-mark" aria-label="Melodylust">MELODYLUST</h1>
       <p ref={strap} className="eh-submark"><span>Fashion runway soundtracks</span></p>
     </header>
   </>;
@@ -354,9 +355,14 @@ function AlbumPlayer() {
 export function ActPassage() {
   return <section className="eh-passage" aria-labelledby="eh-passage-title">
     <div className="eh-passage-inner">
-      <span className="eh-kicker">The Listening Room</span>
-      <h2 className="eh-passage-title" id="eh-passage-title">Step into the Listening Room — the season’s runway soundtracks, sequenced for the night.</h2>
-      <Link to="/" className="eh-passage-cta">Enter the room <ArrowRight aria-hidden /></Link>
+      {/* A poster in the two Hammers. The words are drawn in pieces, so the heading itself is said once, whole. */}
+      <h2 className="eh-passage-title" id="eh-passage-title">
+        <span className="sr-only">Step into the Listening Room — the season’s runway soundtracks, sequenced for the night.</span>
+        <span className="eh-passage-lead" aria-hidden><i>Step into</i> <b>the</b></span>
+        <span className="eh-passage-name" aria-hidden><span><b>Listen</b><i>ing</i></span><span><i>Ro</i><b>om</b></span></span>
+        <span className="eh-passage-line" aria-hidden><i>The season’s runway soundtracks,</i><b>sequenced for the night.</b></span>
+      </h2>
+      <Link to="/listening-room" className="eh-passage-cta">Enter the room <ArrowRight aria-hidden /></Link>
     </div>
   </section>;
 }

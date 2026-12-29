@@ -4922,9 +4922,23 @@ input::placeholder, textarea::placeholder { color: color-mix(in oklab, var(--col
 .eh-passage { position: relative; margin-top: clamp(64px, 8vw, 160px); padding: clamp(120px, 14vw, 240px) var(--eh-pad) clamp(80px, 9vw, 160px); color: var(--color-chalk-white);
   background: linear-gradient(to bottom, transparent 0, rgba(11,4,11,.55) 90px, var(--color-fig-black) 220px); isolation: isolate; }
 .eh-passage::before { content: ""; position: absolute; inset: 0 0 auto; height: 220px; backdrop-filter: blur(6px); mask-image: linear-gradient(to bottom, transparent, #000 60%, transparent); z-index: -1; pointer-events: none; }
-.eh-passage-inner { max-width: 1100px; margin-inline: auto; display: flex; flex-direction: column; align-items: flex-start; gap: clamp(20px, 2.4vw, 40px); }
-.eh-passage .eh-kicker { color: var(--color-lilac-fog); }
-.eh-passage-title { margin: 0; font-family: var(--font-bodoni); font-style: italic; font-weight: 400; font-size: clamp(32px, 4.4vw, 84px); line-height: 1.1; letter-spacing: -.015em; text-wrap: balance; }
+.eh-passage-inner { container-type: inline-size; max-width: var(--eh-max); margin-inline: auto; }
+/* Listening Room, edge to edge: Hammer on the outside, its condensed XXX cut where the two words meet. Each size is the line's width
+   divided by the width of its letters in ems; the first letter's own margin is pulled out so ink, not air, sits on the page edge. */
+.eh-passage-title { display: grid; justify-items: start; margin: 0; font: 400 16px/.704 var(--font-hammer); letter-spacing: 0; text-transform: uppercase; }
+.eh-passage-title b { font: inherit; } .eh-passage-title i { font: inherit; font-family: var(--font-hammer-xxx); }
+.eh-passage-title > [aria-hidden], .eh-passage-name > span { white-space: nowrap; }
+.eh-passage-lead, .eh-passage-name > span, .eh-passage-line > * { position: relative; top: .102em; } /* both cuts ride high in their line: this sets the capitals in the middle of it */
+.eh-passage-lead { font-size: clamp(38px, 4.6cqi, 76px); }
+.eh-passage-name { display: grid; gap: 3.4cqi; margin-top: clamp(16px, 1.9cqi, 30px); font-size: calc(100cqi / 3.02); }
+.eh-passage-name > span { margin-left: -.022em; } .eh-passage-name > span + span { margin-left: -.013em; font-size: calc(100cqi / 1.553); }
+.eh-passage-line { --w: min(100cqi, max(38cqi, 350px)); display: grid; gap: calc(var(--w) * .028); margin-top: clamp(24px, 2.6cqi, 44px); }
+.eh-passage-line i { font-size: calc(var(--w) / 6.94); } .eh-passage-line b { font-size: calc(var(--w) / 9.37); }
+.eh-passage-cta { margin-top: 32px; }
+@container (min-width: 640px) {
+  .eh-passage-name { display: flex; gap: .15em; font-size: calc(100cqi / 4.73); } .eh-passage-name > span + span { margin: 0; font-size: 1em; }
+  .eh-passage-cta { float: right; margin-top: -48px; } /* on the last line's foot, at the other edge */
+}
 .eh-passage-cta { display: inline-flex; align-items: center; gap: 12px; min-height: 48px; padding: 0 26px; border: var(--eh-hair-dark); border-color: rgba(250, 249, 246, .4); color: var(--color-chalk-white); text-decoration: none; font-size: 12px; text-transform: uppercase; letter-spacing: var(--tracking-kicker); transition: background-color .5s var(--eh-ease), color .5s var(--eh-ease); }
 .eh-passage-cta svg { width: 16px; height: 16px; transition: translate .5s var(--eh-ease); }
 .eh-passage-cta:hover, .eh-passage-cta:focus-visible { background: var(--color-chalk-white); color: var(--color-fig-black); }
@@ -5420,7 +5434,6 @@ body:has(.eh) .font-editorial { font-family: var(--font-juana); }
 /* Song names in the players are Light, so WTF Hammer carries the weight. */
 .eh :is(.eh-album-title, .eh-feed-text b, .eh-bar-track), .eh-dock-title b { font-weight: 300; letter-spacing: -.005em; }
 /* Accent: the big passage line in Black Italic, the magazine's shout. */
-.eh .eh-passage-title { font-family: var(--font-juana); font-weight: 900; font-style: italic; letter-spacing: -.012em; line-height: 1.04; }
 
 /* All-caps editorial headings: section titles and small titles set in capitals,
    with open tracking (capitals need air); display and accent lines stay mixed case. */

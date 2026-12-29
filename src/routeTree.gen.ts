@@ -15,6 +15,7 @@ import { Route as HomeRouteImport } from './routes/home'
 import { Route as InfluencersRouteImport } from './routes/influencers'
 import { Route as ListRouteImport } from './routes/list'
 import { Route as ListenRouteImport } from './routes/listen'
+import { Route as ListeningRoomRouteImport } from './routes/listening-room'
 import { Route as ProfileRouteImport } from './routes/profile'
 import { Route as RadioRouteImport } from './routes/radio'
 import { Route as RunwaySamplerRouteImport } from './routes/runway-sampler'
@@ -54,6 +55,11 @@ const ListRoute = ListRouteImport.update({
 const ListenRoute = ListenRouteImport.update({
   id: '/listen',
   path: '/listen',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ListeningRoomRoute = ListeningRoomRouteImport.update({
+  id: '/listening-room',
+  path: '/listening-room',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ProfileRoute = ProfileRouteImport.update({
@@ -114,6 +120,7 @@ export interface FileRoutesByFullPath {
   '/influencers': typeof InfluencersRoute
   '/list': typeof ListRoute
   '/listen': typeof ListenRoute
+  '/listening-room': typeof ListeningRoomRoute
   '/profile': typeof ProfileRoute
   '/radio': typeof RadioRoute
   '/runway-sampler': typeof RunwaySamplerRoute
@@ -132,6 +139,7 @@ export interface FileRoutesByTo {
   '/influencers': typeof InfluencersRoute
   '/list': typeof ListRoute
   '/listen': typeof ListenRoute
+  '/listening-room': typeof ListeningRoomRoute
   '/profile': typeof ProfileRoute
   '/radio': typeof RadioRoute
   '/runway-sampler': typeof RunwaySamplerRoute
@@ -151,6 +159,7 @@ export interface FileRoutesById {
   '/influencers': typeof InfluencersRoute
   '/list': typeof ListRoute
   '/listen': typeof ListenRoute
+  '/listening-room': typeof ListeningRoomRoute
   '/profile': typeof ProfileRoute
   '/radio': typeof RadioRoute
   '/runway-sampler': typeof RunwaySamplerRoute
@@ -171,6 +180,7 @@ export interface FileRouteTypes {
     | '/influencers'
     | '/list'
     | '/listen'
+    | '/listening-room'
     | '/profile'
     | '/radio'
     | '/runway-sampler'
@@ -189,6 +199,7 @@ export interface FileRouteTypes {
     | '/influencers'
     | '/list'
     | '/listen'
+    | '/listening-room'
     | '/profile'
     | '/radio'
     | '/runway-sampler'
@@ -207,6 +218,7 @@ export interface FileRouteTypes {
     | '/influencers'
     | '/list'
     | '/listen'
+    | '/listening-room'
     | '/profile'
     | '/radio'
     | '/runway-sampler'
@@ -226,6 +238,7 @@ export interface RootRouteChildren {
   InfluencersRoute: typeof InfluencersRoute
   ListRoute: typeof ListRoute
   ListenRoute: typeof ListenRoute
+  ListeningRoomRoute: typeof ListeningRoomRoute
   ProfileRoute: typeof ProfileRoute
   RadioRoute: typeof RadioRoute
   RunwaySamplerRoute: typeof RunwaySamplerRoute
@@ -280,6 +293,13 @@ declare module '@tanstack/react-router' {
       path: '/listen'
       fullPath: '/listen'
       preLoaderRoute: typeof ListenRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/listening-room': {
+      id: '/listening-room'
+      path: '/listening-room'
+      fullPath: '/listening-room'
+      preLoaderRoute: typeof ListeningRoomRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/profile': {
@@ -362,6 +382,7 @@ const rootRouteChildren: RootRouteChildren = {
   InfluencersRoute: InfluencersRoute,
   ListRoute: ListRoute,
   ListenRoute: ListenRoute,
+  ListeningRoomRoute: ListeningRoomRoute,
   ProfileRoute: ProfileRoute,
   RadioRoute: RadioRoute,
   RunwaySamplerRoute: RunwaySamplerRoute,

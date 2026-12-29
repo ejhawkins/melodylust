@@ -37,7 +37,7 @@ export const Route = createFileRoute("/board/$id")({
     <div><h1 className="ls-board-title">Board not found</h1>
       {/* Small print: why the search came up empty (a cut-off link, or a board that isn't public) */}
       <MissingReason />
-      <Link to="/" className="mt-4 inline-block underline">Open the Listening Room</Link></div>
+      <Link to="/listening-room" className="mt-4 inline-block underline">Open the Listening Room</Link></div>
   </main>,
   component: BoardPage,
 });
@@ -83,7 +83,7 @@ function BoardPage() {
         </section> : null;
       })}
       {/* Call to action: make your own stylist board, search artists and a variety of products */}
-      <Link to="/" className="inline-block rounded-full bg-primary px-5 py-2 font-isidora text-sm text-primary-foreground">Make your own in the Listening Room</Link>
+      <Link to="/listening-room" className="inline-block rounded-full bg-primary px-5 py-2 font-isidora text-sm text-primary-foreground">Make your own in the Listening Room</Link>
     </article>
   </main>;
 }

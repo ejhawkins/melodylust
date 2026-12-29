@@ -41,7 +41,7 @@ export function RunwaySampler() {
 
   return <div className="min-h-screen bg-stylus-ink text-stylus-paper">
     <div className="mx-auto max-w-5xl px-4 py-8 sm:px-8 sm:py-12">
-      <a href="/" className="inline-flex min-h-11 items-center gap-2 text-sm text-stylus-paper/80 hover:text-stylus-accent"><ArrowLeft className="size-4" aria-hidden="true" />Melody Lust</a>
+      <a href="/home" className="inline-flex min-h-11 items-center gap-2 text-sm text-stylus-paper/80 hover:text-stylus-accent"><ArrowLeft className="size-4" aria-hidden="true" />Melody Lust</a>
 
       <header className="mt-6 border-b border-stylus-paper/25 pb-8">
         <p className={eyebrow}>Runway Sound Reports · Research pool · {SAMPLER_PLAYLIST.researched}</p>

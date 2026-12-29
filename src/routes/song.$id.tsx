@@ -23,7 +23,7 @@ export const Route = createFileRoute("/song/$id")({
   },
   notFoundComponent: () => (
     <main className="ls-song-page grid min-h-screen place-items-center p-6 text-center">
-      <div><h1 className="ls-studio-title">Song not found</h1><Link to="/" className="mt-4 inline-block text-primary underline">Open the Listening Room</Link></div>
+      <div><h1 className="ls-studio-title">Song not found</h1><Link to="/listening-room" className="mt-4 inline-block text-primary underline">Open the Listening Room</Link></div>
     </main>
   ),
   component: SongPage,

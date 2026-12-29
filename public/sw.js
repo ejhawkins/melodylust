@@ -2,7 +2,7 @@
 // Pages are always fetched fresh when there is a connection, so a new deploy is never hidden
 // behind an old copy; the saved copy is only used when the network fails. Search, shopping,
 // AI and sign-in go straight to the network and are never stored.
-const VERSION = "ml-v1";
+const VERSION = "ml-v2";
 const PAGES = `${VERSION}-pages`;
 const ASSETS = `${VERSION}-assets`;
 const MAX_ASSETS = 400;
@@ -37,7 +37,7 @@ async function page(request) {
     if (response.ok) cache.put(request, response.clone());
     return response;
   } catch {
-    return (await cache.match(request)) || (await cache.match("/")) || new Response(OFFLINE_PAGE, { status: 503, headers: { "content-type": "text/html; charset=utf-8" } });
+    return (await cache.match(request)) || (await cache.match("/home")) || new Response(OFFLINE_PAGE, { status: 503, headers: { "content-type": "text/html; charset=utf-8" } });
   }
 }
 

@@ -1,7 +1,7 @@
 // The Editorial Home: the flagship surface and the reference for the house style every other room inherits.
 // Five acts — masthead, lead runway story, Shop the Sound, the story grid, the passage to the Listening Room —
-// with the reader's tools (Stylust, the Want List, Styling Notes) on a desk between the grid and the passage.
-import { createFileRoute } from "@tanstack/react-router";
+// with the reader's tools (Stylust, the Want List, Style Notes) on a desk between the grid and the passage.
+import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { StyleSearch } from "@/components/StyleSearch";
 import { FashionMusicSearch } from "@/components/FashionMusicSearch";
@@ -21,9 +21,9 @@ import logoImage from "@/assets/melody-lust-logo.png";
 
 export const Route = createFileRoute("/home")({
   head: () => ({ meta: [
-    { title: "Melody Lust — The Fashion & Sound Compendium" },
+    { title: "Melodylust — The Fashion & Sound Compendium" },
     { name: "description", content: "Runway stories told through their soundtracks: the lead show, the wardrobe tuned to a record, and the runway tracks to play while you read." },
-    { property: "og:title", content: "Melody Lust — The Fashion & Sound Compendium" },
+    { property: "og:title", content: "Melodylust — The Fashion & Sound Compendium" },
     { property: "og:description", content: "Runway stories told through their soundtracks, with the wardrobe tuned to the record." },
     { property: "og:type", content: "website" },
     { name: "twitter:card", content: "summary_large_image" },
@@ -36,6 +36,10 @@ function EditorialHome() {
   const [findOpen, setFindOpen] = useState(false);
   const [quiz, setQuiz] = useState(false);
   const { profile, save, clear } = useStyleProfile();
+
+  // The Zine's share link was "/#reading-room" before the Listening Room moved. Only the browser sees what follows a "#", so it's sent on from here.
+  const navigate = useNavigate();
+  useEffect(() => { if (window.location.hash === "#reading-room") void navigate({ to: "/listening-room", hash: "reading-room", replace: true }); }, [navigate]);
 
   // Analytics waits for a yes; the question is a 28px ticker above the dock rather than a floating card.
   const [analytics, setAnalytics] = useState<AnalyticsChoice>("granted");
@@ -66,9 +70,9 @@ function EditorialHome() {
       </div>
       <ActPassage />
       <footer className="eh-footer">
-        <a href="/" aria-label="Melody Lust, the Listening Room"><img src={logoImage} alt="" width={448} height={209} className="eh-footer-mark" /></a>
+        <a href="/listening-room" aria-label="Melodylust, the Listening Room"><img src={logoImage} alt="" width={448} height={209} className="eh-footer-mark" /></a>
         {analyticsEnabled() && <button type="button" className="eh-link eh-quiet" onClick={() => setAnalytics("ask")}>Analytics settings</button>}
-        <span className="eh-caption">Independent in style. Always. © 2026 Melody Lust</span>
+        <span className="eh-caption">Independent in style. Always. © 2026 Melodylust</span>
       </footer>
     </main>
     {asking && <div className="eh-ticker" role="region" aria-label="Reader analytics">
