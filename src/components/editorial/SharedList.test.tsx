@@ -54,6 +54,15 @@ it("finds the cover of a typed song, and links back to where it came from", asyn
   expect(row.querySelector("img")!.getAttribute("src")).toBe("https://img.test/tide.jpg");
 });
 
+it("puts a misspelled artist right, and plays the song when the site has it", async () => {
+  apple.covers.mockResolvedValueOnce([{ art: "https://img.test/dance.jpg", link: "https://music.apple.com/dance", of: "DANCE...", meant: "Slayyyter" }]);
+  await open([{ kind: "song", name: "Dance", detail: "Slayyter", link: "" }]);
+  await vi.waitFor(() => expect(title()).toBe("DANCE..."));
+  expect(document.querySelector('img[src="https://img.test/dance.jpg"]')).toBeNull(); // the track's own cover, not another record's
+  expect(embed.uri).toBe("spotify:track:5rfOARz6QO73wPATyMtQQZ");
+  expect(embed.toggle).not.toHaveBeenCalled();
+});
+
 it("shows clothes on their own, and saves the whole list without ever taking it off", async () => {
   await open([coat]);
   render(<Saved />);

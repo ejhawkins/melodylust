@@ -4,6 +4,8 @@
 import { homeQueue, leadStory, leadTrack, runwayFormula, splitWord, type HomeTrack } from "./editorial-home";
 import { SAMPLER_TRACKS } from "./runway-sampler";
 import { spotifyTrackId } from "./album-art";
+import { fold } from "./song-cover";
+import { iconicSongs } from "@/data/home";
 
 /** `apple` is where a cover found on Apple Music came from, and `of` the record it belongs to. */
 export type SharedSong = { id: string; title: string; artist: string; art: string | null; url: string; apple?: string; of?: string };
@@ -65,6 +67,12 @@ export function elsewhere(song: Pick<SharedSong, "title" | "artist" | "url" | "a
   ];
 }
 
+/** Songs the site already has on Spotify, by title and artist, so typing one in is enough to play it. */
+const onFile = new Map([
+  ...iconicSongs.flatMap(s => { const id = "link" in s && !/remix/i.test(s.alt) ? spotifyTrackId(s.link) : null, [title = "", artist = ""] = s.caption.split(" — "); return id ? [[`${fold(title)}|${fold(artist)}`, { id, title, artist }] as const] : []; }),
+  ...queue.map(t => [`${fold(t.title)}|${fold(t.artist)}`, { id: t.id, title: t.title, artist: t.artist }] as const),
+]);
+
 /** A song from someone's Want List, as this page shows it. One that was only typed in has no Spotify track: its id is empty
  *  and its link searches Spotify instead. */
 export function listedSong(item: { name: string; detail: string; link: string }): SharedSong {
@@ -72,6 +80,8 @@ export function listedSong(item: { name: string; detail: string; link: string })
   if (known) return known;
   const [title = item.name, ...by] = item.name.split(/\s+[—–]\s+/);
   const artist = by.join(", ") || (item.detail === "Artist rotation" ? "" : item.detail);
+  const filed = id ? undefined : onFile.get(`${fold(title)}|${fold(artist)}`);
+  if (filed) return knownSong(filed.id) ?? { ...filed, art: null, url: `https://open.spotify.com/track/${filed.id}` };
   return { id, title, artist, art: null, url: id ? `https://open.spotify.com/track/${id}` : `https://open.spotify.com/search/${encodeURIComponent(`${title} ${artist}`.trim())}` };
 }
 /** A title as up to three lines of type, for a sleeve with no cover: the shortest neighbours share a line. */

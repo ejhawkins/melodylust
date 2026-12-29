@@ -60,3 +60,8 @@ it("sets a title in three lines at most", () => {
   expect(sleeveLines("Cranes in the Sky")).toEqual(["Cranes", "in the", "Sky"]);
   expect(sleeveLines("Tyla")).toEqual(["Tyla"]);
 });
+
+it("knows a typed song that is already on the site", () => {
+  expect(listedSong({ name: "Dance", detail: "slayyyter", link: "https://open.spotify.com/search/Slayyyter%20Dance" })).toMatchObject({ id: "5rfOARz6QO73wPATyMtQQZ", title: "DANCE...", artist: "Slayyyter" });
+  expect(listedSong({ name: "Day 'N' Nite", detail: "Kid Cudi", link: "" }).id).toBe(""); // the site only has the remix
+});

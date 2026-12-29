@@ -53,9 +53,16 @@ function useCovers(songs: readonly Song[]) {
 }
 const keyOf = (song: Song) => `${song.title}|${song.artist}`;
 
+/** The song wearing the cover that was found; a misspelled artist gets their real name, and so any track the site has of theirs. */
+function covered(song: Song, cover: SongCover | undefined): Song {
+  if (!cover) return song;
+  const named = cover.meant ? listedSong({ name: song.artist ? song.title : cover.meant, detail: song.artist ? cover.meant : "", link: "" }) : song;
+  return named.id ? named : { ...named, art: cover.art, apple: cover.link, of: cover.of }; // a track brings its own cover
+}
+
 function OpenList({ items }: { items: readonly SharedItem[] }) {
   const listed = items.filter(i => i.kind === "song").map(listedSong), covers = useCovers(listed);
-  const songs = listed.map((s): Song => { const cover = s.id ? undefined : covers.get(keyOf(s)); return cover ? { ...s, art: cover.art, apple: cover.link, of: cover.of } : s; });
+  const songs = listed.map(s => (s.id ? s : covered(s, covers.get(keyOf(s)))));
   const pieces = items.filter(i => i.kind === "piece");
   const [at, setAt] = useState(() => Math.max(0, songs.findIndex(s => s.id), songs.some(s => s.id) ? 0 : songs.findIndex(s => s.artist))); // one that plays, or else a named song
   const [picked, setPicked] = useState(0);
@@ -83,6 +90,6 @@ export function SharedList() {
   }, []);
   if (read?.items) return <OpenList key={read.code} items={read.items} />;
   return <main className="sg sg-lost" aria-busy={!read}>{read
-    ? <><h1 className="sg-title">This link has no list in it</h1><p>Part of the address may be missing. Ask for it again, or start a list of your own.</p><Link to="/home">Open Melody Lust <ArrowRight aria-hidden /></Link></>
+    ? <><h1 className="sg-title">This link has no list in it</h1><p>Part of the address may be missing. Ask for it again, or start a list of your own.</p><Link to="/home">Open Melodylust <ArrowRight aria-hidden /></Link></>
     : <p role="status">Opening the list…</p>}</main>;
 }
