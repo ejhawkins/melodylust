@@ -14,7 +14,7 @@ export type Era = {
 };
 
 /** One stand-in record for each station that names none of its own yet, checked on Spotify the same way (25 Dec 2026).
- *  They play on the home page only; once a station has a checked record of its own, its stand-in is ignored. */
+ *  They play on the home page and in the Listening Room's Playlists tab; once a station has a checked record of its own, its stand-in is ignored. */
 const SAMPLES: Record<string, NonNullable<RadioStation["tracks"]>> = {
   Mod: [{ title: "You Really Got Me", artist: "The Kinks", year: 1964, spotifyId: "6tZdL3Zp8JgrfDbsSeSV1S" }],
   Punk: [{ title: "Neat Neat Neat", artist: "The Damned", year: 1977, spotifyId: "5GXPPOmtympg9ul3hNQqW4" }],

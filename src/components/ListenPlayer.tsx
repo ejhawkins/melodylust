@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useImperativeHandle, useRef, useState, type ReactNode, type Ref } from "react";
 import { ArrowUpRight, Bookmark, BookmarkCheck, ChevronDown, ChevronUp, Disc3, Play, Shirt, SkipBack, SkipForward } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { HammerTitle, SheetPostcard } from "@/components/SheetPostcard";
@@ -7,9 +7,20 @@ import { spotifyTrackId, useAlbumArt } from "@/lib/album-art";
 import { addWish, removeWish, useWishlist } from "@/lib/wishlist";
 
 import { SpotifyFrame } from "@/components/SpotifyFrame";
+import { soundPhase, type SoundPhase } from "@/lib/playlist-flow";
+import { useSilentMode } from "@/lib/silent-mode";
+import { useSpotifyEmbed } from "@/lib/spotify-embed";
+
+/** What the bar's player can be asked to do from elsewhere in the room. */
+export type PlayerControls = {
+  /** Plays what is loaded, or tries again after a failure. */
+  start: () => void;
+  pause: () => void;
+};
+
 /** The listening room's player bar. Playback is Spotify's own embedded player, loaded only once
  *  the reader presses play; before that nothing from Spotify loads on the page. */
-export function ListenPlayer({ song, listening, onListen, onPrev, onNext, wearingOpen, onWearingChange, sheet = false, autoOpen = true, shop }: {
+export function ListenPlayer({ song, listening, onListen, onPrev, onNext, wearingOpen, onWearingChange, sheet = false, autoOpen = true, shop, onEnded, onPhase, controls }: {
   song: MixSong;
   listening: boolean;
   onListen: () => void;
@@ -23,6 +34,11 @@ export function ListenPlayer({ song, listening, onListen, onPrev, onNext, wearin
    *  bar's own button still opens the sheet. */
   autoOpen?: boolean;
   shop?: ReactNode;
+  /** The song played out. */
+  onEnded?: () => void;
+  /** What Spotify's player is doing, each time that changes. */
+  onPhase?: (phase: SoundPhase, link: string) => void;
+  controls?: Ref<PlayerControls>;
 }) {
   const items = useWishlist();
   const saved = findWish(items, "song", song.caption);
@@ -31,6 +47,14 @@ export function ListenPlayer({ song, listening, onListen, onPrev, onNext, wearin
   const fetched = useAlbumArt(song.art ? null : spotifyTrackId(song.link));
   const art = song.art || fetched;
   const playing = listening && embed !== null;
+  const silent = useSilentMode();
+  const trackId = spotifyTrackId(song.link);
+  const player = useSpotifyEmbed(playing && !silent && trackId ? `spotify:track:${trackId}` : null, () => onEnded?.(), { autoStart: true });
+  const phase = soundPhase(playing && !silent, player.playback);
+  const tell = useRef(onPhase);
+  tell.current = onPhase;
+  useEffect(() => { tell.current?.(phase, song.link); }, [phase, song.link]);
+  useImperativeHandle(controls, () => ({ start: player.start, pause: () => { if (phase === "playing") player.toggle(); } }), [player.start, player.toggle, phase]);
   const [expanded, setExpanded] = useState(false);
   // Each new song opens the sheet again; the same element stays mounted, so Spotify keeps playing.
   // Read through a ref: leaving the Featured tab mid-song must not throw the sheet open.
@@ -62,7 +86,9 @@ export function ListenPlayer({ song, listening, onListen, onPrev, onNext, wearin
         <div className="ls-player-controls">
           <Button variant="listenIcon" size="round" aria-label="Previous song" onClick={onPrev}><SkipBack /></Button>
           {listening && embed
-            ? <SpotifyFrame key={embed} className="ls-spotify" title={`${song.title} by ${song.artist} on Spotify`} src={embed} width="100%" height={80} allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" />
+            ? silent
+              ? <SpotifyFrame key={embed} className="ls-spotify" title={`${song.title} by ${song.artist} on Spotify`} src={embed} />
+              : <div className="ls-spotify" role="group" aria-label={`${song.title} by ${song.artist} on Spotify`} ref={player.host} />
             : <Button variant="listenPlay" size="round" aria-label={`Play ${song.title} by ${song.artist}`} onClick={onListen}><Play /></Button>}
           <Button variant="listenIcon" size="round" aria-label="Next song" onClick={onNext}><SkipForward /></Button>
         </div>

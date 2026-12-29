@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { GENRES, LEXICON, STEPS, blend, blendName, blendPath, mixGenres, profile } from "./genre-shapes";
+import { GENRES, LEXICON, STEPS, blend, blendName, blendPath, lexiconEntry, mixGenres, profile } from "./genre-shapes";
 
 // The direction index for an angle in degrees, clockwise from three o'clock.
 const at = (degrees: number) => Math.round((((degrees % 360) + 360) % 360) / (360 / STEPS));
@@ -56,5 +56,11 @@ describe("shape lexicon", () => {
     expect(blendName({ Pop: 2, "Hip-Hop": 3, Electronic: 0.5, "R&B": 0.5 })).toBe("Hip-Hop, Pop, R&B and Electronic");
     expect(blendName({ Jazz: 1 })).toBe("Jazz");
     expect(blendName({})).toBe("");
+  });
+
+  it("reads a blend out of the lexicon, the biggest share first", () => {
+    expect(lexiconEntry({})).toBeNull();
+    expect(lexiconEntry({ Rock: 2 })).toEqual({ name: "The snarl", why: LEXICON.Rock.why });
+    expect(lexiconEntry({ Pop: 1, "Hip-Hop": 3 })).toEqual({ name: "The block and the hook", why: "Hip-Hop and Pop, in one shape." });
   });
 });

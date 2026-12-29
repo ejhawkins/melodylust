@@ -16,10 +16,13 @@ export function toMix(songs: readonly { caption: string; image: string; alt: str
   });
 }
 
+/** The sampler's four sounds, filed in the shape lexicon. Spatial minimal (D) has no genre there, so it goes without. */
+const RUNWAY_GENRES: Record<RunwaySong['category'], readonly Genre[]> = { A: ['Electronic'], B: ['Electronic', 'Pop'], C: ['Rock', 'Indie'], D: [] };
+
 /** A Runway Songs track for the player bar. The designers' portraits stay on Runway Songs, where they're credited. */
 export function fromRunway(song: RunwaySong): MixSong {
-  const show = `${song.house} ${song.season} ${song.year}`;
-  return { caption: `${song.name} — ${song.artist}`, title: song.name, artist: song.artist, art: '', alt: show, link: song.spotifyUrl };
+  const show = `${song.house} ${song.season} ${song.year}`, genres = RUNWAY_GENRES[song.category];
+  return { caption: `${song.name} — ${song.artist}`, title: song.name, artist: song.artist, art: '', alt: show, link: song.spotifyUrl, ...(genres.length ? { genres } : {}) };
 }
 
 /** Spotify's embedded player for a track link, or null when the link isn't an open.spotify.com track. */
