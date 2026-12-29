@@ -17,6 +17,6 @@ export function StyleSearch({ profile, onEditProfile, onRead }: { profile: Style
       <p className="sd-sub">Music references. Outfit ideas. Pieces worth saving.</p>
     </div>
     <MelodyLustEvidence profile={profile} starter={<StarterDesk onRead={onRead} />} />
-    <p className="sd-note sd-disclaimer">Melody Lust is independent and not affiliated with any of these brands. For inspiration only.</p>
+    <p className="sd-note sd-disclaimer">Melodylust is independent and not affiliated with any of these brands. For inspiration only.</p>
   </section>;
 }

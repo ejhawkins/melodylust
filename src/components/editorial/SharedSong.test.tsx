@@ -26,7 +26,7 @@ it("tells a runway song's show, story and formula", () => {
   expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("Madam Butterfly (Un Bel Dì Vedremo)");
   expect(screen.getAllByRole("heading", { level: 2 }).map(h => h.textContent)).toEqual(["Heard at Prada", "Wear the sound", "Listen elsewhere", "More runway"]);
   expect(screen.getByRole("list", { name: "What the show wore" }).children).toHaveLength(5);
-  expect(screen.getByRole("link", { name: "Open Melody Lust" }).getAttribute("href")).toBe("/home");
+  expect(screen.getByRole("link", { name: "Open Melodylust" }).getAttribute("href")).toBe("/home");
 });
 
 it("claims no show for a song that never walked in one", () => {

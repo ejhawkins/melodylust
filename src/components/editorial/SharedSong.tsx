@@ -245,7 +245,7 @@ export function SharedSong({ song: given, list }: { song: Song | null; list?: So
           </Link></li>)}</ul>
         </section>}
       </div>
-      <footer className="sg-finale"><Link to="/home" aria-label="Open Melody Lust">
+      <footer className="sg-finale"><Link to="/home" aria-label="Open Melodylust">
         <span className="sg-groove" aria-hidden>
           <span className="sg-logo">MELODYLUST</span><span className="sg-logo" data-done>MELODYLUST</span>
           <span className="sg-arm"><svg>

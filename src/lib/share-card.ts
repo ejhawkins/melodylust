@@ -170,7 +170,7 @@ function fit(g: CanvasRenderingContext2D, t: string, max: number) {
 export async function shareOrDownload(blob: Blob, format: ShareFormat) {
   const file = new File([blob], `melody-lust-edit-${format}.png`, { type: "image/png" });
   if (navigator.canShare?.({ files: [file] })) {
-    try { await navigator.share({ files: [file], title: "My Edit — Melody Lust" }); return "shared"; }
+    try { await navigator.share({ files: [file], title: "My Edit — Melodylust" }); return "shared"; }
     catch (e) { if ((e as Error).name === "AbortError") return "cancelled"; }
   }
   const url = URL.createObjectURL(blob);
