@@ -94,7 +94,12 @@ export function blend(weights: GenreWeights): number[] {
 
 /** An SVG path of the blended shape, centred on (cx, cy) with its farthest reach at `radius`. */
 export function blendPath(weights: GenreWeights, cx: number, cy: number, radius: number): string {
-  const points = blend(weights).map((r, i) => {
+  return reachPath(blend(weights), cx, cy, radius);
+}
+
+/** An SVG path through a set of reaches, one for each of the STEPS directions. */
+export function reachPath(reaches: readonly number[], cx: number, cy: number, radius: number): string {
+  const points = reaches.map((r, i) => {
     const a = (i * 2 * Math.PI) / STEPS;
     return `${i ? "L" : "M"}${(cx + radius * r * Math.cos(a)).toFixed(2)} ${(cy + radius * r * Math.sin(a)).toFixed(2)}`;
   });
@@ -111,9 +116,17 @@ export function mixGenres(songs: readonly { genres?: readonly Genre[] | undefine
   return weights;
 }
 
+const byShare = (weights: GenreWeights) => GENRES.filter(g => (weights[g] ?? 0) > 0).sort((a, b) => (weights[b] ?? 0) - (weights[a] ?? 0));
+const listed = (names: readonly string[]) => (names.length > 1 ? `${names.slice(0, -1).join(", ")} and ${names.at(-1)}` : names[0] ?? "");
+
 /** The genres in a blend, the biggest share first: "Hip-Hop, Pop, R&B and Electronic". */
-export function blendName(weights: GenreWeights): string {
-  const names = GENRES.filter(g => (weights[g] ?? 0) > 0).sort((a, b) => (weights[b] ?? 0) - (weights[a] ?? 0));
-  const last = names.pop();
-  return names.length ? `${names.join(", ")} and ${last}` : last ?? "";
+export const blendName = (weights: GenreWeights): string => listed(byShare(weights));
+
+/** A blend read out of the lexicon: its shapes by name, the biggest share first, and why it looks as it does. Null when
+ *  nothing in it has a genre. */
+export function lexiconEntry(weights: GenreWeights): { name: string; why: string } | null {
+  const genres = byShare(weights), [only] = genres;
+  if (!only) return null;
+  if (genres.length === 1) return { name: LEXICON[only].name, why: LEXICON[only].why };
+  return { name: listed(genres.map((g, i) => (i ? LEXICON[g].name.toLowerCase() : LEXICON[g].name))), why: `${blendName(weights)}, in one shape.` };
 }

@@ -23,13 +23,13 @@ describe('article scout', () => {
   });
 
   it('drops other publications, tracked articles, duplicates and summaries that miss the artist', () => {
-    const vogue = 'https://www.vogue.com/article/usher';
+    const elsewhere = 'https://www.wwd.com/article/usher';
     const result = readScoutCandidates({ articles: [
-      article({ url: vogue }),
+      article({ url: elsewhere }),
       article(),
       article(),
       article({ url: 'https://esquiresg.com/usher-two', summary: 'A look at halftime fashion through the years, with crystals.' }),
-    ] }, [...cited, vogue, 'https://esquiresg.com/usher-two'], [], 'Usher');
+    ] }, [...cited, elsewhere, 'https://esquiresg.com/usher-two'], [], 'Usher');
     expect(result.accepted).toHaveLength(1);
     expect(result.rejected.map(r => r.reason)).toEqual(['not an allowed publication', 'already tracked or duplicate', 'summary does not name Usher']);
     expect(readScoutCandidates({ articles: [article()] }, cited, ['http://www.elle.com/fashion/celebrity-style/a1/usher-off-white/'], 'Usher').accepted).toEqual([]);

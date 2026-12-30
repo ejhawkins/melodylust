@@ -28,10 +28,10 @@ describe('live article discovery for a searched artist', () => {
           proposal('https://www.elle.com/fashion/tate-mcrae-met-gala'),
           proposal('https://elle.com/culture/already-tracked'), // known already
           proposal('https://www.elle.com/fashion/made-up-address'), // the search never returned it
-          proposal('https://www.vogue.com/tate'), // not an allowed publication
+          proposal('https://www.wwd.com/tate'), // not an allowed publication
           proposal('https://www.elle.com/fashion/someone-else', 'Olivia Rodrigo wore a slip dress to the premiere.'), // does not name the artist
         ] },
-        cited: ['https://www.elle.com/fashion/tate-mcrae-met-gala', 'https://elle.com/culture/already-tracked', 'https://www.vogue.com/tate', 'https://www.elle.com/fashion/someone-else'],
+        cited: ['https://www.elle.com/fashion/tate-mcrae-met-gala', 'https://elle.com/culture/already-tracked', 'https://www.wwd.com/tate', 'https://www.elle.com/fashion/someone-else'],
       })),
     });
     const found = await findArtistArticles('Tate McRae', s);

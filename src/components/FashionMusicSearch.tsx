@@ -26,7 +26,7 @@ import { ArtistSongs } from "./ArtistSongs";
 import { ArtistSuggestionList } from "./ArtistSuggestionList";
 import { ScoutedArticles } from "./ScoutedArticles";
 
-/** Stylist AI's answer for the search: an artist's outfit ideas, articles and songs, as on the Stylist page. */
+/** Stylust's answer for the search: an artist's outfit ideas, articles and songs, as on the Stylist page. */
 type Stylist = { for: string; status: "loading" | "ready" | "none" | "error"; recommendation: ArtistStyleRecommendation | null; articles: EvidenceDocument[]; message: string };
 
 type Live = { item: string; products: ShopProduct[]; status: "loading" | "ok" | "not_configured" | "unavailable" };
@@ -59,7 +59,7 @@ export function FashionMusicSearch({ open, onOpenChange, playlist = [], tone }: 
   const library = useMusicLibrary();
   const taste = useTasteSongs();
 
-  // The Stylist AI search, in this field: artist suggestions as you type, and the artist's styling once chosen or searched.
+  // The Stylust search, in this field: artist suggestions as you type, and the artist's styling once chosen or searched.
   const { profile } = useStyleProfile();
   const suggestionId = useId();
   const artistSearch = useServerFn(searchArtists);
@@ -86,7 +86,7 @@ export function FashionMusicSearch({ open, onOpenChange, playlist = [], tone }: 
       const recommendation = response.recommendation ?? null;
       settle({ status: recommendation || response.articles.length ? "ready" : "none", recommendation, articles: response.articles, message: response.warning ?? "" });
     } catch {
-      settle({ status: "error", recommendation: null, articles: [], message: "Stylist AI isn't answering right now. Please try again soon." });
+      settle({ status: "error", recommendation: null, articles: [], message: "Stylust isn't answering right now. Please try again soon." });
     }
   };
   const chooseArtist = (artist: ArtistSuggestion) => {
@@ -169,8 +169,8 @@ export function FashionMusicSearch({ open, onOpenChange, playlist = [], tone }: 
             <Dialog.Description className="fms-hint">An artist, a song, a designer or a piece. Choose an artist for outfit ideas and articles; products and songs load underneath as you type.</Dialog.Description>
             <p className="sr-only" role="status">{q ? `${products.length} products and ${songHits.length} songs for ${q}` : ""}</p>
 
-            {stylistNow && <section className="fms-stylist" aria-label="Stylist AI" aria-busy={stylistNow.status === "loading"}>
-              <span className="stylus-eyebrow">Stylist AI</span>
+            {stylistNow && <section className="fms-stylist" aria-label="Stylust" aria-busy={stylistNow.status === "loading"}>
+              <span className="stylus-eyebrow">Stylust</span>
               {stylistNow.status === "loading" && <p role="status" className="stylus-status">Searching articles…</p>}
               {stylistNow.status === "error" && <p role="alert" className="stylus-status">{stylistNow.message}</p>}
               {stylistNow.status === "none" && <p role="status" className="stylus-status">No outfit ideas or articles for “{stylistNow.for}” yet. Choose an artist from the suggestions for styling.</p>}

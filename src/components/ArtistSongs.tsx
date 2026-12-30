@@ -5,6 +5,8 @@ import { lookupArtistSongs } from '@/lib/freqblog.functions';
 import type { ArtistSong } from '@/lib/freqblog';
 import { FREQBLOG_ATTRIBUTION } from '@/lib/artist-provider';
 import { addWish } from '@/lib/wishlist';
+import { leadGenre } from '@/lib/genre-wardrobe';
+import { GenreWardrobe } from './GenreWardrobe';
 
 /** The searched artist's three most popular songs from the music directory, for any artist. */
 export function ArtistSongs({ artist }: { artist: string }) {
@@ -18,6 +20,7 @@ export function ArtistSongs({ artist }: { artist: string }) {
   }, [artist]);
   // Loading, no key or no songs: the section stays out of the way.
   if (!songs?.length) return null;
+  const genre = leadGenre(songs.map(song => song.genre));
   return <section className="stylus-songs artist-song-results" aria-label={`Top songs by ${artist}`}>
     <span className="stylus-eyebrow">Three songs by {artist}</span>
     <ol>{songs.map((song, index) => {
@@ -34,6 +37,7 @@ export function ArtistSongs({ artist }: { artist: string }) {
         </div>
       </li>;
     })}</ol>
+    {genre && <GenreWardrobe artist={artist} genre={genre} />}
     <p className="stylus-evidence-note">Most popular songs in the music directory. Not fashion evidence. {FREQBLOG_ATTRIBUTION}</p>
   </section>;
 }

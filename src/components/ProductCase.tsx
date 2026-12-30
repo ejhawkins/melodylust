@@ -8,7 +8,7 @@ import { useEffect, useRef, useState } from "react";
  */
 const tools = [
   { name: "Gemini 3.8 Flash", use: "Runway show notes, grounded in Google Search with cited sources" },
-  { name: "GPT-5 mini", use: "The article scout and Stylist AI's look suggestions" },
+  { name: "GPT-5 mini", use: "The article scout and Stylust's look suggestions" },
   { name: "Claude", use: "An optional reader for the research, run from the Mac" },
   { name: "Vercel AI SDK", use: "One interface across every model, kept server-side" },
   { name: "Lovable", use: "Product build and hosting" },
@@ -17,7 +17,7 @@ const tools = [
 
 const metrics = [
   { label: "Quiz completion", note: "Readers who finish the style quiz and keep a taste profile" },
-  { label: "Search to save", note: "Stylist AI searches that end with a piece on The Want List" },
+  { label: "Search to save", note: "Stylust searches that end with a piece on The Want List" },
   { label: "Cited answers", note: "Share of AI answers that carry a working source" },
   { label: "Return listens", note: "Readers back each week for the runway radio and playlists" },
   { label: "Styling Notes", note: "Reader looks posted and approved each week" },
@@ -67,7 +67,7 @@ export function ProductCase() {
         <p className="case-lead">A fashion journal you search by sound.</p>
         <ul className="case-steps">
           <li><strong>Hear it.</strong> Start from an artist, a song or a genre.</li>
-          <li><strong>Find the evidence.</strong> Stylist AI reads real articles and runway reports, and cites them.</li>
+          <li><strong>Find the evidence.</strong> Stylust reads real articles and runway reports, and cites them.</li>
           <li><strong>Make it yours.</strong> The quiz sets your taste, The Want List keeps the pieces, Styling Notes shares the look.</li>
         </ul>
       </li>

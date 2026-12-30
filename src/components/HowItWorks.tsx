@@ -12,7 +12,7 @@ import howWear from "@/assets/how-wear.jpg";
  */
 const steps = [
   { title: "Hear it", body: "Start with a song you can't stop replaying — the mood is the brief.", image: howHear, alt: "Screenshot of the record stack: five album sleeves arced across the screen" },
-  { title: "Find the evidence", body: "Stylist AI reads real articles and shows where the music and the clothes actually met.", image: howEvidence, alt: "Screenshot of the Stylist AI search: artist, song or genre" },
+  { title: "Find the evidence", body: "Stylust reads real articles and shows where the music and the clothes actually met.", image: howEvidence, alt: "Screenshot of the Stylust search: artist, song or genre" },
   { title: "Wear it your way", body: "Save pieces to The Want List and share how you'd style them in Styling Notes.", image: howWear, alt: "Screenshot of Styling Notes: share your note" },
 ];
 

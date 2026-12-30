@@ -13,7 +13,9 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as CirclesRouteImport } from './routes/circles'
 import { Route as HomeRouteImport } from './routes/home'
 import { Route as InfluencersRouteImport } from './routes/influencers'
+import { Route as ListRouteImport } from './routes/list'
 import { Route as ListenRouteImport } from './routes/listen'
+import { Route as ListeningRoomRouteImport } from './routes/listening-room'
 import { Route as ProfileRouteImport } from './routes/profile'
 import { Route as RadioRouteImport } from './routes/radio'
 import { Route as RunwaySamplerRouteImport } from './routes/runway-sampler'
@@ -45,9 +47,19 @@ const InfluencersRoute = InfluencersRouteImport.update({
   path: '/influencers',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ListRoute = ListRouteImport.update({
+  id: '/list',
+  path: '/list',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ListenRoute = ListenRouteImport.update({
   id: '/listen',
   path: '/listen',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ListeningRoomRoute = ListeningRoomRouteImport.update({
+  id: '/listening-room',
+  path: '/listening-room',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ProfileRoute = ProfileRouteImport.update({
@@ -106,7 +118,9 @@ export interface FileRoutesByFullPath {
   '/circles': typeof CirclesRoute
   '/home': typeof HomeRoute
   '/influencers': typeof InfluencersRoute
+  '/list': typeof ListRoute
   '/listen': typeof ListenRoute
+  '/listening-room': typeof ListeningRoomRoute
   '/profile': typeof ProfileRoute
   '/radio': typeof RadioRoute
   '/runway-sampler': typeof RunwaySamplerRoute
@@ -123,7 +137,9 @@ export interface FileRoutesByTo {
   '/circles': typeof CirclesRoute
   '/home': typeof HomeRoute
   '/influencers': typeof InfluencersRoute
+  '/list': typeof ListRoute
   '/listen': typeof ListenRoute
+  '/listening-room': typeof ListeningRoomRoute
   '/profile': typeof ProfileRoute
   '/radio': typeof RadioRoute
   '/runway-sampler': typeof RunwaySamplerRoute
@@ -141,7 +157,9 @@ export interface FileRoutesById {
   '/circles': typeof CirclesRoute
   '/home': typeof HomeRoute
   '/influencers': typeof InfluencersRoute
+  '/list': typeof ListRoute
   '/listen': typeof ListenRoute
+  '/listening-room': typeof ListeningRoomRoute
   '/profile': typeof ProfileRoute
   '/radio': typeof RadioRoute
   '/runway-sampler': typeof RunwaySamplerRoute
@@ -160,7 +178,9 @@ export interface FileRouteTypes {
     | '/circles'
     | '/home'
     | '/influencers'
+    | '/list'
     | '/listen'
+    | '/listening-room'
     | '/profile'
     | '/radio'
     | '/runway-sampler'
@@ -177,7 +197,9 @@ export interface FileRouteTypes {
     | '/circles'
     | '/home'
     | '/influencers'
+    | '/list'
     | '/listen'
+    | '/listening-room'
     | '/profile'
     | '/radio'
     | '/runway-sampler'
@@ -194,7 +216,9 @@ export interface FileRouteTypes {
     | '/circles'
     | '/home'
     | '/influencers'
+    | '/list'
     | '/listen'
+    | '/listening-room'
     | '/profile'
     | '/radio'
     | '/runway-sampler'
@@ -212,7 +236,9 @@ export interface RootRouteChildren {
   CirclesRoute: typeof CirclesRoute
   HomeRoute: typeof HomeRoute
   InfluencersRoute: typeof InfluencersRoute
+  ListRoute: typeof ListRoute
   ListenRoute: typeof ListenRoute
+  ListeningRoomRoute: typeof ListeningRoomRoute
   ProfileRoute: typeof ProfileRoute
   RadioRoute: typeof RadioRoute
   RunwaySamplerRoute: typeof RunwaySamplerRoute
@@ -255,11 +281,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof InfluencersRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/list': {
+      id: '/list'
+      path: '/list'
+      fullPath: '/list'
+      preLoaderRoute: typeof ListRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/listen': {
       id: '/listen'
       path: '/listen'
       fullPath: '/listen'
       preLoaderRoute: typeof ListenRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/listening-room': {
+      id: '/listening-room'
+      path: '/listening-room'
+      fullPath: '/listening-room'
+      preLoaderRoute: typeof ListeningRoomRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/profile': {
@@ -340,7 +380,9 @@ const rootRouteChildren: RootRouteChildren = {
   CirclesRoute: CirclesRoute,
   HomeRoute: HomeRoute,
   InfluencersRoute: InfluencersRoute,
+  ListRoute: ListRoute,
   ListenRoute: ListenRoute,
+  ListeningRoomRoute: ListeningRoomRoute,
   ProfileRoute: ProfileRoute,
   RadioRoute: RadioRoute,
   RunwaySamplerRoute: RunwaySamplerRoute,

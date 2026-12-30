@@ -35,11 +35,13 @@ const songCount = (n: number) => (n === 1 ? "1 song" : `${n} songs`);
  *  than the whole catalogue, and Capsule holds the pieces saved to the Want List. A block with nothing added yet says how
  *  things get there. It folds down to a rail of
  *  the reader's favourites as thumbnails: everything they have hearted, newest first. */
-export function ListenLibrary({ open, onOpenChange, mix, active, nowPlaying, onPlaySong, onPlayListSong, onPlayMix, onPlaylist, onWant, onProfile, onLook, onVideo, onBoard, onRead, onContents, contentsShown, onCapsule, onDay, runwayCard }: {
+export function ListenLibrary({ open, onOpenChange, mix, active, nowPlaying, onPlaySong, onPlayListSong, onPlayMix, onPlaylist, onWant, onProfile, onLook, onVideo, onBoard, onRead, onContents, contentsShown, soundtrack, onCapsule, onDay, runwayCard }: {
   /** The latest Runway Note's card, for the contents' Runway Songs chapter. */
   runwayCard?: ReactNode;
   /** The feed already shows the contents spread, so the library skips its own copy. */
   contentsShown?: boolean;
+  /** "Choose your soundtrack", which leads the panel while the feed shows the contents spread. */
+  soundtrack?: ReactNode;
   /** Playlists chosen: the contents spread opens front and center in the feed. */
   onContents?: () => void;
   open: boolean;
@@ -81,7 +83,8 @@ export function ListenLibrary({ open, onOpenChange, mix, active, nowPlaying, onP
     { id: "mix", kind: "Playlists", title: "The Autumn Mix", meta: `Playlist · ${songCount(mix.length)}`, blend, act: onPlayMix },
     { id: "runway-songs", kind: "Playlists", title: "Runway Songs", meta: "Playlist · Fashion-show soundtracks", icon: <Disc3 />, act: () => void navigate({ to: "/runway-songs" }) },
     ...playlists.map((p): Row => ({ id: `playlist-${p.id}`, kind: "Playlists", title: p.name, meta: `Your playlist · ${songCount(p.songs.length)}`, blend: blends.get(p.id) ?? {}, own: true, act: () => onPlaylist(p.id) })),
-    // Playlists made in the Studio, so a song added there shows up here too.
+    // The reader's saved songs, in the feed's My Songs, and the playlists made there, so a song added there shows up here too.
+    ...(studio.saved.length ? [{ id: "my-songs", kind: "Playlists", title: "My Songs", meta: `Saved songs · ${studio.saved.length}`, icon: <Heart />, own: true, act: toStudio } satisfies Row] : []),
     ...studio.playlists.map((p): Row => ({ id: `studio-${p.id}`, kind: "Playlists", title: p.name, meta: `Studio playlist · ${songCount(p.trackIds.length)}`, icon: <ListMusic />, own: true, act: toStudio })),
     { id: "want", kind: "Looks", title: "Want List", meta: `Saved pieces and songs · ${saved.length}`, ...(latest ? { art: latest } : {}), act: onWant },
     { id: "profile", kind: "Looks", title: "Style profile", meta: "Curator dossier · Style DNA", icon: <SlidersHorizontal />, act: onProfile },
@@ -151,6 +154,7 @@ export function ListenLibrary({ open, onOpenChange, mix, active, nowPlaying, onP
           </div>
         </div>
         <div className="ls-scroll">
+        {soundtrack && (!kind || kind === "Playlists") && <div className="ls-lib-soundtrack">{soundtrack}</div>}
         {!contentsShown && (!kind || kind === "Playlists") && <ListenContents mix={mix} playlists={playlists} nowPlaying={nowPlaying} onPlayMix={onPlaySong} onPlayList={onPlayListSong}
           onRunway={() => void navigate({ to: "/runway-songs" })} onPlaylist={onPlaylist} footer={<NewPlaylist onCreated={onPlaylist} />} runwayCard={runwayCard} />}
         <ul>

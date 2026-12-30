@@ -1,7 +1,7 @@
 import { useEffect } from "react";
 
 // Soft fade-and-rise as content enters view, on every screen size.
-const SEL = "main section h2, main section h3, main section p, main section img, main section .iconic-card, main section .iconic-circles-link, main section .mlshop-card, main section .styling-note, main section .circles-card";
+const SEL = "main section h2, main section h3, main section p, main section img, main section .iconic-card, main section .iconic-circles-link, main section .mlshop-card, main section .circles-card";
 
 export function ScrollFadeUp() {
   useEffect(() => {

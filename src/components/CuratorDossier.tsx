@@ -34,7 +34,7 @@ type Workspace = Awaited<ReturnType<typeof getStylingNotesWorkspace>>;
 
 /**
  * The Curator Dossier (/profile): who the reader is, what they've saved and how they dress,
- * and what they've sent to Styling Notes. The Want List, music library and Style DNA live on this
+ * and what they've sent to Style Notes. The Want List, music library and Style DNA live on this
  * device and work signed out; notes and the account need a sign-in. `embedded` sets it inside
  * another page (the listening room) as a section under that page's header, without the masthead.
  */
@@ -82,8 +82,8 @@ export function CuratorDossier({ tab: asked, onTabChange, embedded = false, caps
   const Root = embedded ? "section" : "main";
   return <Root className="dossier" aria-labelledby={embedded ? "dossier-title" : undefined}>
     {!embedded && <header className="dossier-masthead">
-      <a href="/" className="dossier-back"><ArrowLeft aria-hidden /> Back to the journal</a>
-      <a href="/" aria-label="Melody Lust home" className="brand"><img src={logoImage} alt="" className="brand-mark" width={448} height={209} /></a>
+      <a href="/home" className="dossier-back"><ArrowLeft aria-hidden /> Back to the journal</a>
+      <a href="/home" aria-label="Melody Lust home" className="brand"><img src={logoImage} alt="" className="brand-mark" width={448} height={209} /></a>
       <span className="edition">An independent<br />fashion journal<br />Vol. 01 — Autumn 2026</span>
     </header>}
 
@@ -120,7 +120,7 @@ export function CuratorDossier({ tab: asked, onTabChange, embedded = false, caps
     </section>
 
     <AuthDialog tone={embedded ? "room" : undefined} open={authOpen} onOpenChange={setAuthOpen} onSignedIn={async () => { await loadWorkspace(); }} />
-    <StyleProfileQuiz open={quizOpen} onOpenChange={setQuizOpen} profile={profile} onSave={save} onClear={clear} onRead={() => { window.location.href = "/#journal"; }} />
+    <StyleProfileQuiz open={quizOpen} onOpenChange={setQuizOpen} profile={profile} onSave={save} onClear={clear} onRead={() => { window.location.href = "/home#eh-grid-title"; }} />
   </Root>;
 }
 
@@ -199,7 +199,7 @@ function EditsPanel({ wishes }: { wishes: WishItem[] }) {
     {!wishes.length ? <div className="dossier-empty">
       <h2>Nothing saved yet.</h2>
       <p>Save pieces from the Shop and songs from the playlist; they'll gather here as your edit.</p>
-      <Button asChild variant="dossierSolid"><a href="/#shop">Go to the Shop</a></Button>
+      <Button asChild variant="dossierSolid"><a href="/home#eh-shop-title">Go to the Shop</a></Button>
     </div> : <>
       {pieces.length > 0 && <>
         <h2 className="dossier-section">Pieces</h2>
@@ -246,7 +246,7 @@ function SavesRows({ signals }: { signals: TasteSignals }) {
 function DnaPanel({ dna, signals, onRecalibrate }: { dna: ReturnType<typeof styleDna>; signals: TasteSignals; onRecalibrate: () => void }) {
   if (dna.empty) return <div className="dossier-empty">
     <h2>No Style DNA yet.</h2>
-    <p>Take the style quiz and Stylist AI will read your genres, palette and fits into every search.</p>
+    <p>Take the style quiz and Stylust will read your genres, palette and fits into every search.</p>
     <SavesRows signals={signals} />
     <Button variant="dossierSolid" onClick={onRecalibrate}>Take the style quiz</Button>
   </div>;
@@ -268,28 +268,28 @@ function NotesPanel({ signedIn, state, notes, onSignIn, onRetry }: {
 }) {
   if (!signedIn) return <div className="dossier-empty">
     <h2>Your notes live with your account.</h2>
-    <p>Sign in to see the Styling Notes you've sent in, and where each one is in review.</p>
+    <p>Sign in to see the Style Notes you've sent in, and where each one is in review.</p>
     <Button variant="dossierSolid" onClick={onSignIn}>Sign in</Button>
   </div>;
-  if (state === "loading") return <p className="dossier-status">Loading your Styling Notes…</p>;
+  if (state === "loading") return <p className="dossier-status">Loading your Style Notes…</p>;
   if (state === "error") return <div className="dossier-empty">
     <h2>Your notes can't be loaded right now.</h2>
-    <p>Styling Notes may still be getting set up. Try again in a moment.</p>
+    <p>Style Notes may still be getting set up. Try again in a moment.</p>
     <Button variant="dossier" onClick={onRetry}>Try again</Button>
   </div>;
   return <div className="dossier-notes">
     <div className="dossier-toolbar">
       <p>Every note waits for a moderator before it's published.</p>
-      <Button asChild variant="dossierSolid"><a href="/#styling-notes">Submit a new styling note</a></Button>
+      <Button asChild variant="dossierSolid"><a href="/home#styling-notes">Write a Style Note</a></Button>
     </div>
     {!notes.length ? <p className="dossier-status">No notes yet. Your first one opens the page.</p> :
       <ul className="dossier-note-grid">{notes.map(n => {
         const status = NOTE_STATUS[n.status as NoteStatus] ?? NOTE_STATUS.pending;
         return <li key={n.id} className="dossier-note">
-          {n.photo_urls[0] ? <img src={n.photo_urls[0]} alt={n.photo_alts[0] ?? n.title} loading="lazy" /> : <span className="dossier-piece-blank" aria-hidden>Look</span>}
+          {n.photo_urls[0] ? <img src={n.photo_urls[0]} alt={n.photo_alts[0] ?? n.title} loading="lazy" /> : <span className="dossier-piece-blank" aria-hidden>Note</span>}
           <span className="dossier-note-status" data-tone={status.tone}>{status.label}</span>
           <h3>{n.title}</h3>
-          <p className="dossier-pair"><Music2 aria-hidden /> {n.song_track} — {n.song_artist}</p>
+          {n.song_track && <p className="dossier-pair"><Music2 aria-hidden /> {n.song_track} — {n.song_artist}</p>}
           <p className="dossier-note-idea">{n.styling_idea}</p>
           {n.status === "rejected" && n.rejection_reason && <p className="dossier-note-reason">Moderator's note: {n.rejection_reason}</p>}
         </li>;
@@ -330,7 +330,7 @@ function AccountPanel({ session, displayName, canRename, onRename, wishCount, on
         </form>
         <Button variant="dossier" onClick={onSignOut}><LogOut aria-hidden /> Sign out</Button>
       </> : <>
-        <p>You're reading as a guest. Sign in to name your dossier and track your Styling Notes.</p>
+        <p>You're reading as a guest. Sign in to name your dossier and track your Style Notes.</p>
         <Button variant="dossierSolid" onClick={onSignIn}>Sign in</Button>
       </>}
     </div>

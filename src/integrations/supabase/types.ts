@@ -229,9 +229,11 @@ export type Database = {
       }
       styling_notes: {
         Row: {
+          angle: string
           author_display_name: string
           created_at: string
           extra_notes: string
+          featured_at: string | null
           id: string
           kind: string
           owner_id: string
@@ -251,9 +253,11 @@ export type Database = {
           updated_at: string
         }
         Insert: {
+          angle?: string
           author_display_name: string
           created_at?: string
           extra_notes?: string
+          featured_at?: string | null
           id?: string
           kind?: string
           owner_id: string
@@ -273,9 +277,11 @@ export type Database = {
           updated_at?: string
         }
         Update: {
+          angle?: string
           author_display_name?: string
           created_at?: string
           extra_notes?: string
+          featured_at?: string | null
           id?: string
           kind?: string
           owner_id?: string

@@ -26,7 +26,7 @@ export function runwayShelf(): ShelfSong[] {
 
 /** The Listening Room's address holding a shelf song, by its Spotify link. */
 export function runwayRoomLink(song: { link: string }): string {
-  return `/?runway=${encodeURIComponent(song.link)}`;
+  return `/listening-room?runway=${encodeURIComponent(song.link)}`;
 }
 
 /** Which shelf song the address's `?runway=` names, or -1. */

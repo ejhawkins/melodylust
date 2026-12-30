@@ -7,8 +7,8 @@ const sql = readFileSync(resolve(process.cwd(), 'drizzle/migrations/0015_runway_
 const journal = JSON.parse(readFileSync(resolve(process.cwd(), 'drizzle/migrations/meta/_journal.json'), 'utf8')) as { entries: { idx: number; tag: string }[] };
 
 describe('the runway opinions migration', () => {
-  it('is the next journal entry', () => {
-    expect(journal.entries.at(-1)).toMatchObject({ idx: 15, tag: '0015_runway_opinions' });
+  it('is in the journal', () => {
+    expect(journal.entries[15]).toMatchObject({ idx: 15, tag: '0015_runway_opinions' });
   });
   it('adds kind, topic and notes to Styling Notes, with looks as the default', () => {
     expect(sql).toMatch(/ADD COLUMN kind text NOT NULL DEFAULT 'look' CHECK \(kind IN \('look', 'runway_opinion'\)\)/);

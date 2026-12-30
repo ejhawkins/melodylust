@@ -8,16 +8,19 @@
 
 import { z } from 'zod';
 
-/** Hearst-owned titles first, then the international editions already in the tracker. */
+/** Where the live search may look: Hearst titles, the international editions already in the tracker, then the rest. */
 export const SCOUT_DOMAINS = [
   'elle.com', 'harpersbazaar.com', 'esquire.com', 'cosmopolitan.com', 'townandcountrymag.com', 'seventeen.com',
   'elle.in', 'esquiresg.com', 'harpersbazaar.mx', 'harpersbazaar.com.sg',
+  // Fashion and music titles OpenAI's search could open when tried on 2026-12-26. Billboard, Rolling Stone and WWD are left
+  // out because they charge AI readers; The Face and Vibe returned nothing.
+  'vogue.com', 'gq.com', 'wmagazine.com', 'nylon.com', 'essence.com', 'dazeddigital.com', 'i-d.co', 'pitchfork.com', 'complex.com', 'hypebeast.com',
 ] as const;
 
-export const scoutPrompt = (artist: string, limit: number) => `Find up to ${limit} editorial articles about the musician ${JSON.stringify(artist)} covering fashion, menswear, personal style, grooming, stage costumes, music-video styling or a documented visual aesthetic. Use web search. Search Esquire explicitly (both Style and Entertainment/Music, including older archive articles) alongside ELLE and Harper's BAZAAR. Include men's coverage as well as women's coverage, without inferring an artist's gender.
+export const scoutPrompt = (artist: string, limit: number) => `Find up to ${limit} editorial articles about the musician ${JSON.stringify(artist)} covering fashion, menswear, personal style, grooming, stage costumes, music-video styling or a documented visual aesthetic. Use web search. Look across fashion titles (Vogue, ELLE, Harper's BAZAAR, W, GQ, Esquire) and music and culture titles (Dazed, i-D, Nylon, Essence, Pitchfork, Complex, Hypebeast), including older archive articles. Include men's coverage as well as women's coverage, without inferring an artist's gender.
 A named designer or brand is useful but NOT required. A music-video or culture article qualifies when its text describes a look, era, visual aesthetic or grooming detail. Do not exclude older coverage or articles outside a fashion URL section. Search the artist's full name and relevant collaborations/music videos. Do not require every publication to have a result.
 Return only JSON, no code fences: {"articles":[{"url":"...","publication":"...","published_at":"YYYY-MM-DD","title":"...","summary":"...","categories":["..."]}]}.
-url: the exact address of a page you found through search. title: the article's real headline. published_at: its publication date. summary: one or two original sentences (no quotes longer than ten words) naming ${JSON.stringify(artist)} and describing only what the article supports. Include a designer or brand only when explicitly named; never invent garments, brand associations or scores from imagery, identity, gender or era. categories: one to three of Fashion, Celebrity Style, Red Carpet, Menswear, Music, Music Videos, Grooming, Festivals, Campaigns, Trends.
+url: the exact address of a page you found through search. title: the article's real headline. published_at: its publication date. summary: two to four original sentences, 700 characters at most (no quotes longer than ten words), naming ${JSON.stringify(artist)} and describing only what the article supports. Name each garment, shoe, jewel and accessory the article says they wore, with its colour, material and designer when the article gives them. Include a designer or brand only when explicitly named; never invent garments, brand associations or scores from imagery, identity, gender or era. categories: one to three of Fashion, Celebrity Style, Red Carpet, Menswear, Music, Music Videos, Grooming, Festivals, Campaigns, Trends.
 Only include cited articles you actually found; never guess an address, date or detail. Return {"articles":[]} if none qualify.`;
 
 const candidateSchema = z.object({
@@ -25,7 +28,7 @@ const candidateSchema = z.object({
   publication: z.string().trim().min(1).max(120),
   published_at: z.string().trim().regex(/^\d{4}-\d{2}-\d{2}$/).refine(value => Number.isFinite(Date.parse(value))),
   title: z.string().trim().min(1).max(300),
-  summary: z.string().trim().min(20).max(600),
+  summary: z.string().trim().min(20).max(1000),
   categories: z.array(z.string().trim().min(1).max(40)).max(3).default([]),
 });
 export type ScoutCandidate = z.infer<typeof candidateSchema>;

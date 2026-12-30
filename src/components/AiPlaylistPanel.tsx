@@ -34,7 +34,7 @@ export function AiPlaylistPanel({ genres }: { genres: string[] }) {
 
   return <div className="dossier-playlist">
     <div className="dossier-toolbar">
-      <p>Describe a mood, a look or an occasion, and Stylist AI will put a playlist together from what you choose.</p>
+      <p>Describe a mood, a look or an occasion, and Stylust will put a playlist together from what you choose.</p>
       <span className="dossier-preview"><Sparkles aria-hidden /> Preview · not connected yet</span>
     </div>
 

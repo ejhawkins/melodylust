@@ -35,7 +35,7 @@ export function ListeningRoomPage({ themeId }: { themeId: ThemeId }) {
       themeId={themeId}
       progress={progress}
       onEnter={() => setEntered(true)}
-      onStaySilent={() => void navigate({ to: "/" })}
+      onStaySilent={() => void navigate({ to: "/listening-room" })}
     />
   );
 }

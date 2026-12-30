@@ -135,7 +135,7 @@ export function MusicianCircles({ variant = "section" }: { variant?: "section" |
     <div className="circles-block" data-variant={variant} ref={root}>
       <header className="circles-head">
         {variant === "page" ? (
-          <Link to="/" className="circles-home" aria-label="Melody Lust home">
+          <Link to="/home" className="circles-home" aria-label="Melody Lust home">
             <ArrowLeft aria-hidden /> Melody Lust
           </Link>
         ) : null}

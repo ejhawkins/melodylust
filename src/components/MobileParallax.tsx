@@ -15,7 +15,7 @@ const LAYERS: [string, number, number][] = [
   [".leaderboard", -18, 1],
   [".manifesto h2", -30, 1],
 ];
-const REVEAL = ".iconic-card, .journal h2, .matrix h2, .archive h2, .circles-section h2, .manifesto p, .mlshop-card, .styling-note";
+const REVEAL = ".iconic-card, .journal h2, .matrix h2, .archive h2, .circles-section h2, .manifesto p, .mlshop-card";
 
 export function MobileParallax() {
   useEffect(() => {

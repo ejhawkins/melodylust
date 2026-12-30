@@ -59,7 +59,7 @@ export function DigitalZine({ tone, nowReadingWith }: { tone?: "room"; nowReadin
   const share = async () => {
     setSharing(true); setShareMessage("");
     try {
-      const link = `${window.location.origin}/#reading-room`;
+      const link = `${window.location.origin}/listening-room#reading-room`;
       const blob = await drawCard(nowReadingWith ?? { id: "reading-room", title: "The Reading Room", artist: "Melody Lust", art: cover }, link, { label: "Reading", title: "The Zine · Sample issue 01", sub: "Fashion × Music", image: cover });
       if (!blob) throw new Error("Could not create the issue card. Try again.");
       const file = new File([blob], "melodylust-reading-room.png", { type: "image/png" });

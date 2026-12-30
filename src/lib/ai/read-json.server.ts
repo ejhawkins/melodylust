@@ -15,58 +15,78 @@ export function getAIProvider() {
   return null;
 }
 
-let claudeBusy = false;
-
-function claudeFailure(output: string) {
+export function claudeFailure(output: string) {
   if (/usage limit|rate.?limit|hit your limit|limit reached|quota/i.test(output)) return new AIConnectionError('Claude has reached its usage limit. Try again after your account resets.');
   if (/credit balance|insufficient credits|not enough credits/i.test(output)) return new AIConnectionError('Claude reported insufficient API credit. This is separate from a subscription usage reset. Check your Claude account connection on your Mac.');
   if (/not logged|log.?in|authenticat|invalid.*key/i.test(output)) return new AIConnectionError('Claude needs authentication or account access. Sign in directly in your Mac terminal.');
   return new AIConnectionError('Claude could not complete this request. Check the Claude CLI on your Mac.');
 }
 
-export async function readClaudeJSON(instructions: string, input: unknown, signal: AbortSignal) {
-  if (claudeBusy) throw new AIConnectionError('Claude is already reading an article. Try again when it finishes.');
-  const payload = JSON.stringify(input);
-  if (Buffer.byteLength(payload) > 180000) throw new AIConnectionError('Too much text for one Claude request. Use a smaller article batch.');
-  signal.throwIfAborted();
-  claudeBusy = true;
-  let directory: string | undefined;
+// Three at a time on this Mac; the next waits for a free place.
+const CLAUDE_PLACES = 3;
+let claudeRunning = 0;
+const claudeWaiting: (() => void)[] = [];
+
+/** The Claude app's own login answers, so session variables from whatever started this server are left out. */
+const claudeEnv = () => Object.fromEntries(Object.entries(process.env).filter(([name]) => !/^(CLAUDECODE$|CLAUDE_CODE_|ANTHROPIC_)/.test(name)));
+
+/** Runs the Claude command line in an empty folder and returns what it printed. */
+export async function runClaude(args: string[], signal: AbortSignal, { timeout = 60000, maxBuffer = 1000000 } = {}) {
+  if (claudeRunning >= CLAUDE_PLACES) await new Promise<void>(resolve => { claudeWaiting.push(resolve); });
+  else claudeRunning++;
   try {
-    directory = await mkdtemp(join(tmpdir(), 'melodylust-reader-'));
-    const prompt = `${instructions}\nUse only the supplied data below. Do not use tools, read files, browse, or execute commands. Return only valid JSON.\n${payload}`;
-    const stdout = await new Promise<string>((resolve, reject) => {
-      const child = execFile(process.env['CLAUDE_CLI_PATH'] || 'claude', [
-        '--print', '--output-format', 'json',
-        '--disallowedTools', 'Bash,Read,Edit,Write,MultiEdit,Glob,Grep,LS,NotebookRead,NotebookEdit,WebFetch,WebSearch,Task,Agent,TodoWrite,mcp__*',
-        '--', prompt,
-      ], { cwd: directory, encoding: 'utf8', timeout: 60000, maxBuffer: 1000000, signal }, (failure, output, stderr) => {
-        if (failure) {
-          if ('code' in failure && failure.code === 'ENOENT') reject(new AIConnectionError('Claude CLI was not found. Configure CLAUDE_CLI_PATH on your Mac.'));
-          else if (signal.aborted || failure.killed) reject(new AIConnectionError('Claude took too long or the request was cancelled. Please try again.'));
-          else reject(claudeFailure(`${output}\n${stderr}`));
-        } else resolve(output);
+    signal.throwIfAborted();
+    const directory = await mkdtemp(join(tmpdir(), 'melodylust-reader-'));
+    try {
+      return await new Promise<string>((resolve, reject) => {
+        const child = execFile(process.env['CLAUDE_CLI_PATH'] || 'claude', args, { cwd: directory, env: claudeEnv() as NodeJS.ProcessEnv, encoding: 'utf8', timeout, maxBuffer, signal }, (failure, output, stderr) => {
+          if (failure) {
+            if ('code' in failure && failure.code === 'ENOENT') reject(new AIConnectionError('Claude CLI was not found. Configure CLAUDE_CLI_PATH on your Mac.'));
+            else if (signal.aborted || failure.killed) reject(new AIConnectionError('Claude took too long or the request was cancelled. Please try again.'));
+            else reject(claudeFailure(`${output}\n${stderr}`));
+          } else resolve(output);
+        });
+        child.stdin?.end();
       });
-      child.stdin?.end();
-    });
-    let envelope: unknown;
-    try { envelope = JSON.parse(stdout); }
-    catch { throw new AIConnectionError('Claude returned an unreadable response. No article data was loaded.'); }
-    if (!envelope || typeof envelope !== 'object' || !('result' in envelope) || typeof envelope.result !== 'string') throw new AIConnectionError('Claude returned an unreadable response. No article data was loaded.');
-    if (('is_error' in envelope && envelope.is_error) || ('role' in envelope && envelope.role === 'system')) throw claudeFailure(envelope.result);
-    try { return JSON.parse(envelope.result) as unknown; }
-    catch { throw new AIConnectionError('Claude did not return valid JSON. No article data was loaded.'); }
+    } finally { await rm(directory, { recursive: true, force: true }); }
   } finally {
-    try { if (directory) await rm(directory, { recursive: true, force: true }); }
-    finally { claudeBusy = false; }
+    // The place passes straight to whoever is next, or is given back.
+    const next = claudeWaiting.shift();
+    if (next) next(); else claudeRunning--;
   }
 }
 
-export async function readAIJSON(instructions: string, input: unknown, request: Request) {
+export async function readClaudeJSON(instructions: string, input: unknown, signal: AbortSignal) {
+  const payload = JSON.stringify(input);
+  if (Buffer.byteLength(payload) > 180000) throw new AIConnectionError('Too much text for one Claude request. Use a smaller article batch.');
+  const prompt = `${instructions}\nUse only the supplied data below. Do not use tools, read files, browse, or execute commands. Return only valid JSON.\n${payload}`;
+  const stdout = await runClaude([
+    '--print', '--output-format', 'json', '--no-session-persistence', '--strict-mcp-config', '--setting-sources', '', '--model', 'sonnet', '--tools', '',
+    '--', prompt,
+  ], signal, { timeout: 120000 });
+  let envelope: unknown;
+  try { envelope = JSON.parse(stdout); }
+  catch { throw new AIConnectionError('Claude returned an unreadable response. No article data was loaded.'); }
+  if (!envelope || typeof envelope !== 'object' || !('result' in envelope) || typeof envelope.result !== 'string') throw new AIConnectionError('Claude returned an unreadable response. No article data was loaded.');
+  if (('is_error' in envelope && envelope.is_error) || ('role' in envelope && envelope.role === 'system')) throw claudeFailure(envelope.result);
+  try { return JSON.parse(envelope.result.replace(/^\s*```(?:json)?\s*|\s*```\s*$/g, '')) as unknown; }
+  catch { throw new AIConnectionError('Claude did not return valid JSON. No article data was loaded.'); }
+}
+
+/** `photo` is a JPEG data URL shown to the model beside the input. The Claude command line reads text only. */
+export async function readAIJSON(instructions: string, input: unknown, request: Request, photo?: string) {
   const provider = getAIProvider();
   if (!provider) return null;
   // Tracker batches read several articles in one call, so they need longer than a single article.
   const signal = AbortSignal.any([request.signal, AbortSignal.timeout(240000)]);
-  if (provider === 'claude') return readClaudeJSON(instructions, input, signal);
+  if (provider === 'claude') {
+    if (photo) throw new AIConnectionError('Photos need OpenAI, Lovable or Gemini.');
+    // Slower than an API, so an article already being read is finished and kept even if the page stops waiting.
+    return readClaudeJSON(instructions, input, AbortSignal.timeout(600000));
+  }
+  const message = photo
+    ? { role: 'user' as const, content: [{ type: 'text' as const, text: JSON.stringify(input) }, { type: 'image' as const, image: photo.slice(photo.indexOf(',') + 1), mediaType: 'image/jpeg' }] }
+    : { role: 'user' as const, content: JSON.stringify(input) };
   if (provider === 'gemini') {
     const apiKey = process.env['GEMINI_API_KEY'] || process.env['GOOGLE_GENERATIVE_AI_API_KEY'];
     if (!apiKey?.trim()) throw new AIConnectionError('Gemini needs GEMINI_API_KEY in the server .env file. Add it privately on your Mac and restart the app.');
@@ -78,7 +98,7 @@ export async function readAIJSON(instructions: string, input: unknown, request: 
       const { output } = await generateText({
         model: google(modelId),
         system: instructions,
-        prompt: JSON.stringify(input),
+        messages: [message],
         output: Output.json(),
         providerOptions: modelId === 'gemini-3.8-flash' ? { google: { thinkingConfig: { thinkingLevel: 'low' } } } : {},
         maxOutputTokens: 16384,
@@ -103,7 +123,7 @@ export async function readAIJSON(instructions: string, input: unknown, request: 
   const { result } = createResponsesCall(new Request(request.url, { signal }), {
     baseURL: provider === 'openai' ? 'https://api.openai.com/v1' : 'https://ai.gateway.lovable.dev/v1',
     apiKey,
-    model: process.env['MELODYLUST_AI_MODEL'] || (provider === 'openai' ? 'gpt-5-mini' : 'openai/gpt-6-astra'),
-  }, [{ role: 'user', content: JSON.stringify(input) }], instructions);
+    model: process.env['MELODYLUST_AI_MODEL'] || (provider === 'openai' ? 'gpt-6.1-terra' : 'openai/gpt-6-astra'),
+  }, [message], instructions);
   return JSON.parse(await result.text) as unknown;
 }

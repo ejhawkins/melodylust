@@ -17,7 +17,7 @@
 - When uploading a file through that connector, send its content as raw text — the connector encodes it for GitHub; pre-encoding to base64 stores the base64 text itself.
 - Keep every column the app writes present in the database schema, including columns the code adds itself (an article's source, a scouted link's uniqueness) — a missing column only surfaces when that write path runs.
 - Keep featured-song collage motion in its dedicated component with a scoped scroll controller and separate sample metrics, so search logic and sourced song data remain untouched.
-- The Listening Room is the home page at /; the former editorial home lives at /home and /listen redirects to /, so old links keep working.
+- The editorial home at /home is the home page and / redirects to it; the Listening Room lives at /listening-room. / still sends old ?runway= links to the room, /home forwards #reading-room there, and /listen redirects to it, so old links keep working.
 - Keep Listening Room playlist sizing scoped to its playlist class and use shrink-safe grids for the header, song rows, and player; this preserves adjacent views while preventing narrow-screen clipping.
 - Pass mobile playback eligibility from the Listening Room into its product card; scope and cancel the reveal timer there so idle page loads and desktop playback cannot open it.
 - Apply the fig/acid-lime identity by remapping the global shadcn tokens in one site-wide block near the end of styles.css, so every page follows one palette source.
@@ -30,3 +30,4 @@
 - Keep The Swivel ring maths in lib/swivel and fetch each real-product layer once on visibility; reuse LookPreview only on user request so the outfit builder never generates paid images automatically.
 - Keep Dressed to the Beat content in src/data/celebrity-looks.json and saves in the shared Want List (from "Dressed to the Beat"), so looks are editable without code; it opens only from the Listening Room "Celebrity" tab, not as a page.
 - Shareable style boards live in public.style_boards; the public /board/$id page reads one board only through the get_style_board RPC, approved-only, so boards go public only after moderator review; the Listening Room "Boards" tab (ListenBoards) holds gallery, composer, own boards and review queue.
+- Keep choosing and hearing apart in the Listening Room's "Choose your soundtrack" list (ListenKinetic): its states come from src/lib/playlist-flow.ts and the bar's one Spotify player (ListenPlayer), so nothing plays on selection and "Playing" shows only once Spotify reports it.

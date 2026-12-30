@@ -4,7 +4,6 @@ import { useEffect, type RefObject } from "react";
 const REVEAL = [
   // The film block has a scroll-in reveal of its own.
   "main.ls-center > :not(.ls-shelf-pills, .ls-back-top, .ls-film)",
-  ".ls-studio ul > li",
   ".ls-want-shelf-pieces > li",
   ".ls-want-shelf-songs > li",
   ".ls-board > :not(.ls-board-head)",

@@ -1,11 +1,11 @@
-import { useEffect, useId, useRef, useState } from 'react';
+import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
 import { useServerFn } from '@tanstack/react-start';
 import { searchArtists } from '@/lib/artists.functions';
 import { useArtistSuggestions } from '@/lib/use-artist-suggestions';
 import { FREQBLOG_ATTRIBUTION } from '@/lib/artist-provider';
 import type { ArtistSuggestion, SelectedArtist } from '@/lib/artist-search';
 import { ArtistSuggestionList } from './ArtistSuggestionList';
-import { ArrowRight, Check, ExternalLink, LoaderCircle, Plus, Search, Shuffle, Sparkles } from 'lucide-react';
+import { ArrowRight, Camera, Check, ExternalLink, LoaderCircle, Plus, Search, Shuffle, Sparkles } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { evidenceStrength, type Association } from '@/lib/melodylust-evidence';
 import { searchTrackedEditorialEvidence } from '@/lib/melodylust.functions';
@@ -16,12 +16,14 @@ import { trackStats, type TrackDetails } from '@/lib/freqblog';
 import { lookupTrackDetails } from '@/lib/freqblog.functions';
 import { lookupAlbumCover } from '@/lib/album-cover.functions';
 import { styleLook } from '@/lib/style-look.functions';
-import { ShopProducts } from './ShopProducts';
-import { ScoutedArticles } from './ScoutedArticles';
 import { ArtistSongs } from './ArtistSongs';
-import { AIArtistStyle } from './AIArtistStyle';
-import { pieceKeyword } from '@/lib/farfetch';
-import { articleItems } from '@/lib/article-items';
+import { DeskLoading } from './editorial/DeskLoading';
+import { ArtistDesk, DeskHead, ReadingList, SoundReference } from './editorial/StylustDesk';
+import { LookResult } from './editorial/LookResult';
+import { PhotoPanel } from './editorial/PhotoPanel';
+import type { LookPiece } from '@/lib/look-photo';
+import { SAMPLES, STARTER, STARTERS } from '@/lib/stylust-desk';
+import { useSampleSearches } from '@/lib/use-sample-searches';
 import { type StyleLookInput, type StyleNotes } from '@/lib/style-look';
 import { type StyleProfile } from '@/lib/style-profile';
 import { addWish } from '@/lib/wishlist';
@@ -91,7 +93,6 @@ function LookStyleNotes({ look }: { look: StyleLookInput }) {
       finally { setBusy(false); }
     }}>{busy ? <LoaderCircle className="motion-safe:animate-spin" aria-hidden="true" /> : <Sparkles aria-hidden="true" />}{busy ? 'Styling the look…' : 'Style this look'}</Button>
     {error && <p role="alert" className="stylus-status">{error}</p>}
-    <ShopProducts designer={look.designer} from={from} />
   </div>;
   return <section className="stylus-notes" aria-label={`Style notes for ${from}`}>
     <span className="stylus-eyebrow">Style notes</span>
@@ -103,7 +104,6 @@ function LookStyleNotes({ look }: { look: StyleLookInput }) {
     </li>)}</ol>
     <p className="stylus-notes-tip">{notes.note}</p>
     <p className="stylus-evidence-note">Written by AI from this look's source and your profile. Not tracker evidence.</p>
-    <ShopProducts designer={look.designer} items={notes.pieces.map(piece => pieceKeyword(piece.name)).filter(Boolean)} from={from} />
   </section>;
 }
 
@@ -156,8 +156,8 @@ function AssociationResult({ result, profile }: { result: Association; profile: 
   </article>;
 }
 
-/** `onArtist` hears the artist a search found (or null), e.g. to show their portrait as the cursor. */
-export function MelodyLustEvidence({ profile, onArtist }: { profile: StyleProfile; onArtist?: (name: string | null) => void }) {
+/** `starter` fills the desk until a search answers. */
+export function MelodyLustEvidence({ profile, starter }: { profile: StyleProfile; starter?: ReactNode }) {
   const [query, setQuery] = useState('');
   const [result, setResult] = useState<EvidenceSearchResult | null>(null);
   const [articles, setArticles] = useState<Awaited<ReturnType<typeof searchTrackedEditorialEvidence>>['articles']>([]);
@@ -167,8 +167,11 @@ export function MelodyLustEvidence({ profile, onArtist }: { profile: StyleProfil
   const [recommendation, setRecommendation] = useState<ArtistStyleRecommendation | null>(null);
   const [stillReading, setStillReading] = useState(0);
   const [searchWarning, setSearchWarning] = useState('');
+  const [panel, setPanel] = useState(false);
+  const [seen, setSeen] = useState<{ pieces: LookPiece[]; example: boolean } | null>(null); // the look read from a photo
   const suggestionId = useId();
   const inputRef = useRef<HTMLInputElement>(null);
+  useSampleSearches(inputRef, SAMPLES, !query && !busy && !result && !recommendation && !seen);
   const [suggestionsOpen, setSuggestionsOpen] = useState(false);
   const [activeSuggestion, setActiveSuggestion] = useState(-1);
   const [chosenArtist, setChosenArtist] = useState<SelectedArtist | null>(null);
@@ -177,10 +180,24 @@ export function MelodyLustEvidence({ profile, onArtist }: { profile: StyleProfil
   const currentSuggestions = 'query' in suggestions && suggestions.query === query.trim();
   const artistResults = currentSuggestions && suggestions.status === 'ready' ? suggestions.results : [];
   const expanded = suggestionsOpen && !busy && artistResults.length > 0;
+  function clear() { setResult(null); setArticles([]); setError(''); setRecommendation(null); setSearchWarning(''); setStillReading(0); setSeen(null); }
   function chooseArtist(artist: ArtistSuggestion) {
     setChosenArtist({ id: artist.id, name: artist.name, source: artist.source });
     setQuery(artist.name); setSuggestionsOpen(false); setActiveSuggestion(-1);
-    setResult(null); setArticles([]); setError(''); setRecommendation(null); setSearchWarning(''); onArtist?.(null);
+    clear();
+  }
+  async function run(text: string, artist: SelectedArtist | null) {
+    if (busy || !text.trim()) return;
+    clear(); setLook(0); setBusy(true); setSuggestionsOpen(false);
+    try {
+      // The server answers within seconds even while new articles are read; this cap only guards a hung connection.
+      const response = await searchTrackedEditorialEvidence({ data: { query: text.trim(), profile, ...(artist ? { artist } : {}) }, signal: AbortSignal.timeout(30_000) });
+      if (response.error && !response.recommendation) throw new Error(response.error);
+      setRecommendation(response.recommendation ?? null); setSearchWarning(response.warning ?? '');
+      setResult(response.result); setArticles(response.articles); setStillReading(response.indexing?.pending ?? 0);
+    } catch (failure) {
+      setError(failure instanceof Error && failure.name === 'TimeoutError' ? 'The search took too long to answer. Please try again.' : failure instanceof Error ? failure.message : 'Evidence search is unavailable. Please try again.');
+    } finally { setBusy(false); }
   }
   useEffect(() => { setActiveSuggestion(-1); }, [query]);
   useEffect(() => {
@@ -190,23 +207,19 @@ export function MelodyLustEvidence({ profile, onArtist }: { profile: StyleProfil
   // One look per house (the tracker can spell a house two ways), strongest lift first.
   const looks = result?.associations.filter((association, index, all) => all.findIndex(other => foldName(other.designer.name) === foldName(association.designer.name)) === index) ?? [];
   const current = looks[look % Math.max(looks.length, 1)];
+  // Who or what was searched. The stylist can work from a name alone, so a directory that is down doesn't leave the desk empty.
+  const subject = recommendation ? { name: recommendation.artist.name, genres: recommendation.artist.genres, artist: true }
+    : result?.intent.music_name ? { name: result.music?.name ?? result.intent.music_name, genres: result.intent.music_kind === 'genre' ? [result.intent.music_name] : [], artist: (result.music?.kind ?? result.intent.music_kind) === 'artist' } : null;
+  const nothing = result && !result.music && !recommendation ? <section className="stylus-empty" role="status">
+      <span className="stylus-eyebrow">No matching coverage</span>
+      <h3>No fashion matches for {result.intent.music_name} yet.</h3>
+      <p>This search uses articles in Melody Lust’s collection. We don’t have matching coverage for this {result.intent.music_kind} yet.</p>
+      <p>Artist suggestions help you find a name; fashion results need supporting articles.</p>
+      <Button type="button" variant="stylusTool" onClick={() => { inputRef.current?.focus(); inputRef.current?.select(); }}>Try another search <ArrowRight aria-hidden="true" /></Button>
+    </section> : null;
   return <div className="stylus-evidence" aria-label="MelodyLust evidence search" aria-busy={busy}>
-    <form className="stylus-search stylus-search-visible" role="search" aria-label="Music and fashion evidence" onSubmit={async event => {
-      event.preventDefault();
-      if (busy || !query.trim()) return;
-      setError(''); setResult(null); setArticles([]); setRecommendation(null); setSearchWarning(''); setStillReading(0); setLook(0); setBusy(true); setSuggestionsOpen(false); onArtist?.(null);
-      try {
-        // The server answers within seconds even while new articles are read; this cap only guards a hung connection.
-        const response = await searchTrackedEditorialEvidence({ data: { query: query.trim(), profile, ...(chosenArtist ? { artist: chosenArtist } : {}) }, signal: AbortSignal.timeout(30_000) });
-        if (response.error && !response.recommendation) throw new Error(response.error);
-        setRecommendation(response.recommendation ?? null); setSearchWarning(response.warning ?? '');
-        setResult(response.result); setArticles(response.articles); setStillReading(response.indexing?.pending ?? 0);
-        onArtist?.(response.recommendation?.artist.name ?? (response.result?.music?.kind === 'artist' ? response.result.music.name : null));
-      } catch (failure) {
-        setError(failure instanceof Error && failure.name === 'TimeoutError' ? 'The search took too long to answer. Please try again.' : failure instanceof Error ? failure.message : 'Evidence search is unavailable. Please try again.');
-      } finally { setBusy(false); }
-    }}>
-      <label htmlFor="stylus-query" className="stylus-eyebrow font-editorial">Music &<br />fashion evidence</label>
+    <form className="stylus-search stylus-search-visible" role="search" aria-label="Music and fashion evidence" onSubmit={event => { event.preventDefault(); void run(query, chosenArtist); }}>
+      <label htmlFor="stylus-query" className="sr-only">Artist, song or genre</label>
       <div className="stylus-input-row">
         <Search aria-hidden="true" />
         <input ref={inputRef} id="stylus-query" type="search" role="combobox" autoComplete="off" aria-autocomplete="list"
@@ -220,12 +233,13 @@ export function MelodyLustEvidence({ profile, onArtist }: { profile: StyleProfil
               setActiveSuggestion(previous => event.key === 'ArrowDown' ? (previous + 1) % artistResults.length : previous <= 0 ? artistResults.length - 1 : previous - 1);
             }
             if (event.key === 'Enter' && expanded && activeSuggestion >= 0 && artistResults[activeSuggestion]) { event.preventDefault(); chooseArtist(artistResults[activeSuggestion]); }
-          }} placeholder="Artist, song or genre" value={query} onChange={event => { setQuery(event.target.value); setChosenArtist(null); setSuggestionsOpen(true); setResult(null); setArticles([]); setError(''); setRecommendation(null); setSearchWarning(''); onArtist?.(null); }} maxLength={500} required disabled={busy} enterKeyHint="search" />
-        <Button variant="stylusTool" size="icon" type="submit" className="h-11 w-11 border-stylus-ink/30 text-stylus-ink hover:bg-stylus-ink/10" aria-label="Search evidence" title="Search evidence" disabled={busy || !query.trim()}>{busy ? <LoaderCircle className="motion-safe:animate-spin" aria-hidden="true" /> : <ArrowRight aria-hidden="true" />}</Button>
+          }} placeholder="Search an artist, genre or song" value={query} onChange={event => { setQuery(event.target.value); setChosenArtist(null); setSuggestionsOpen(true); clear(); }} maxLength={500} required disabled={busy} enterKeyHint="search" />
+        <Button variant="deskLink" size="none" type="button" className="sd-camera" aria-label="Search with a runway photo" aria-haspopup="dialog" disabled={busy} onClick={() => setPanel(true)}><Camera aria-hidden="true" /></Button>
+        <Button variant="deskGo" size="icon" type="submit" className="h-12 w-12" aria-label="Search evidence" title="Search evidence" disabled={busy || !query.trim()}>{busy ? <LoaderCircle className="motion-safe:animate-spin" aria-hidden="true" /> : <ArrowRight aria-hidden="true" />}</Button>
       </div>
       <input type="hidden" name="artist_id" value={chosenArtist?.id ?? ''} />
       <input type="hidden" name="artist_name" value={chosenArtist?.name ?? ''} />
-      <p id={`${suggestionId}-hint`} className="stylus-search-hint">Choose an artist for outfit ideas and supporting articles, or search a song or genre.</p>
+      <p id={`${suggestionId}-hint`} className="sr-only">Choose an artist for outfit ideas and supporting articles, or search a song or genre.</p>
       <div className="artist-search evidence-artist-options">
         <ArtistSuggestionList id={suggestionId} results={artistResults} expanded={expanded} active={activeSuggestion} onChoose={chooseArtist} />
         <div id={`${suggestionId}-status`} role="status" className="artist-search-status">
@@ -243,36 +257,34 @@ export function MelodyLustEvidence({ profile, onArtist }: { profile: StyleProfil
         {expanded && artistResults.some(artist => artist.source === 'freqblog') && <p className="artist-credit">{FREQBLOG_ATTRIBUTION}</p>}
       </div>
     </form>
-    {busy && <p role="status" className="stylus-status">Searching articles...</p>}
+    <div className="sd-try"><div className="sd-chips" role="group" aria-label="Try a search">{STARTERS.map(name => <Button key={name} variant="deskChip" size="none" disabled={busy}
+      aria-pressed={!seen && foldName(name) === foldName(result ? result.intent.music_name ?? query : query || STARTER.name)}
+      onClick={() => { setQuery(name); setChosenArtist(null); void run(name, null); }}>{name}</Button>)}</div>
+      <Button variant="deskLink" size="none" className="sd-photo-link" aria-haspopup="dialog" disabled={busy} onClick={() => setPanel(true)}><span>Search with a runway photo</span> <ArrowRight aria-hidden="true" /></Button></div>
+    <PhotoPanel open={panel} onClose={() => setPanel(false)} onLook={(pieces, example) => { clear(); setQuery(''); setChosenArtist(null); setPanel(false); setSeen({ pieces, example }); }} />
+    {busy && <DeskLoading name={query.trim()} step="starting" />}
     {error && <p role="alert" className="stylus-status">{error}</p>}
     {searchWarning && <p role="status" className="stylus-status">{searchWarning}</p>}
     {stillReading > 0 && <p role="status" className="stylus-status">Still reading {stillReading} newly added {stillReading === 1 ? 'article' : 'articles'}. Search again in a minute for the full results.</p>}
-    {result && <div className="stylus-results" aria-live="polite">
-      {!result.music && !recommendation && <section className="stylus-empty" role="status">
-        <span className="stylus-eyebrow">No matching coverage</span>
-        <h3>No fashion matches for {result.intent.music_name} yet.</h3>
-        <p>This search uses articles in Melody Lust’s collection. We don’t have matching coverage for this {result.intent.music_kind} yet.</p>
-        <p>Artist suggestions help you find a name; fashion results need supporting articles.</p>
-        <Button type="button" variant="stylusTool" onClick={() => { inputRef.current?.focus(); inputRef.current?.select(); }}>Try another search <ArrowRight aria-hidden="true" /></Button>
-      </section>}
-      {result.missingDesigner && <p>No designer evidence for {result.intent.designer_name} in the tracker.</p>}
-      {result.music && !result.missingDesigner && result.associations.length === 0 && <p>Articles mentioning {result.music.name}. These sources don’t establish a designer connection.</p>}
-      {looks.length > 1 && <div className="stylus-restyle"><span>Look {look % looks.length + 1} of {looks.length}</span><Button variant="stylusTool" onClick={() => setLook(index => (index + 1) % looks.length)}><Shuffle aria-hidden="true" />Restyle</Button></div>}
-      {current && <AssociationResult key={`${current.designer.id}:${current.music.id}`} result={current} profile={profile} />}
-      {result.music && result.associations.length === 0 && articles[0] && articleItems(articles[0].summary).length > 0 && <ShopProducts designer={null} items={articleItems(articles[0].summary)} from={articles[0].title} title={`Shop the article: ${articles[0].publication}`} />}
-      {result.music && result.associations.length === 0 && <SongPicks music={result.music} designer={null} profile={profile} />}
-      {result.associations.length === 0 && articles.filter(article => !result.associations.some(association => association.sources.some(source => source.id === article.id))).map(article => <article className="stylus-source" key={article.id}>
-        <a href={article.url} target="_blank" rel="noopener noreferrer">{article.title} <ExternalLink aria-hidden="true" /></a>
-        <p>{article.publication} · {article.published_at}</p><p>{article.summary}</p>
-      </article>)}
-      {result.associations.length > 0 && <p className="stylus-evidence-note">Lift measures overlap in the tracker, not taste or causation. Evidence is from the approved article collection.</p>}
+    {seen && <LookResult key={seen.pieces.map(p => p.name + p.detail).join('|')} {...seen} onAgain={() => setPanel(true)} />}
+    {!result && !recommendation && !busy && !seen && starter}
+    {(result || recommendation) && <div className="sd-results">
+      {subject && <DeskHead name={subject.name} />}
+      {subject && <ArtistDesk key={subject.name} subject={subject} looks={recommendation?.looks ?? []} articles={articles} profile={profile} nothing={nothing} />}
+      {result && <div className="sd-record" aria-live="polite">
+        {!subject && nothing}
+        {result.missingDesigner && <p className="sd-note">No designer evidence for {result.intent.designer_name} in the tracker.</p>}
+        {looks.length > 1 && <div className="stylus-restyle"><span>Look {look % looks.length + 1} of {looks.length}</span><Button variant="stylusTool" onClick={() => setLook(index => (index + 1) % looks.length)}><Shuffle aria-hidden="true" />Restyle</Button></div>}
+        {current && <AssociationResult key={`${current.designer.id}:${current.music.id}`} result={current} profile={profile} />}
+        {result.music && result.associations.length === 0 && <SongPicks music={result.music} designer={null} profile={profile} />}
+        {result.associations.length > 0 && <p className="stylus-evidence-note">Lift measures overlap in the tracker, not taste or causation. Evidence is from the approved article collection.</p>}
+      </div>}
+      {/* A name the directory couldn't confirm is still worth looking up: a found article must name them to be listed. */}
+      <ReadingList articles={articles} artist={recommendation?.artist.name ?? (result?.intent.music_kind === 'artist' ? result.intent.music_name : null)} />
+      {result?.music && !result.missingDesigner && result.associations.length === 0 && articles.length > 0 && <p className="sd-note">These articles mention {result.music.name}. They don’t establish a designer connection.</p>}
+      {(recommendation || result?.music) && <SoundReference name={recommendation?.artist.name ?? result?.music?.name ?? ''} artist={!!recommendation || result?.music?.kind === 'artist'} />}
+      {/* Three songs for any artist, unless the editor's song picks above already cover them. */}
+      {recommendation && !recommendSongs({ music: { kind: 'artist', name: recommendation.artist.name }, designer: null, profile }).length && <ArtistSongs key={`songs:${recommendation.artist.name}`} artist={recommendation.artist.name} />}
     </div>}
-    {/* Articles about the artist come first; the editorial outfit follows them. */}
-    {recommendation && !articles.length && <p role="status" className="stylus-status">No approved articles about {recommendation.artist.name} in Melody Lust’s collection yet. The outfit below is an editorial suggestion, not sourced.</p>}
-    {/* Then the live publication search for this artist (unreviewed leads), then the outfit. */}
-    {recommendation && <ScoutedArticles key={recommendation.artist.name} artist={recommendation.artist.name} />}
-    {/* Three songs for any artist, unless the editor's song picks above already cover them. */}
-    {recommendation && !recommendSongs({ music: { kind: 'artist', name: recommendation.artist.name }, designer: null, profile }).length && <ArtistSongs key={`songs:${recommendation.artist.name}`} artist={recommendation.artist.name} />}
-    {recommendation && <AIArtistStyle key={`style:${recommendation.artist.id}`} recommendation={recommendation} articles={articles} profile={profile} />}
   </div>;
 }

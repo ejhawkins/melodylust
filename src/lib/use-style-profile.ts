@@ -3,7 +3,7 @@ import { emptyStyleProfile, STYLE_PROFILE_KEY, styleProfileSchema, type StylePro
 
 /**
  * The reader's style profile, kept on this device only (validated on the way in and out).
- * Shared by the home page's Stylist AI and the Curator Dossier, so both read the same choices.
+ * Shared by the home page's Stylust and the Curator Dossier, so both read the same choices.
  */
 export function useStyleProfile() {
   const [profile, setProfile] = useState<StyleProfile>(emptyStyleProfile);

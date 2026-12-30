@@ -28,6 +28,8 @@ const buttonVariants = cva(
         listenCategory: "rounded-[2px] border border-cover-type/30 bg-transparent text-cover-type hover:border-cover-type aria-pressed:bg-cover-type aria-pressed:text-cover-paper aria-pressed:border-cover-type text-xs uppercase tracking-[0.14em]",
         listenSolid: "rounded-[2px] bg-cover-paper text-cover-type hover:bg-cover-paper/85 text-[13px] tracking-[0.04em]",
         listenOutline: "rounded-[2px] border border-cover-paper/30 bg-transparent text-cover-paper hover:border-cover-paper text-[13px] tracking-[0.04em]",
+        // The soundtrack list's one action (ListenKinetic): lime for sound, in outline, its words in chalk.
+        listenLime: "rounded-none border border-acid-lime bg-transparent text-chalk-white uppercase text-[12px] tracking-[0.12em] hover:bg-acid-lime hover:text-fig-black [&_svg]:text-acid-lime [&_svg]:fill-current hover:[&_svg]:text-fig-black aria-disabled:border-lilac-fog aria-disabled:hover:bg-transparent aria-disabled:hover:text-chalk-white aria-disabled:cursor-default",
         // listenSolid's black twin (Now wearing's second and third calls): black, outlined in white, turning white on hover.
         listenBlack: "rounded-[2px] border border-cover-paper bg-cover-type text-cover-paper hover:bg-cover-paper hover:text-cover-type text-[13px] tracking-[0.04em]",
         listenSave: "rounded-[2px] border border-cover-type/30 bg-transparent text-cover-type hover:border-cover-type aria-pressed:bg-cover-type aria-pressed:text-cover-paper aria-pressed:border-cover-type text-[13px] tracking-[0.04em] shrink-0",
@@ -37,6 +39,7 @@ const buttonVariants = cva(
         // New playlist, under the library's playlists: a dashed block like the library's empty-shelf notes.
         listenNew: "w-full rounded-[2px] border border-dashed border-cover-paper/30 bg-transparent text-cover-paper/80 hover:border-cover-paper hover:text-cover-paper justify-start gap-2 text-[13px] tracking-[0.04em]",
         // The quick-like heart on a feed tile's photo: a white disc that turns black once the item is in Your Library.
+        listenSaveReader: "rounded-[2px] border border-foreground/45 bg-transparent text-foreground hover:border-foreground aria-pressed:bg-foreground aria-pressed:text-background aria-pressed:border-foreground text-[13px] tracking-[0.04em] shrink-0",
         listenHeart: "rounded-full bg-cover-paper/90 text-cover-type shadow-md backdrop-blur hover:bg-cover-paper aria-pressed:bg-cover-type aria-pressed:text-cover-paper",
         // A small control set on the hero's film, Stop / Watch the show: a plum outline that fills on hover.
         listenCaption: "rounded-full border border-hero-type/70 bg-transparent text-hero-type hover:bg-hero-type hover:text-cover-paper uppercase text-[10px] tracking-[0.14em] gap-1.5 [&_svg]:size-3",
@@ -58,6 +61,43 @@ const buttonVariants = cva(
         dossierSolid: "rounded-none bg-foreground text-background hover:bg-[#221A20] uppercase text-[11px] tracking-[0.14em] h-11 px-5",
         broadsheet: "rounded-[2px] bg-press-cyan text-press-paper hover:bg-press-cyan-600 active:bg-press-cyan-700 text-sm leading-[1.2] h-auto px-[18px] py-2.5 [&_svg]:size-3.5 [&_svg]:fill-current",
         dossierTab: "rounded-none bg-transparent text-muted-foreground hover:text-foreground aria-selected:text-foreground border-b-2 border-transparent aria-selected:border-foreground uppercase text-[11px] tracking-[0.16em] h-auto px-0 py-3",
+        // The Editorial Home (/home): chalk paper, fig ink, hairlines. Acid lime only marks live sound and a saved want.
+        edRail: "rounded-full bg-transparent text-fig-black hover:bg-fig-black/5 [&_svg]:size-[18px]",
+        edInk: "eh-press rounded-none bg-fig-black text-chalk-white hover:bg-fig-800 uppercase text-[11px] tracking-[0.08em] px-6",
+        edPlay: "eh-press rounded-full bg-fig-black text-acid-lime shadow-[0_0_0_1px_rgba(250,249,246,0.10)] hover:scale-105 transition-[scale,translate,box-shadow] duration-500 data-[playing=true]:shadow-[0_0_24px_rgba(212,255,50,0.18)] [&_svg]:size-5 [&_svg]:fill-current",
+        edWant: "eh-press rounded-full border border-fig-950/15 bg-transparent text-fig-black hover:border-fig-black aria-pressed:border-acid-muted aria-pressed:bg-acid-lime aria-pressed:text-fig-black aria-pressed:animate-[eh-bounce_420ms_cubic-bezier(0.16,1,0.3,1)]",
+        edWantBar: "eh-press w-full justify-between rounded-none border border-fig-black bg-transparent text-fig-black hover:bg-fig-black hover:text-chalk-white aria-pressed:bg-acid-lime aria-pressed:text-fig-black transition-colors duration-300 [&_svg]:size-5",
+        edLine: "eh-press rounded-none border border-current bg-transparent text-current hover:bg-current/10 [&_svg]:size-5 [&_svg]:stroke-[1.5]",
+        edFeedPlay: "rounded-full border border-fig-950/15 bg-transparent text-fig-black hover:border-fig-black [&_svg]:size-3.5 [&_svg]:fill-current",
+        edBarPlay: "rounded-full border border-fig-black bg-transparent text-fig-black hover:bg-fig-black hover:text-chalk-white [&_svg]:size-4 [&_svg]:fill-current shrink-0",
+        edDockPlay: "rounded-full bg-fig-black text-chalk-white hover:bg-fig-800 [&_svg]:size-4 [&_svg]:fill-current shrink-0",
+        edDockIcon: "rounded-full bg-transparent text-current hover:bg-current/10 [&_svg]:size-4 shrink-0",
+        // Runway Radio's controls: the white dial, Play, and the era switcher.
+        edDial: "rounded-none text-left text-fig-black lg:rounded-full lg:bg-chalk-white",
+        // Stylust's desk: a lime-ringed chip for what's on show, the black search arrow, a plain arrow link, and the full-width Want List button.
+        deskChip: "rounded-full border border-fig-950/20 bg-transparent text-fig-black hover:border-fig-black aria-pressed:border-acid-muted aria-pressed:bg-acid-lime/45 h-9 px-4 text-[13px]",
+        deskGo: "rounded-none bg-fig-black text-chalk-white hover:bg-fig-800 disabled:opacity-100 [&_svg]:size-5 [&_svg]:stroke-[1.5]",
+        deskLink: "rounded-none bg-transparent text-fig-black h-11 p-0 gap-3 text-[13px] hover:underline underline-offset-4 [&_svg]:size-5 [&_svg]:stroke-[1.25]",
+        deskWant: "rounded-none border border-fig-black bg-transparent text-fig-black hover:bg-fig-black hover:text-chalk-white w-full h-11 text-[13px]",
+        edEraPlay: "rounded-none bg-transparent text-fig-black aria-disabled:cursor-not-allowed aria-disabled:text-ink-muted",
+        edEra: "rounded-none bg-transparent text-ink-muted hover:text-fig-black aria-pressed:text-fig-black uppercase",
+        // The shared song page: a chalk disc that turns lime with the sound, and Save / Share in WTF Hammer.
+        edDisc: "rounded-full bg-chalk-white text-fig-black hover:bg-chalk-white [&_svg]:fill-current [&_svg]:stroke-0",
+        edAct: "rounded-none border border-chalk-white/50 bg-transparent text-chalk-white hover:bg-chalk-white/15 aria-pressed:border-acid-lime aria-pressed:bg-acid-lime aria-pressed:text-fig-black",
+        edActSolid: "rounded-none border border-chalk-white bg-chalk-white text-fig-black hover:bg-chalk-white/85",
+        // My Songs (the Studio and its sheets): quiet rectangles in the section's own ink and paper; lime only ticks what is saved.
+        msSolid: "rounded-[2px] bg-(--ms-ink) text-(--ms-paper) hover:bg-(--ms-ink)/85 disabled:bg-(--ms-ink)/20 disabled:text-(--ms-ink)/70 disabled:opacity-100 data-[saved=true]:bg-transparent data-[saved=true]:text-(--ms-ink) data-[saved=true]:cursor-default",
+        msLine: "rounded-[2px] border border-(--ms-ink)/45 bg-transparent text-(--ms-ink) hover:border-(--ms-ink) hover:bg-(--ms-ink)/8",
+        msText: "rounded-none min-h-11 bg-transparent text-(--ms-ink) underline underline-offset-[5px] decoration-(--ms-ink)/45 hover:decoration-(--ms-ink)",
+        msIcon: "rounded-full bg-transparent text-(--ms-ink) hover:bg-(--ms-ink)/10 data-[here=true]:bg-(--ms-live-ground) data-[here=true]:text-(--ms-live) aria-disabled:cursor-default shrink-0 [&_svg]:size-5",
+        msTab: "rounded-none border-b-2 border-transparent bg-transparent text-(--ms-soft) hover:text-(--ms-ink) aria-pressed:border-(--ms-ink) aria-pressed:text-(--ms-ink) text-[15px]",
+        msAdd: "ms-add rounded-none text-(--ms-ink) text-[15px]",
+        // Style Notes: quiet outlines in the section's own ink; lime only marks the view you're in and what you've saved.
+        snPill: "rounded-full border border-(--sn-ink) bg-transparent text-(--sn-ink) hover:bg-(--sn-ink) hover:text-(--sn-paper) min-h-11 px-6 text-[15px]",
+        snTab: "rounded-none bg-transparent text-(--sn-soft) hover:text-(--sn-ink) aria-pressed:text-(--sn-ink) aria-pressed:shadow-[inset_0_-3px_0_var(--sn-mark)] min-h-13 px-0 text-[15px]",
+        snText: "rounded-none bg-transparent text-(--sn-ink) hover:underline underline-offset-4 min-h-11 text-[15px] aria-pressed:[&_svg]:fill-(--sn-mark)",
+        snLine: "rounded-[2px] border border-(--sn-ink)/55 bg-transparent text-(--sn-ink) hover:border-(--sn-ink) hover:bg-(--sn-ink)/5 min-h-12 px-5 text-[15px]",
+        snSolid: "rounded-[2px] border border-(--sn-ink) bg-(--sn-ink) text-(--sn-paper) hover:bg-(--sn-ink)/85 min-h-12 px-5 text-[15px]",
         default: "bg-primary text-primary-foreground shadow hover:bg-primary/90",
         destructive: "bg-destructive text-destructive-foreground shadow-sm hover:bg-destructive/90",
         outline:
@@ -83,6 +123,8 @@ const buttonVariants = cva(
         pill: "h-9 px-3 gap-1.5",
         roundSm: "size-7 p-0",
         roundMd: "size-10 p-0",
+        none: "h-auto p-0",
+        fit: "h-auto",
       },
     },
     defaultVariants: {

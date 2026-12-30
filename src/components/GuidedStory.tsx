@@ -35,8 +35,8 @@ const ctas = [
 const faqs = [
   { q: "Is Melody Lust affiliated with these brands?", a: "No. It's an independent journal meant for inspiration only." },
   { q: "Where do the connections come from?", a: "Documented links carry public sources. Anything based only on shared genres is labelled “Suggested discovery”." },
-  { q: "Do I need an account?", a: "Only to post Styling Notes. Browsing, searching and your Want List work without one." },
-  { q: "Who reviews Styling Notes?", a: "Every note waits for a moderator before it appears publicly." },
+  { q: "Do I need an account?", a: "Only to post Style Notes. Browsing, searching and your Want List work without one." },
+  { q: "Who reviews Style Notes?", a: "Every note waits for a moderator before it appears publicly." },
 ];
 
 const reduced = () => typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -144,7 +144,7 @@ export function GuidedStory() {
               <span>{note.kicker}</span>
               <blockquote>“{note.quote}”</blockquote>
               <figcaption>— {note.by}{note.song && <span className="gs-note-song">On repeat: {note.song}</span>}</figcaption>
-              {note.fromReaders && <a href="#styling-notes" className="gs-note-link">Read more Styling Notes</a>}
+              {note.fromReaders && <a href="#styling-notes" className="gs-note-link">Read more Style Notes</a>}
             </div>
           </figure>
         : <img key={f.title} src={f.image} alt="" data-active={i === feature} loading="lazy" />)}</div>
