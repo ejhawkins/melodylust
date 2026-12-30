@@ -146,7 +146,6 @@ export function ActLeadStory({ onRead }: { onRead: (s: Story) => void }) {
         <div><dt>The record</dt><dd>“{lead.title}” — {lead.artist}</dd></div>
         <div><dt>Soundscape</dt><dd>{lead.house} · {lead.show}</dd></div>
         <div><dt>Genre</dt><dd>{leadStory.genre}</dd></div>
-        <div><dt>Words</dt><dd>[Byline]</dd></div>
         <div><dt>Filed</dt><dd>{leadStory.date}</dd></div>
       </dl>
       <div className="eh-lead-actions">
