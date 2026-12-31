@@ -15,8 +15,8 @@ const buttonVariants = cva(
         stylus: "rounded-none bg-stylus-ink text-stylus-paper hover:bg-stylus-accent hover:text-stylus-ink",
         stylusTool: "rounded-none bg-transparent text-stylus-paper hover:bg-stylus-paper/10 border border-stylus-paper/30",
         player: "rounded-none bg-transparent p-0 text-stylus-paper hover:opacity-70 focus-visible:ring-2 focus-visible:ring-stylus-paper",
-        playerPlay: "rounded-full border-[1.5px] border-stylus-paper bg-transparent p-0 text-stylus-paper hover:bg-stylus-paper/10 focus-visible:ring-2 focus-visible:ring-stylus-paper focus-visible:ring-offset-4 focus-visible:ring-offset-stylus-ink",
-        tunerStation: "rounded-none bg-transparent text-stylus-paper hover:bg-stylus-paper/10 aria-pressed:bg-stylus-paper aria-pressed:text-stylus-ink focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-stylus-accent",
+        playerPlay: "rounded-full border-[1.5px] border-stylus-paper bg-stylus-paper p-0 text-stylus-ink hover:bg-stylus-paper hover:opacity-80 focus-visible:ring-2 focus-visible:ring-stylus-paper focus-visible:ring-offset-4 focus-visible:ring-offset-stylus-ink",
+        tunerStation: "rounded-none bg-transparent text-stylus-paper hover:bg-stylus-paper/10 aria-pressed:bg-stylus-paper aria-pressed:text-stylus-ink focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-stylus-accent aria-pressed:focus-visible:ring-acid-lime",
         coverNav: "rounded-none bg-transparent text-cover-type hover:text-cover-type/70 uppercase text-[11px]",
         searchGo: "rounded-full border border-foreground bg-transparent text-foreground hover:bg-foreground hover:text-background shrink-0 mb-3 [&_svg]:size-5",
         // The listening room (/listen): white on the black panels, black on the white feed.

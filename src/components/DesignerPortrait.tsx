@@ -33,21 +33,21 @@ export function DesignerPortrait({ designers, house, genre, className }: { desig
       </button>
     </div>
     <div id={caption} className="invisible absolute right-0 top-full z-20 w-60 pt-3 opacity-0 transition-opacity duration-200 group-hover:visible group-hover:opacity-100 group-has-[:focus-visible]:visible group-has-[:focus-visible]:opacity-100 group-data-[open=true]:visible group-data-[open=true]:opacity-100 xl:left-1/2 xl:right-auto xl:-translate-x-1/2">
-      <div className="border border-stylus-paper/70 bg-stylus-ink p-3">
-        <p className="text-[10px] font-medium uppercase tracking-[0.16em] text-stylus-paper/70">{role} · {house}</p>
+      <div className="border border-stylus-paper/20 bg-stylus-ink p-3">
+        <p className="text-[10px] font-medium uppercase tracking-[0.16em] text-ink-muted">{role} · {house}</p>
         <ul className="m-0 mt-1.5 list-none p-0">
           {designers.map(designer => <li key={designer.name}>
-            <a href={designer.wikipedia} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-8 items-center gap-1 text-base font-semibold tracking-[-0.005em] font-stretch-115% hover:text-white">
+            <a href={designer.wikipedia} target="_blank" rel="noopener noreferrer" className="rs-type inline-flex min-h-8 items-center gap-1 text-[22px] hover:opacity-70">
               {designer.name}<ArrowUpRight className="size-4" aria-hidden="true" /><span className="sr-only"> on Wikipedia</span>
             </a>
           </li>)}
         </ul>
-        <p className="mt-1.5 text-[10px] leading-snug text-stylus-paper/70">
+        <p className="mt-1.5 text-[10px] leading-snug text-ink-muted">
           {photographed.flatMap(({ name, photo }) => {
             const credit = [photo.credit, photo.licence].filter(Boolean).join(', ');
             return credit ? [{ name, credit, source: photo.source }] : [];
           }).map(({ name, credit, source }, k) => <span key={name}>{k > 0 && ' · '}Photo{designers.length > 1 && ` (${name.split(' ')[0]})`}: {source
-            ? <a href={source} target="_blank" rel="noopener noreferrer" className="underline underline-offset-2 hover:text-white">{credit}</a>
+            ? <a href={source} target="_blank" rel="noopener noreferrer" className="underline underline-offset-2 hover:opacity-70">{credit}</a>
             : credit}</span>)}
         </p>
       </div>

@@ -211,6 +211,18 @@ function Board({ kind, items, sample }: { kind: WishItem["kind"]; items: WantIte
     return () => watch.disconnect();
   }, []);
   useEffect(() => () => clearTimeout(leave.current), []);
+  // A link straight to this list (Runway Songs has one) arrives before the saved items do, and they push it down the page. So
+  // it is brought back into view as the page settles, until the reader scrolls or a moment has passed.
+  useEffect(() => {
+    const el = root.current;
+    if (!el || window.location.hash !== `#${el.id}` || typeof ResizeObserver === "undefined") return;
+    const watch = new ResizeObserver(() => el.scrollIntoView({ block: "start" }));
+    const stop = () => { watch.disconnect(); clearTimeout(end); for (const type of ["wheel", "touchstart", "pointerdown", "keydown"]) window.removeEventListener(type, stop); };
+    const end = setTimeout(stop, 2500);
+    watch.observe(document.body);
+    for (const type of ["wheel", "touchstart", "pointerdown", "keydown"]) window.addEventListener(type, stop, { passive: true });
+    return stop;
+  }, []);
 
   // Every line is set to the full width once, then only moved and stretched.
   useIsoLayoutEffect(() => {
@@ -281,7 +293,7 @@ function Board({ kind, items, sample }: { kind: WishItem["kind"]; items: WantIte
     }, calm() ? 0 : 360);
   };
 
-  return <section className="wp" ref={root} data-kind={kind} data-held={held || !live} aria-labelledby={headingId} onPointerDown={() => { touched.current = true; }}>
+  return <section className="wp" id={`want-${kind}s`} ref={root} data-kind={kind} data-held={held || !live} aria-labelledby={headingId} onPointerDown={() => { touched.current = true; }}>
     {kind === "song" ? <h2 id={headingId} className="sr-only">Play List</h2> : <header className="wp-mast">
       <h2 id={headingId} aria-label={`${copy.first} List`}><span>{copy.first}</span> <span style={{ transform: `scaleY(${Math.min(1.24, 1 + saved.length * .03)})` }}>List</span></h2>
       <p><b>{nn(saved.length)}</b> {saved.length === 1 ? copy.one : copy.many}</p>
