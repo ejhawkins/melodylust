@@ -4,6 +4,7 @@ import { ChevronRight, ShoppingBag, X } from "lucide-react";
 import amber from "@/assets/shades-amber.webp";
 import black from "@/assets/shades-black.webp";
 import tortoise from "@/assets/shades-tortoise.webp";
+import { ProductPoster } from "@/components/ProductPoster";
 import { Button } from "@/components/ui/button";
 import { findWish } from "@/lib/listening-room";
 import { cn } from "@/lib/utils";
@@ -16,7 +17,7 @@ export type FeaturedProduct = {
   collection: string;
   price: string;
   sizes: readonly string[];
-  /** One photo per colour; swatch is a Tailwind colour class backed by a token in src/styles.css. */
+  /** One photo per colour, kept for the Want List (the card itself shows none); swatch is a Tailwind colour class backed by a token in src/styles.css. */
   colors: readonly { name: string; image: string; alt: string; swatch: string; /** A hex colour, for pieces from Contentful, which carry no class. */ swatchColor?: string }[];
 };
 
@@ -59,7 +60,7 @@ export const MAX_SESSION_PRODUCTS = 10;
 const REMINDER_AFTER_MS = 60 * 60 * 1000; // an hour
 
 /** A featured-product card, the gilded-verdant-harmony hero card brought into the listening room (shown over its hero on
- *  phones). It appears five seconds after mobile song playback is requested; a swatch swaps the photo, S / M / L picks a size,
+ *  phones). It appears five seconds after mobile song playback is requested; each piece is set in type, a swatch changes the colour it names, S / M / L picks a size,
  *  Wishlist saves the piece to the Want List and the heart saves it to Favourites and the Want List together. Closing it keeps it away for an hour behind a gold bag button; after
  *  that it comes back on its own as a reminder. The hidden time is stored per product, so each card keeps its own. */
 export function ListenProductCard({ active, products = sessionProducts, songKey }: { active: boolean; products?: readonly FeaturedProduct[]; songKey?: string }) {
@@ -138,9 +139,9 @@ export function ListenProductCard({ active, products = sessionProducts, songKey 
         <X aria-hidden="true" />
       </Button>
       <div className="ls-product-card">
-        {/* The photo, with nothing over it */}
-        <div className="ls-product-photo">
-          <img key={color.name} src={color.image} alt={color.alt} width={1000} height={1334} />
+        {/* The piece in type, never a photo. A new piece or colour is a new poster, so it makes its entrance again. */}
+        <div className="ls-product-poster">
+          <ProductPoster key={`${product.id} ${color.name}`} name={product.name} color={color.name} no={index} />
         </div>
 
         {/* The plate below: what it is, the choices and the actions */}
@@ -148,7 +149,7 @@ export function ListenProductCard({ active, products = sessionProducts, songKey 
           <div className="ls-product-head">
             <div className="min-w-0">
               <p className="ls-product-kicker">{reminder ? `Reminder · ${product.kicker}` : product.kicker}</p>
-              <h2 className="ls-product-name">{product.name}</h2>
+              <h2 className="sr-only">{product.name}</h2>{/* the poster above says it in type */}
               <p className="ls-product-meta">{product.collection} · {color.name}</p>
             </div>
             <span className="ls-product-price">{product.price}</span>

@@ -2566,8 +2566,7 @@ main .iconic-card.fu .iconic-caption, main .iconic-card.fu .iconic-listen { opac
 .ls-product { position: absolute; z-index: 4; top: 0; left: 50%; translate: -50% 0; animation: product-reveal 600ms cubic-bezier(.16,1,.3,1) both; }
 .ls-product-close { position: absolute; z-index: 1; top: -8px; right: -8px; }
 .ls-product-card { display: flex; flex-direction: column; width: 15.5rem; height: 26rem; overflow: hidden; border: 1px solid color-mix(in oklab, var(--product-ink) 20%, transparent); border-radius: 1.5rem; background: var(--product-paper); color: var(--product-ink); box-shadow: 0 25px 50px -12px oklch(0 0 0 / .25); }
-.ls-product-photo { position: relative; flex: 1; min-height: 0; overflow: hidden; background: var(--product-paper); }
-.ls-product-photo img { width: 100%; height: 100%; object-fit: contain; mix-blend-mode: multiply; filter: brightness(1.04); animation: product-reveal 420ms cubic-bezier(.16,1,.3,1); }
+.ls-product-poster { position: relative; flex: 1; min-height: 0; overflow: hidden; }
 .ls-product-plate { flex-shrink: 0; padding: 12px; }
 .ls-product-head, .ls-product-pick, .ls-product-actions { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; }
 .ls-product-head { align-items: start; }
@@ -2576,10 +2575,33 @@ main .iconic-card.fu .iconic-caption, main .iconic-card.fu .iconic-listen { opac
 .ls-product-group { display: flex; align-items: center; gap: 6px; min-width: 0; }
 .ls-product-group + .ls-product-group { gap: 4px; }
 .ls-product-kicker { margin: 0; font-family: var(--font-isidora); font-weight: 500; font-size: 8px; letter-spacing: .14em; text-transform: uppercase; color: color-mix(in oklab, var(--product-ink) 55%, transparent); }
-.ls-product-name { margin: 2px 0 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-family: var(--font-didot); font-weight: 400; font-size: 18px; line-height: 1.25; }
 .ls-product-meta { margin: 2px 0 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-family: var(--font-isidora); font-weight: 500; font-size: 10px; color: color-mix(in oklab, var(--product-ink) 65%, transparent); }
 .ls-product-price { flex-shrink: 0; padding: 4px 10px; border: 1px solid color-mix(in oklab, var(--product-ink) 15%, transparent); border-radius: 999px; background: oklch(1 0 0); font-family: var(--font-isidora); font-weight: 500; font-size: 12px; }
 .ls-product-bag { position: absolute; z-index: 4; right: 48px; bottom: 12px; }
+/* The piece set in type: /home's formula cards (.eh-kin) cut to the pop-up's short, wide space. It moves once, then rests. */
+/* The room sets WTF Hammer's roles in Juana; these posters keep the real faces, like the /home cards they follow. */
+.ls .ls-poster, .ls-poster { --font-hammer: "WTF Hammer Compressed", "Archivo", "Helvetica Neue", Arial, sans-serif; --font-hammer-xxx: "WTF Hammer XXX Compressed", "WTF Hammer Compressed", "Archivo", "Helvetica Neue", Arial, sans-serif; }
+.ls-poster { container-type: size; display: grid; grid-template: auto minmax(0, 1fr) / minmax(0, 1fr); gap: 14px; padding: 16px 14px 14px; }
+.ls-poster-line { display: flex !important; width: max-content; max-width: calc(100% - 44px); font-size: clamp(20px, 8.5cqi, 30px); } /* clear of the close button */
+.ls-poster .ls-poster-line > span { display: flex; align-items: baseline; gap: .3em; min-width: 0; padding-right: .5em; }
+.ls-poster .ls-poster-line [data-face="serif"] { flex: none; padding-block: .14em; margin-block: -.14em; font-style: italic; text-transform: none; }
+.ls-poster .ls-poster-line [data-face="hammer"] { min-width: 0; }
+.ls-poster[data-move="hold"] .ls-poster-line { width: auto; margin: -.2em 30px -.2em -14px; padding: .2em 0 .2em 14px; max-width: none; overflow: hidden; -webkit-mask: linear-gradient(90deg, #000 86%, transparent); mask: linear-gradient(90deg, #000 86%, transparent); } /* runs off the left edge, fades before the close button */
+.ls-poster[data-move="hold"] .ls-poster-line > span { flex: none; }
+.ls-poster-box { position: relative; min-width: 0; }
+.ls-poster .ls-poster-box > [data-face] { position: absolute; top: auto; left: 0; bottom: 0; width: max-content; margin-bottom: -.1em; padding-top: .1em; font-size: var(--size, 20cqi); line-height: .7; transform: scaleY(var(--stretch, 1)); transform-origin: 0 calc(100% - .1em); }
+.ls-poster[data-move="swap"] .ls-poster-box > :not(:last-child) { opacity: 0; }
+.ls-poster[data-move="echo"] .ls-poster-box > * { color: color-mix(in srgb, var(--ink) calc(100% - var(--i) * 26%), var(--ground)); translate: 0 calc(var(--i) * -1 * var(--step, 5cqh)); }
+@media (prefers-reduced-motion: no-preference) {
+  .ls-poster[data-move="hold"] .ls-poster-line > span { animation: ls-poster-run 4.5s cubic-bezier(.16, 1, .3, 1) both; }
+  .ls-poster[data-move="swap"] .ls-poster-box > :not(:last-child) { animation: ls-poster-flash .5s step-end calc(var(--i) * .5s) both; }
+  .ls-poster[data-move="swap"] .ls-poster-box > :last-child { animation: ls-poster-land .7s cubic-bezier(.16, 1, .3, 1) 1s both; }
+  .ls-poster[data-move="echo"] .ls-poster-box > * { animation: ls-poster-echo 1.4s cubic-bezier(.65, 0, .35, 1) .3s both; }
+}
+@keyframes ls-poster-run { from { translate: -200% 0; } } /* two whole copies, so it stops with one in full view */
+@keyframes ls-poster-flash { from { opacity: 1; } to { opacity: 0; } }
+@keyframes ls-poster-land { from { opacity: 0; scale: 1 .35; } 20% { opacity: 1; } }
+@keyframes ls-poster-echo { from { translate: 0 0; } }
 @keyframes product-reveal { from { opacity: .72; transform: scale(1.045); } to { opacity: 1; transform: scale(1); } }
 /* clip, not hidden: hidden would make the hero a scroll container and pin the cover's parallax timeline to it. */
 .ls-hero { position: relative; margin: 24px 24px 0; background: var(--ls-ink); color: var(--ls-paper); border-radius: 2px; overflow: clip; }
@@ -2949,14 +2971,12 @@ main .iconic-card.fu .iconic-caption, main .iconic-card.fu .iconic-listen { opac
   .ls-player[data-expanded="true"] .ls-sheet-shop { position: absolute; z-index: 2; top: calc(max(12px, env(safe-area-inset-top)) + 52px); left: 32px; right: 32px; }
   .ls-player[data-expanded="true"] .ls-sheet-shop .ls-product { margin: 0; }
   .ls-player[data-expanded="true"] .ls-sheet-shop .ls-product-card { width: 100%; height: auto; }
-  .ls-player[data-expanded="true"] .ls-sheet-shop .ls-product-photo { flex: none; height: clamp(160px, min(30dvh, 100vw - 160px), 340px); } /* as tall as the cover allows: the card ends just above the song title (the cover is the screen's width less 40px, square) */
-  .ls-player[data-expanded="true"] .ls-sheet-shop .ls-product-photo { padding-top: 16px; } /* breathing room above the photo, inside the same height so the card stays clear of the title */
-  .ls-player[data-expanded="true"] .ls-sheet-shop .ls-product-card:has(.ls-product-pick) .ls-product-photo { height: clamp(160px, min(30dvh, 100vw - 205px), 320px); } /* a row of colours and sizes takes some of that room */
+  .ls-player[data-expanded="true"] .ls-sheet-shop .ls-product-poster { flex: none; height: clamp(180px, min(33dvh, 100vw - 138px), 360px); } /* as tall as the cover allows: the card ends just above the song title (the cover is the screen's width less 40px, square) */
+  .ls-player[data-expanded="true"] .ls-sheet-shop .ls-product-card:has(.ls-product-pick) .ls-product-poster { height: clamp(140px, min(33dvh, 100vw - 208px), 340px); } /* a row of colours and sizes takes some of that room */
   .ls-player[data-expanded="true"] .ls-sheet-shop .ls-product-bag { position: absolute; top: 8px; right: -12px; }
 }
 /* The shop's controls and labels use Isidora. */
 .ls-product, .ls-product button, .ls-product-bag { font-family: var(--font-isidora); }
-.ls-product .ls-product-name { font-family: var(--font-headline); font-weight: 400; text-transform: uppercase; letter-spacing: -0.03em; white-space: normal; overflow: visible; text-overflow: clip; overflow-wrap: anywhere; text-wrap: balance; font-size: clamp(15px, 4.4vw, 18px); line-height: 1.1; } /* the piece's name in Bodoni Moda, the editorial headline face */
 .ls-product-actions button[aria-label$="wishlist"] { font-family: var(--font-hammer); font-size: 18px; font-weight: 400; letter-spacing: 0.02em; line-height: 1; } /* Wishlist set in WTF Hammer, the poster face */
 .ls-product .ls-hanger-body { transition: fill .2s ease; }
 .ls-product .is-saved .ls-hanger-body { fill: currentColor; } /* saved, the hanger fills in */
