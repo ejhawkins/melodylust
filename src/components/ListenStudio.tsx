@@ -3,6 +3,7 @@
 import { useEffect, useId, useMemo, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { toast } from "sonner";
 import { ArrowLeft, ArrowUpRight, Disc3, Download, Link2, Loader2, MoreHorizontal, Pause, Play, Plus } from "lucide-react";
+import logo from "@/assets/melody-lust-logo.png";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
@@ -290,8 +291,9 @@ export async function drawCard(t: StudioTrack, link: string, extra?: ShareExtra 
     g.fillStyle = lilac; g.font = "500 28px Isidora, sans-serif"; g.fillText(fitText(g, extra.sub, tw), tx, by + 165 + lines.length * 68 - 8);
   }
   g.fillStyle = lilac; g.font = "500 30px Isidora, sans-serif"; g.fillText(`Listen: ${link.replace(/^https?:\/\//, "").slice(0, 48)}`, 140, 1640);
-  g.fillStyle = lime; g.beginPath(); g.roundRect(140, 1700, 360, 80, 40); g.fill();
-  g.fillStyle = fig; g.font = "500 34px Isidora, sans-serif"; g.fillText("♪ MELODYLUST", 180, 1752);
+  const mark = await loadImg(logo);
+  if (mark) g.drawImage(mark, 140, 1675, 130 * mark.naturalWidth / mark.naturalHeight, 130);
+  else { g.fillStyle = chalk; g.font = "500 34px Isidora, sans-serif"; g.fillText("MELODYLUST", 140, 1752); }
   return new Promise(r => { try { c.toBlob(b => r(b), "image/png"); } catch { r(null); } });
 }
 
@@ -327,7 +329,7 @@ function ShareCard({ track, onClose }: { track: StudioTrack | null; onClose: () 
             {extra.image && <img src={extra.image} alt="" className="size-16 shrink-0 rounded-xl object-cover" />}
             <div className="min-w-0"><p className="ls-share-extra-label">{extra.label}</p><p className="ls-share-extra-title line-clamp-2">{extra.title}</p><p className="truncate text-xs text-muted-foreground">{extra.sub}</p></div>
           </div>}
-          <span className="mt-3 inline-block rounded-full bg-primary px-3 py-1 text-xs text-primary-foreground">♪ Melodylust</span>
+          <img src={logo} alt="Melodylust" className="mt-3 h-12 w-auto" width={448} height={209} />
         </div>
         <div className="grid grid-cols-2 gap-2">
           <Button variant="secondary" onClick={() => { void navigator.clipboard?.writeText(link).then(() => toast("Link copied"), () => toast("Couldn't copy the link")); }}><Link2 className="size-4" />Copy link</Button>
