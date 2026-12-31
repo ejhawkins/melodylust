@@ -5274,6 +5274,8 @@ body:has(.eh) .eh-quiz :focus-visible { outline: 2px solid var(--color-fig-black
 .wp-square[data-tone="3"] .wp-sq { background: #6E5B6C; }
 .wp-set { flex: 1; min-height: 0; } .wp-set > div { transform-origin: 0 0; text-transform: uppercase; }
 .wp-word { display: block; width: max-content; line-height: .81; } .wp-word span { display: inline-block; transform-origin: 50% .74em; }
+.wp-sq .wp-show { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0 12px; min-height: 0; margin-bottom: -2%; padding-bottom: 3%; border-bottom: 1px solid color-mix(in oklab, currentColor 35%, transparent); overflow: visible; }
+.wp-show b { font-family: var(--font-juana); font-weight: 300; font-size: 1.75em; line-height: 1.1; letter-spacing: -.02em; }
 .wp-sq p { margin: 0; min-height: 2.9em; font-size: clamp(13px, 1.25vw, 16px); line-height: 1.45; text-wrap: pretty; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; }
 .wp-arrows { position: absolute; inset: calc(50% - 26px) var(--eh-pad) auto; display: flex; justify-content: space-between; pointer-events: none; }
 .wp-arrow.wp-arrow { pointer-events: auto; width: 52px; height: 52px; padding: 0; background: var(--color-chalk-white); color: var(--color-ink-mark); }

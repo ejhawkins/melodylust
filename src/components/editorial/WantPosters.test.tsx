@@ -55,6 +55,13 @@ describe("Want List and Play List posters", () => {
     expect(within(screen.getByRole("list", { name: "Your pieces, one square each" })).getByText("Size 8, belted")).toBeInTheDocument();
   });
 
+  it("names the designer, season and year on a runway look's square", () => {
+    save("piece", "Balloon sleeves", { from: "Loewe Spring/Summer 2021" });
+    save("piece", "Wool coat");
+    const squares = within(screen.getByRole("list", { name: "Your pieces, one square each" })).getAllByRole("listitem");
+    expect(squares.map(square => square.querySelector(".wp-show")?.textContent ?? null)).toEqual([null, "Loewe Spring/Summer 2021"]);
+  });
+
   it("takes only the standing piece off, and keeps the rest", async () => {
     save("piece", "Wool coat"); save("piece", "Red shoe"); save("song", "Work Bitch");
     fireEvent.click(within(board("Want List")).getByRole("button", { name: "Wool coat" }));

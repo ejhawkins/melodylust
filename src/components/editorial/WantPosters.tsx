@@ -146,6 +146,7 @@ function Squares({ lines, on, onPick }: { lines: PosterLine[]; on: number; onPic
             <div className="wp-set" aria-hidden="true"><div>{words.map((word, w) => <span key={w} className="wp-word" data-face={w === last ? "bold" : "light"}>
               {[...word].map((ch, c) => <span key={c} data-ball={!/o/i.test(word) || /o/i.test(ch) || undefined} style={at(c)}>{ch}</span>)}
             </span>)}</div></div>
+            {line.show && <p className="wp-show"><b>{line.show.house}</b> <span>{line.show.when}</span></p>}
             <p>{line.about}</p>
           </div>
         </li>;

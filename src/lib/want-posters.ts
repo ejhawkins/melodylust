@@ -5,7 +5,7 @@ import type { WishItem } from "./wishlist";
 export type PosterMove = "stripe" | "bounce" | "swing" | "hem";
 export type PosterLine = {
   id: string; name: string; title: string; from: string; detail: string; note: string; link: string;
-  about: string; move: PosterMove; tone: number; sample: boolean;
+  about: string; show: { house: string; when: string } | null; move: PosterMove; tone: number; sample: boolean;
 };
 
 const MAX = 24;
@@ -61,14 +61,22 @@ const KINDS: [RegExp, PosterMove][] = [
 /** Each product moves the way it would: shoes bounce, bags swing, hems rise, jackets ripple. */
 export const pieceMove = (title: string, index: number): PosterMove => KINDS.find(([noun]) => noun.test(title))?.[1] ?? MOVES[index % MOVES.length]!;
 
+/** "Loewe Spring/Summer 2021" as the house and its season and year; null when a piece wasn't saved from a show. */
+export function showOf(from = "") {
+  const found = /^(.+?)[\s·,–—-]+((?:pre-)?(?:spring|summer|fall|autumn|winter|resort|cruise|couture)\b.*\b\d{4})$/i.exec(tidy(from));
+  return found ? { house: found[1]!, when: found[2]! } : null;
+}
+
 /** One kind of saved item as poster lines, latest first. A square keeps its ground when something newer is added. */
 export function posterLines(items: readonly WishItem[], kind: WishItem["kind"]): PosterLine[] {
   return items.filter(item => item.kind === kind).map((item, i) => {
     const pick = kind === "piece" ? PICKS[item.name] : undefined;
     const title = kind === "piece" ? pieceTitle(item.name) : songTitle(item.name);
+    // A runway look's description opens with its own name, which already stands above it.
+    const detail = item.detail.startsWith(`${item.name}. `) ? item.detail.slice(item.name.length + 2) : item.detail;
     return {
-      id: item.id, name: item.name, title, from: item.from ?? "Added by you", detail: item.detail, note: item.note, link: item.link,
-      about: item.note || pick?.about || item.detail || "Added by you. Your note will show here.",
+      id: item.id, name: item.name, title, from: item.from ?? "Added by you", detail, note: item.note, link: item.link,
+      about: item.note || pick?.about || detail || "Added by you. Your note will show here.", show: kind === "piece" ? showOf(item.from) : null,
       move: pick?.move ?? pieceMove(title, i), tone: i % 4, sample: false,
     };
   }).reverse();
