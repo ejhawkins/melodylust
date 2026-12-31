@@ -5,7 +5,7 @@ import { genreBeatSeconds, type Designer } from '@/lib/runway-songs';
 import { cn } from '@/lib/utils';
 
 // Industrial stamps out of a square like a press, Electro-pulse thumps on the kick, Post-punk twitches through torn
-// shapes, and Spatial drifts out of a soft blob with a ring circling it.
+// shapes, and Spatial drifts out of a soft blob. A thin line circles every one.
 const MOTIONS: Record<CategoryId, string> = { A: 'stamp', B: 'pulse', C: 'twitch', D: 'drift' };
 
 /**
