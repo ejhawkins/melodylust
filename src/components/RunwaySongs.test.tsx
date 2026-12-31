@@ -23,6 +23,7 @@ describe('Runway Songs player', () => {
     expect(screen.getByText('NOW PLAYING / 01')).toBeInTheDocument();
     expect(useSpotifyEmbed).toHaveBeenLastCalledWith('spotify:track:4XAvUh7v5cy7I5YIewJCCR', expect.any(Function));
     expect(screen.getByRole('link', { current: 'page' })).toHaveTextContent('Runway Songs');
+    expect(screen.getByRole('link', { name: 'Melodylust, back to the home page' })).toHaveAttribute('href', '/home');
   });
 
   it('moves through the queue and hands the new track to Spotify', () => {

@@ -1,4 +1,5 @@
 import type { CSSProperties, ReactNode } from 'react';
+import { ArrowLeft } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
 export type SpineSection = 'runway-songs' | 'radio';
@@ -16,12 +17,15 @@ const COLUMNS: Record<SpineSection, string> = {
 };
 
 /**
- * The listening room: a sheet of /home's paper, ruled in hairlines, with the wordmark on top. On desktop it is a fixed grid
+ * The listening room: a sheet of /home's paper, ruled in hairlines, with the site's logo as the way home and the wordmark on top. On desktop it is a fixed grid
  * that pages place their cells into; below it every cell stacks, with a way to Runway Songs along the foot.
  */
 export function SpinePage({ active, children }: { active: SpineSection; children: ReactNode }) {
-  return <div className="spine-page min-h-dvh bg-stylus-ground px-3 pb-3 pt-10 font-grotesk text-stylus-paper xl:grid xl:place-items-center xl:py-[84px]">
-    <main className={cn('relative mx-auto flex min-h-[calc(100dvh-52px)] max-w-[480px] flex-col bg-stylus-ink xl:mx-0 xl:grid xl:h-[956px] xl:min-h-0 xl:w-full xl:max-w-[1256px] xl:grid-rows-[168px_138px_130px_minmax(0,1fr)]', COLUMNS[active])}>
+  return <div className="spine-page min-h-dvh bg-stylus-ground px-3 pb-3 pt-2 font-grotesk text-stylus-paper xl:pb-[84px] xl:pt-5">
+    <header className="mx-auto mb-3 flex max-w-[480px] xl:mb-[72px] xl:max-w-[1256px]">
+      <a href="/home" className="spine-home" aria-label="Melodylust, back to the home page"><ArrowLeft strokeWidth={1.4} aria-hidden="true" /><span>MELODYLUST</span></a>
+    </header>
+    <main className={cn('relative mx-auto flex min-h-[calc(100dvh-76px)] max-w-[480px] flex-col bg-stylus-ink xl:grid xl:h-[956px] xl:min-h-0 xl:w-full xl:max-w-[1256px] xl:grid-rows-[168px_138px_130px_minmax(0,1fr)]', COLUMNS[active])}>
       <div className={cn('flex h-24 shrink-0 items-center justify-center border-b xl:col-[1/-1] xl:row-[1] xl:h-auto', rule)}>
         <Wordmark linked={active !== 'runway-songs'} />
       </div>

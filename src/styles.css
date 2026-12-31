@@ -6275,7 +6275,15 @@ body:has(.sn-dialog) :is(.eh-dock, .eh-ticker) { z-index: 40; }
 .spine-page {
   --font-juana: "Juana", "Bodoni Moda", "Didot", serif; font-family: var(--font-isidora);
   --panel: min(480px, 100vw - 24px);
+  overflow-x: clip; /* the corners of the portrait's turning line reach past a phone's edge */
 }
+/* The way back to /home: its header's logo, at its header's sizes. */
+.spine-home { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; color: var(--color-ink-mark); text-decoration: none; }
+.spine-home > span { padding-top: .13em; font: 400 42px/.9 var(--font-hammer-xxx); letter-spacing: 0; white-space: nowrap; }
+.spine-home svg { inline-size: 22px; block-size: 22px; transition: translate .3s cubic-bezier(.2, .7, .2, 1); }
+.spine-home:focus-visible { outline: 2px solid var(--color-ink-mark); outline-offset: 4px; }
+@media (hover: hover) { .spine-home:hover svg { translate: -4px 0; } }
+@media (min-width: 80rem) { .spine-home > span { font-size: 50px; } }
 .spine-page :is(.rs-type, .spine-word, .spine-label) { font-family: var(--font-juana); font-weight: 300; letter-spacing: -.03em; font-size-adjust: cap-height .728; }
 .spine-page .rs-season { font-size: min(52px, (var(--panel) - 28px) / (var(--n) * .56)); }
 .spine-page .rs-house { font-size: min(40px, (var(--panel) - 148px) / (var(--n) * .68), 108px / (var(--w) * .94)); }
