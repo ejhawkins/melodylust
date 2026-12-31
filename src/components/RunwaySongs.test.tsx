@@ -8,6 +8,8 @@ const playback = { paused: true, positionMs: 0, durationMs: 0, stalled: false, f
 const useSpotifyEmbed = vi.fn((_uri: string | null, _onEnded: () => void) => ({ host: { current: null }, playback, toggle, restart, seek }));
 vi.mock('@/lib/spotify-embed', () => ({ useSpotifyEmbed: (uri: string | null, onEnded: () => void) => useSpotifyEmbed(uri, onEnded) }));
 const { RunwaySongs } = await import('./RunwaySongs');
+const { readWishes } = await import('@/lib/wishlist');
+const { saveSong } = await import('@/lib/studio');
 
 describe('Runway Songs player', () => {
   beforeEach(() => { window.localStorage.clear(); toggle.mockClear(); useSpotifyEmbed.mockClear(); });
@@ -21,6 +23,7 @@ describe('Runway Songs player', () => {
     expect(screen.getByText('NOW PLAYING / 01')).toBeInTheDocument();
     expect(useSpotifyEmbed).toHaveBeenLastCalledWith('spotify:track:4XAvUh7v5cy7I5YIewJCCR', expect.any(Function));
     expect(screen.getByRole('link', { current: 'page' })).toHaveTextContent('Runway Songs');
+    expect(screen.getByRole('link', { name: 'Melodylust, back to the home page' })).toHaveAttribute('href', '/home');
   });
 
   it('moves through the queue and hands the new track to Spotify', () => {
@@ -34,15 +37,62 @@ describe('Runway Songs player', () => {
     expect(screen.getByRole('heading', { level: 4 })).toHaveTextContent('Love in E Minor');
   });
 
-  it('plays through the embed and saves the track on this device', () => {
-    const { unmount } = render(<RunwaySongs />);
+  it('plays through the embed', () => {
+    render(<RunwaySongs />);
     fireEvent.click(screen.getByRole('button', { name: 'Play' }));
     expect(toggle).toHaveBeenCalledOnce();
-    fireEvent.click(screen.getByRole('button', { name: 'Save track' }));
-    expect(screen.getByRole('button', { name: 'Remove from saved' })).toHaveAttribute('aria-pressed', 'true');
+  });
+
+  const add = () => screen.getByRole('button', { name: 'Add this song to your Want List' });
+  const takeOff = () => screen.getByRole('button', { name: 'Take this song off your Want List' });
+
+  it('puts the song on the Want List under its show, and links there', () => {
+    const { unmount } = render(<RunwaySongs />);
+    expect(screen.queryByRole('link', { name: 'View Want List' })).not.toBeInTheDocument();
+    fireEvent.click(add());
+    expect(readWishes()).toEqual([expect.objectContaining({ kind: 'song', name: 'Spem in alium', detail: 'Thomas Tallis · The Tallis Scholars', from: 'Loewe Spring/Summer 2021', link: expect.stringContaining('4XAvUh7v5cy7I5YIewJCCR') })]);
+    expect(screen.getByRole('link', { name: 'View Want List' })).toHaveAttribute('href', '/home#want-songs');
+    expect(screen.getByText('Spem in alium: Added to your Want List')).toBeInTheDocument();
+    expect(toggle).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole('button', { name: 'Next' }));
+    expect(add()).toBeInTheDocument();
     unmount();
     render(<RunwaySongs />);
-    expect(screen.getByRole('button', { name: 'Remove from saved' })).toBeInTheDocument();
+    expect(takeOff()).toBeInTheDocument();
+  });
+
+  it('takes the song off again, with a way back', () => {
+    render(<RunwaySongs />);
+    fireEvent.click(add());
+    fireEvent.click(takeOff());
+    expect(readWishes()).toEqual([]);
+    fireEvent.click(screen.getByRole('button', { name: 'Undo' }));
+    expect(readWishes()).toHaveLength(1);
+    expect(takeOff()).toHaveFocus(); // Undo is gone, so focus goes back to the button it came from
+  });
+
+  it('knows a song already saved in My Songs, so it isn’t listed twice', () => {
+    saveSong({ title: 'Spem in Alium', artist: 'Tallis Scholars', spotify: '4XAvUh7v5cy7I5YIewJCCR' });
+    render(<RunwaySongs />);
+    expect(takeOff()).toBeInTheDocument();
+    expect(readWishes()).toEqual([]);
+  });
+
+  it('moves songs saved the old way onto the Want List once', () => {
+    window.localStorage.setItem('ml-runway-songs-saved', JSON.stringify(['spem-in-alium', 'not-in-the-queue']));
+    render(<RunwaySongs />);
+    expect(takeOff()).toBeInTheDocument();
+    expect(readWishes()).toHaveLength(1);
+    expect(window.localStorage.getItem('ml-runway-songs-saved')).toBe('["not-in-the-queue"]');
+  });
+
+  it('says so when the browser won’t keep it', () => {
+    render(<RunwaySongs />);
+    const full = vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => { throw new Error('full'); });
+    fireEvent.click(add());
+    full.mockRestore();
+    expect(screen.getByText('This browser couldn’t save it')).toBeInTheDocument();
+    expect(add()).toBeInTheDocument();
   });
 
   it('seeks when the progress bar is dragged or clicked, once the track has a length', () => {
@@ -78,6 +128,31 @@ describe('Runway Songs player', () => {
     expect(screen.getByRole('link', { name: 'Marie Claire Korea, CC BY 3.0' })).toHaveAttribute('href', expect.stringContaining('commons.wikimedia.org'));
     fireEvent.click(screen.getByRole('button', { name: 'Next' }));
     expect(screen.getByRole('button', { name: 'Miuccia Prada and Raf Simons, co-creative directors of Prada' })).toHaveAttribute('aria-expanded', 'false');
+  });
+
+  it('sets the show’s key looks in type from its AI notes, and changes them with the show', () => {
+    const notes = (silhouettes: string[]) => ({ summary: 'A show.', atmosphere: null, palette: [], silhouettes, materials: [], details: [], sources: [{ url: 'https://example.com/review', title: 'example.com' }], model: 'gemini', generatedAt: '2026-11-01T00:00:00.000Z' });
+    render(<RunwaySongs showNotes={{
+      'show-notes|v1|loewe|spring-summer|2021': notes(['balloon sleeves', 'sweeping fabric curves']),
+      'show-notes|v1|prada|spring-summer|2021': notes(['full 1950s-style pleated skirts']),
+    }} />);
+    const looks = () => within(screen.getByRole('region', { name: 'Key looks' })).getAllByRole('button', { name: /^Key look/ }).map(button => button.getAttribute('aria-label'));
+    expect(looks()).toEqual(['Key look 1: balloon sleeves', 'Key look 2: sweeping fabric curves']);
+    fireEvent.click(screen.getByRole('button', { name: 'Next' }));
+    expect(looks()).toEqual(['Key look 1: full 1950s-style pleated skirts']);
+  });
+
+  it('puts a key look on the Want List under its show, and takes it off again', () => {
+    const showNotes = { 'show-notes|v1|loewe|spring-summer|2021': { summary: 'A show.', atmosphere: null, palette: [], silhouettes: ['balloon sleeves'], materials: [], details: [], sources: [{ url: 'https://example.com/review', title: 'example.com' }], model: 'gemini', generatedAt: '2026-11-01T00:00:00.000Z' } };
+    render(<RunwaySongs showNotes={showNotes} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Add balloon sleeves to your Want List' }));
+    expect(readWishes()).toEqual([expect.objectContaining({ kind: 'piece', name: 'Balloon sleeves', from: 'Loewe Spring/Summer 2021' })]);
+    expect(screen.getByText('Balloon sleeves: Added to your Want List')).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'View Want List' })).toHaveAttribute('href', '/home#wishlist');
+    expect(add()).toBeInTheDocument(); // the song itself isn't on the list
+    fireEvent.click(screen.getByRole('button', { name: 'Take balloon sleeves off your Want List' }));
+    expect(readWishes()).toEqual([]);
+    expect(screen.queryByRole('link', { name: 'View Want List' })).not.toBeInTheDocument();
   });
 
   it('links the show’s first looks to Tagwalk as text once the archive has them', () => {

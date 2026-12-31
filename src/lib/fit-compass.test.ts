@@ -1,9 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { FIT_ITEMS, quadrantPoles, voteShares, findLook, fitWishName, newVoterId } from "./fit-compass";
+import { FIT_ITEMS, quadrantPoles, voteShares, findLook, fitWish, fitWishName, inQuadrants, newVoterId, quadrantStep, savedFitWish } from "./fit-compass";
 
 describe("fit compass", () => {
   it("each item has exactly four looks, one per quadrant", () => {
     for (const item of FIT_ITEMS) expect(item.looks.map(l => l.quadrant).sort()).toEqual(["bl", "br", "tl", "tr"]);
+  });
+  it("keeps every small crop inside its photo's width", () => {
+    for (const { crop } of FIT_ITEMS.flatMap(i => i.looks)) { expect(crop.x).toBeGreaterThanOrEqual(0); expect(crop.x + crop.side).toBeLessThanOrEqual(1); expect(crop.y).toBeGreaterThanOrEqual(0); }
   });
   it("maps quadrants to the axis poles", () => {
     expect(quadrantPoles("tl")).toEqual({ x: "Polished", y: "After dark" });
@@ -25,6 +28,17 @@ describe("fit compass", () => {
   });
   it("names the Want List row after item and look", () => {
     const item = FIT_ITEMS[0]!; expect(fitWishName(item, item.looks[0]!)).toBe("The Statement Coat — 70s suede");
+  });
+  it("moves an arrow key across the board and stops at its edges", () => {
+    expect(inQuadrants(FIT_ITEMS[0]!).map(l => l.id)).toEqual(["mono", "colour", "suede", "offduty"]);
+    expect([quadrantStep("tl", "ArrowRight"), quadrantStep("tl", "ArrowDown"), quadrantStep("br", "ArrowLeft"), quadrantStep("br", "ArrowUp")]).toEqual(["tr", "bl", "bl", "tr"]);
+    expect([quadrantStep("tl", "ArrowLeft"), quadrantStep("br", "ArrowDown"), quadrantStep("tl", "Enter")]).toEqual([null, null, null]);
+  });
+  it("finds a look's own Want List row, and no other list's", () => {
+    const item = FIT_ITEMS[0]!, look = item.looks[1]!, wish = { ...fitWish(item, look), id: "1" };
+    expect(wish).toMatchObject({ kind: "piece", name: "The Statement Coat — Monochrome", from: "Style matrix" });
+    expect(savedFitWish([{ ...wish, id: "2", from: "Fashion" }, wish], item, look)?.id).toBe("1");
+    expect(savedFitWish([wish], item, item.looks[0]!)).toBeUndefined();
   });
   it("makes a voter id the vote server accepts, with or without crypto.randomUUID", () => {
     const accepted = /^[A-Za-z0-9-]{16,64}$/; // style-votes.functions.ts

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { pieceMove, pieceTitle, shortName, posterLines, songTitle } from "./want-posters";
+import { pieceMove, pieceTitle, shortName, posterLines, showOf, songTitle } from "./want-posters";
 import type { WishItem } from "./wishlist";
 
 const item = (over: Partial<WishItem>): WishItem => ({ id: "1", kind: "piece", name: "Silver coat", detail: "", link: "", note: "", ...over });
@@ -43,6 +43,14 @@ describe("poster squares", () => {
     expect(about({ detail: "Toteme" })).toBe("Toteme");
     expect(about({ name: "Vintage suede", detail: "Editorial inspiration" })).toMatch(/^Chocolate suede/);
     expect(about({})).toMatch(/Your note will show here/);
+  });
+  it("credits a runway look to its designer, season and year, without repeating its name", () => {
+    const line = posterLines([item({ name: "Sweeping fabric curves", detail: "Sweeping fabric curves. From an AI summary of the show.", from: "Loewe Spring/Summer 2021" })], "piece")[0]!;
+    expect(line.show).toEqual({ house: "Loewe", when: "Spring/Summer 2021" });
+    expect(line.about).toBe("From an AI summary of the show.");
+    expect(showOf("Wales Bonner Autumn/Winter 2016")).toEqual({ house: "Wales Bonner", when: "Autumn/Winter 2016" });
+    expect(showOf("Balenciaga Summer 2025")).toEqual({ house: "Balenciaga", when: "Summer 2025" });
+    for (const from of [undefined, "Stylust", "Added by you", "Donna Summer"]) expect(showOf(from)).toBeNull();
   });
 });
 

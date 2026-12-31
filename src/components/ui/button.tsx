@@ -15,8 +15,8 @@ const buttonVariants = cva(
         stylus: "rounded-none bg-stylus-ink text-stylus-paper hover:bg-stylus-accent hover:text-stylus-ink",
         stylusTool: "rounded-none bg-transparent text-stylus-paper hover:bg-stylus-paper/10 border border-stylus-paper/30",
         player: "rounded-none bg-transparent p-0 text-stylus-paper hover:opacity-70 focus-visible:ring-2 focus-visible:ring-stylus-paper",
-        playerPlay: "rounded-full border-[1.5px] border-stylus-paper bg-transparent p-0 text-stylus-paper hover:bg-stylus-paper/10 focus-visible:ring-2 focus-visible:ring-stylus-paper focus-visible:ring-offset-4 focus-visible:ring-offset-stylus-ink",
-        tunerStation: "rounded-none bg-transparent text-stylus-paper hover:bg-stylus-paper/10 aria-pressed:bg-stylus-paper aria-pressed:text-stylus-ink focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-stylus-accent",
+        playerPlay: "rounded-full border-[1.5px] border-stylus-paper bg-stylus-paper p-0 text-stylus-ink hover:bg-stylus-paper hover:opacity-80 focus-visible:ring-2 focus-visible:ring-stylus-paper focus-visible:ring-offset-4 focus-visible:ring-offset-stylus-ink",
+        tunerStation: "rounded-none bg-transparent text-stylus-paper hover:bg-stylus-paper/10 aria-pressed:bg-stylus-paper aria-pressed:text-stylus-ink focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-stylus-accent aria-pressed:focus-visible:ring-acid-lime",
         coverNav: "rounded-none bg-transparent text-cover-type hover:text-cover-type/70 uppercase text-[11px]",
         searchGo: "rounded-full border border-foreground bg-transparent text-foreground hover:bg-foreground hover:text-background shrink-0 mb-3 [&_svg]:size-5",
         // The listening room (/listen): white on the black panels, black on the white feed.
@@ -27,6 +27,10 @@ const buttonVariants = cva(
         listenFilter: "rounded-[2px] border border-cover-paper/30 bg-transparent text-cover-paper hover:border-cover-paper aria-pressed:bg-cover-paper aria-pressed:text-cover-type aria-pressed:border-cover-paper text-[13px]",
         listenCategory: "rounded-[2px] border border-cover-type/30 bg-transparent text-cover-type hover:border-cover-type aria-pressed:bg-cover-type aria-pressed:text-cover-paper aria-pressed:border-cover-type text-xs uppercase tracking-[0.14em]",
         listenSolid: "rounded-[2px] bg-cover-paper text-cover-type hover:bg-cover-paper/85 text-[13px] tracking-[0.04em]",
+        listenLink: "rounded-none bg-transparent text-chalk-white font-normal underline decoration-1 underline-offset-[5px] hover:decoration-2 text-[15px] min-h-11 [&_svg]:size-4 [&_svg]:stroke-[1.5]",
+        // The Style Matrix in the library: its way to the full board, and its Want List toggle, whose tick alone is lime.
+        listenText: "rounded-none bg-transparent text-chalk-white/62 hover:text-chalk-white text-[12px] gap-1 [&_svg]:size-3.5",
+        listenWant: "rounded-full border border-chalk-white/30 bg-transparent text-chalk-white hover:border-chalk-white aria-pressed:text-acid-lime shrink-0 [&_svg]:size-[18px]",
         listenOutline: "rounded-[2px] border border-cover-paper/30 bg-transparent text-cover-paper hover:border-cover-paper text-[13px] tracking-[0.04em]",
         // The soundtrack list's one action (ListenKinetic): lime for sound, in outline, its words in chalk.
         listenLime: "rounded-none border border-acid-lime bg-transparent text-chalk-white uppercase text-[12px] tracking-[0.12em] hover:bg-acid-lime hover:text-fig-black [&_svg]:text-acid-lime [&_svg]:fill-current hover:[&_svg]:text-fig-black aria-disabled:border-lilac-fog aria-disabled:hover:bg-transparent aria-disabled:hover:text-chalk-white aria-disabled:cursor-default",

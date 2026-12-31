@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type RefObject } from "react";
-import { Check, ChevronLeft, Copy, LoaderCircle, Pause, Play, Plus, Radio, RotateCcw, Shuffle } from "lucide-react";
+import { Check, ChevronLeft, Copy, LoaderCircle, Pause, Pencil, Play, Plus, Radio, RotateCcw, Shuffle } from "lucide-react";
 import { Link } from "@tanstack/react-router";
 import { Button } from "@/components/ui/button";
 import { LexiconForm } from "@/components/LexiconForm";
@@ -55,7 +55,7 @@ function PlayRound({ list, current, phase, silent, onAct }: Sound & { list: Room
 
 /** The centre of the Playlists tab. Home: the season's playlist set in type, then the Runway Radio stations. Once a playlist
  *  is chosen, here or in the list: its own page, with every song. Opening a page is a choice, so it never makes a sound. */
-export function ListenStage({ playlists, stations, chosen, onChoose, song, onPlaySong, onShuffle, compact = false, ...sound }: Sound & {
+export function ListenStage({ playlists, stations, chosen, onChoose, song, onPlaySong, onShuffle, onEdit, compact = false, ...sound }: Sound & {
   playlists: readonly RoomPlaylist[];
   stations: readonly RoomPlaylist[];
   chosen: string | null;
@@ -64,6 +64,8 @@ export function ListenStage({ playlists, stations, chosen, onChoose, song, onPla
   song: MixSong;
   onPlaySong: (id: string, index: number) => void;
   onShuffle: (id: string) => void;
+  /** Opens one of the reader's own library playlists where its songs are added and taken off. */
+  onEdit: (id: string) => void;
   /** Under the soundtrack list (phones, or the left panel folded): leaves out what the list above it already says. */
   compact?: boolean;
 }) {
@@ -88,7 +90,7 @@ export function ListenStage({ playlists, stations, chosen, onChoose, song, onPla
 
   return (
     <section ref={root} className="ps" data-compact={compact} aria-label={list ? list.title : "Playlist home"}>
-      {list ? <PlaylistPage key={list.id} list={list} tone={stations.includes(list) ? stations.indexOf(list) : 0} heading={heading} song={song} compact={compact} onBack={() => go(null)} onOpen={go} onPlaySong={onPlaySong} onShuffle={onShuffle} {...sound} /> : <>
+      {list ? <PlaylistPage key={list.id} list={list} tone={stations.includes(list) ? stations.indexOf(list) : 0} heading={heading} song={song} compact={compact} onBack={() => go(null)} onOpen={go} onPlaySong={onPlaySong} onShuffle={onShuffle} onEdit={onEdit} {...sound} /> : <>
         {lead && !compact && (
           <div className="ps-hero">
             {leadShape && <LexiconForm genres={leadShape.genres} className="ps-hero-form" />}
@@ -136,15 +138,16 @@ export function ListenStage({ playlists, stations, chosen, onChoose, song, onPla
   );
 }
 
-function PlaylistPage({ list, tone, heading, song, compact, onBack, onOpen, onPlaySong, onShuffle, ...sound }: Sound & {
+function PlaylistPage({ list, tone, heading, song, compact, onBack, onOpen, onPlaySong, onShuffle, onEdit, ...sound }: Sound & {
   list: RoomPlaylist; tone: number; heading: RefObject<HTMLHeadingElement | null>; song: MixSong; compact: boolean;
-  onBack: () => void; onOpen: (id: string) => void; onPlaySong: (id: string, index: number) => void; onShuffle: (id: string) => void;
+  onBack: () => void; onOpen: (id: string) => void; onPlaySong: (id: string, index: number) => void; onShuffle: (id: string) => void; onEdit: (id: string) => void;
 }) {
   const [all, setAll] = useState(false);
   const [copied, setCopied] = useState<{ text: string; id?: string } | null>(null);
   const entry = useMemo(() => lexiconOf(list.songs), [list.songs]);
   const ours = list.kind !== "own" && list.kind !== "studio";
   const here = sound.current === list.id && (sound.phase === "playing" || sound.phase === "paused");
+  const edit = list.kind === "own" && <Button variant="listenSave" size="cta" onClick={() => onEdit(list.source)}><Pencil aria-hidden />Edit songs</Button>;
   const copy = () => {
     const made = copyPlaylist(list.title, list.songs);
     setCopied(made ? { id: `studio-${made.id}`, text: `Copied as “${made.name}”. Add or remove songs in My Songs below.` } : { text: "This browser isn’t keeping anything right now, so the copy wasn’t made." });
@@ -160,10 +163,11 @@ function PlaylistPage({ list, tone, heading, song, compact, onBack, onOpen, onPl
         {entry && <p className="ps-shape-note"><em>{entry.name}</em> {entry.why}</p>}
       </div>
     </header>
-    {list.songs.length === 0 ? <p className="ps-why">{list.why}</p> : <>
+    {list.songs.length === 0 ? <><p className="ps-why">{list.why}</p>{edit && <div className="ps-acts">{edit}</div>}</> : <>
       <div className="ps-acts">
         {list.songs.length > 1 && !sound.silent && <Button variant="listenSave" size="cta" onClick={() => onShuffle(list.id)}><Shuffle aria-hidden />Shuffle</Button>}
         <LikeButton kind="playlist" id={list.kind === "own" ? list.source : list.id} name={list.title} sub={songCount(list.songs.length)} className="ps-like" />
+        {edit}
         {ours && <Button variant="listenSave" size="cta" onClick={copy}><Copy aria-hidden />Make a copy</Button>}
         {!compact && <PlayRound list={list} {...sound} />}
       </div>

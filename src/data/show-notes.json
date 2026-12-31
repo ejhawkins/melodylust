@@ -1,0 +1,822 @@
+{
+ "show-notes|v1|loewe|spring-summer|2021": {
+  "summary": "Presented via interactive boxes, Loewe's Spring/Summer 2021 collection replaced traditional runways with playful, sculptural garments, DIY kits, and artisanal domestic engagement.",
+  "atmosphere": "Marked by playful escapism, tactile intimacy, and resilience under lockdown, physical kits and digital sounds replaced traditional runway settings.",
+  "palette": [
+   "white",
+   "cream",
+   "black",
+   "blue",
+   "yellow",
+   "emerald green"
+  ],
+  "silhouettes": [
+   "exaggerated architectural volume",
+   "balloon sleeves",
+   "crinoline and boned hip structures",
+   "elongated flared coats",
+   "sweeping fabric curves"
+  ],
+  "materials": [
+   "smooth leather",
+   "circular woven leather",
+   "stiff canvas",
+   "poplin",
+   "shibori resist-dyed textiles"
+  ],
+  "details": [
+   "interactive Show-on-the-Wall wallpaper kit",
+   "outer portfolio screenprinted with Steven Meisel archival photograph",
+   "downloadable garment pattern sheets referencing Marcel Duchamp"
+  ],
+  "sources": [
+   {
+    "url": "https://www.tributetomagazine.com/best-of-loewe-spring-summer-2021-ready-to-wear/",
+    "title": "tributetomagazine.com"
+   },
+   {
+    "url": "https://whitewall.art/fashion/loewe-ss21-how-art-and-optimism-can-beam-from-a-box/",
+    "title": "whitewall.art"
+   },
+   {
+    "url": "https://www.fashionela.net/fashion/loewe-spring-2021-the-show-on-the-wall/",
+    "title": "fashionela.net"
+   },
+   {
+    "url": "https://icon.ink/articles/loewe-mens-spring-summer-2021/",
+    "title": "icon.ink"
+   },
+   {
+    "url": "https://www.loewe.com/int/en/stories-collection/show-on-the-wall.html",
+    "title": "loewe.com"
+   }
+  ],
+  "model": "gemini-3.8-flash",
+  "generatedAt": "2026-11-01T01:59:48.356Z"
+ },
+ "show-notes|v1|prada|spring-summer|2021": {
+  "summary": "Miuccia Prada and Raf Simons presented their debut Spring/Summer 2021 collection digitally, exploring uniform dressing, technology, and dialogue between both designers.",
+  "atmosphere": "Clinical yet warm and contemplative, featuring tactile lemon-yellow drapes and carpets, monitor chandeliers, robotic camera arms, and Plastikman's ambient techno reciting models' names.",
+  "palette": [
+   "optic white",
+   "solid black",
+   "ink navy",
+   "khaki beige",
+   "geranium red",
+   "pastel yellow"
+  ],
+  "silhouettes": [
+   "straight tunic tops over narrow trousers",
+   "full 1950s-style pleated skirts",
+   "oversized cocooning coats and capes",
+   "layered cut-out turtlenecks"
+  ],
+  "materials": [
+   "industrial Re-Nylon",
+   "soft fleece",
+   "duchess satin",
+   "lightweight chiné taffeta",
+   "fine gauge knits"
+  ],
+  "details": [
+   "outerwear clutched closed to the chest",
+   "Peter De Potter typography over archival prints",
+   "oversized padded triangular logo patches"
+  ],
+  "sources": [
+   {
+    "url": "https://www.pradagroup.com/pradagroupjournal/e4f74ca298b9eeaeb23436599fa34f63/wp-content/uploads/2020/09/Prada-Spring-Summer-2021-Womenswear-show_press-release.pdf",
+    "title": "pradagroup.com"
+   },
+   {
+    "url": "https://www.wallpaper.com/fashion/miuccia-prada-raf-simons-ss21-debut",
+    "title": "wallpaper.com"
+   },
+   {
+    "url": "https://www.prada.com/us/en/pradasphere/fashion-shows/2021/ss-womenswear.html",
+    "title": "prada.com"
+   },
+   {
+    "url": "https://www.remixmagazine.com/fashion/we-review-the-prada-ss21-womens-fashion-show/",
+    "title": "remixmagazine.com"
+   },
+   {
+    "url": "https://10magazine.com/prada-ready-to-wear-ss21/",
+    "title": "10magazine.com"
+   }
+  ],
+  "model": "gemini-3.8-flash",
+  "generatedAt": "2026-11-01T02:00:15.551Z"
+ },
+ "show-notes|v1|prada|fall-winter|2021": {
+  "summary": "Co-designed by Miuccia Prada and Raf Simons, Prada Fall/Winter 2021 explored dualities through layered silhouettes, tactile materials, and vibrant outerwear.",
+  "atmosphere": "A soft, intimate sensory space of interconnected faux-fur and marble rooms, set to pulsing electronic basslines by Richie Hawtin.",
+  "palette": [
+   "black",
+   "deep navy",
+   "charcoal grey",
+   "bright yellow",
+   "royal blue",
+   "Kelly green"
+  ],
+  "silhouettes": [
+   "streamlined second-skin jacquard bodysuits",
+   "oversized cocoon coats and MA-1 bombers",
+   "sweeping capes",
+   "loose boxy vented tailoring",
+   "mid-calf skirts with geometric gathers"
+  ],
+  "materials": [
+   "recycled heavy Re-Nylon",
+   "slick leather",
+   "faux fur and shearling",
+   "dense sequin sheets",
+   "geometric stretch jacquard knits"
+  ],
+  "details": [
+   "gloves with zippered pouch compartments",
+   "hand-held protective coat closing gesture",
+   "set furnishings dismantled and upcycled"
+  ],
+  "sources": [
+   {
+    "url": "https://www.designboom.com/design/prada-fall-winter-2021-womenswear-rem-koolhaas-amo-02-25-2021/",
+    "title": "designboom.com"
+   },
+   {
+    "url": "https://www.dezeen.com/2021/01/20/rem-koolhaas-amo-create-faux-fur-geometric-rooms-prada-fw21-menswear-show/",
+    "title": "dezeen.com"
+   },
+   {
+    "url": "https://www.remixmagazine.com/fashion/remix-reviews-the-prada-fallwinter-2021-womenswear-show/",
+    "title": "remixmagazine.com"
+   },
+   {
+    "url": "https://www.pradagroup.com/en/news-media/press-releases-documents/2021/21-01-17-prada-fw2021-men-possible-feelings-showspace.html",
+    "title": "pradagroup.com"
+   },
+   {
+    "url": "https://www.thezoereport.com/fashion/prada-fall-2021-fashion-show-runway-review",
+    "title": "thezoereport.com"
+   }
+  ],
+  "model": "gemini-3.8-flash",
+  "generatedAt": "2026-11-01T02:00:40.306Z"
+ },
+ "show-notes|v1|balenciaga|summer|2025": {
+  "summary": "Balenciaga's Summer 2025 collection staged an intimate childhood memory, pairing trompe-l’œil lingerie, cocoon tailoring, and Y2K low-rise street styling atop a dining table runway.",
+  "atmosphere": "Moody, dimly lit, and theatrical, the presentation seated guests along a 47-meter polished burl-wood dining table runway inside a pitch-black showspace at Les Invalides.",
+  "palette": [
+   "beige",
+   "nude",
+   "soft tan",
+   "total black",
+   "deep charcoal",
+   "indigo"
+  ],
+  "silhouettes": [
+   "trompe-l’œil lingerie underpinnings",
+   "backless and corseted mid-length dresses",
+   "sculptural cocoon cuts and exaggerated square shoulders",
+   "ultra-low-rise midriffs",
+   "sculptural gala eveningwear"
+  ],
+  "materials": [
+   "transparent mesh and stretch spandex",
+   "rigid denim",
+   "fluid silks",
+   "delicate lace and lingerie satins",
+   "oversized heavy faux-fur"
+  ],
+  "details": [
+   "mesh and Lycra pantashoes",
+   "iPhones suspended on lanyards",
+   "jeans inverted into structured jacket collars"
+  ],
+  "sources": [
+   {
+    "url": "https://www.showstudio.com/collections/spring-summer-2025/balenciaga/runway-show?autoplay=1",
+    "title": "showstudio.com"
+   },
+   {
+    "url": "https://jingdaily.com/posts/balenciaga-ss25-demna-s-childhood-dreams-realized",
+    "title": "jingdaily.com"
+   },
+   {
+    "url": "https://www.elle.com.au/fashion/balenciaga-ss25-paris-fashion-week/",
+    "title": "elle.com.au"
+   },
+   {
+    "url": "https://culted.com/show-reviews/balenciaga-summer-25-collection-review/",
+    "title": "culted.com"
+   },
+   {
+    "url": "https://runwaymagazines.com/balenciaga-spring-summer-2025/",
+    "title": "runwaymagazines.com"
+   }
+  ],
+  "model": "gemini-3.8-flash",
+  "generatedAt": "2026-11-01T02:01:01.083Z"
+ },
+ "show-notes|v1|celine|spring-summer|2019": {
+  "summary": "Hedi Slimane debuted at Celine for Spring/Summer 2019 with an 1980s nocturnal, youth-culture-inspired collection of sharp tailoring and micro mini-dresses.",
+  "atmosphere": "Set in a dark, mirrored music-box structure at Hôtel des Invalides, opened by a live French Republican Guard drum roll under blinding spotlights to synth-psych music.",
+  "palette": [
+   "deep black",
+   "stark white",
+   "off-white",
+   "silver",
+   "gold"
+  ],
+  "silhouettes": [
+   "micro-mini puffball skirts",
+   "sculptural strapless mini dresses",
+   "broad-shouldered leather and tuxedo jackets",
+   "razor-thin Le Smoking suits",
+   "ultra-skinny cropped trousers"
+  ],
+  "materials": [
+   "calfskin and patent leather",
+   "grain de poudre wool",
+   "silk satin and velvet",
+   "sequins and metallic lamé",
+   "sheer polka-dot tulle"
+  ],
+  "details": [
+   "Christian Marclay comic onomatopoeia collages",
+   "pillbox mini fascinators with birdcage veils",
+   "black sunglasses and pointed-toe heeled boots"
+  ],
+  "sources": [
+   {
+    "url": "https://www.fashiongonerogue.com/collection/celine-spring-2019/",
+    "title": "fashiongonerogue.com"
+   },
+   {
+    "url": "https://www.whowhatwear.com/celine-runway-show-ss19-review",
+    "title": "whowhatwear.com"
+   },
+   {
+    "url": "https://www.wallpaper.com/gallery/fashion/celine-ss19-show-set",
+    "title": "wallpaper.com"
+   },
+   {
+    "url": "https://hero-magazine.com/shows/celine-ss19",
+    "title": "hero-magazine.com"
+   },
+   {
+    "url": "https://www.washingtonpost.com/news/arts-and-entertainment/wp/2018/09/29/hedi-slimane-has-blown-up-celine-but-to-what-end/",
+    "title": "washingtonpost.com"
+   }
+  ],
+  "model": "gemini-3.8-flash",
+  "generatedAt": "2026-11-01T02:01:23.539Z"
+ },
+ "show-notes|v1|prada|spring-summer|2014": {
+  "summary": "Prada's Spring/Summer 2014 collection combined political street art and athletic silhouettes to explore themes of female empowerment, visibility, and strength.",
+  "atmosphere": "Set in a vibrant mural-covered arena, the show projected an assertive, combative mood resembling a political stadium sound-tracked by driving pop music.",
+  "palette": [
+   "black",
+   "navy",
+   "charcoal",
+   "khaki green",
+   "scarlet red",
+   "canary yellow"
+  ],
+  "silhouettes": [
+   "boxy shift dresses",
+   "A-line pleated skirts",
+   "ribbed knit tunics",
+   "broad-shouldered overcoats",
+   "layered exterior bra shapes"
+  ],
+  "materials": [
+   "fur",
+   "heavy wool felt",
+   "ribbed athletic knit trims",
+   "graphic silks and jacquards",
+   "sequins, crystals, and bugle beads"
+  ],
+  "details": [
+   "striped athletic tube socks with embellished sandals",
+   "handbags printed with commissioned female face murals",
+   "exterior trompe-l’œil bra and bustier overlays"
+  ],
+  "sources": [
+   {
+    "url": "https://www.youtube.com/watch?v=w-Rp4rnlkp0",
+    "title": "youtube.com"
+   },
+   {
+    "url": "https://www.dezeen.com/2014/05/02/prada-spring-summer-collection-2014-wins-fashion-category-p-designs-of-the-year/",
+    "title": "dezeen.com"
+   },
+   {
+    "url": "https://www.thefashionspot.com/runway-news/335273-prada-spring-2014/",
+    "title": "thefashionspot.com"
+   },
+   {
+    "url": "https://dokumen.pub/scenographic-fashion-design-zur-inszenierung-von-mode-und-marken-9783839434130.html",
+    "title": "dokumen.pub"
+   },
+   {
+    "url": "https://www.prada.com/ca/en/pradasphere/fashion-shows/2014/ss-womenswear.html",
+    "title": "prada.com"
+   }
+  ],
+  "model": "gemini-3.8-flash",
+  "generatedAt": "2026-11-01T02:01:50.386Z"
+ },
+ "show-notes|v1|prada|resort|2019": {
+  "summary": "Prada Resort 2019 referenced late-1990s minimalism with layered separates, low-slung waists, and retro jacquards inside an industrial New York venue.",
+  "atmosphere": "An industrial concrete hall featuring reflective red plexiglass created an augmented sunset effect, merging interior reflections with the New York skyline alongside acoustic-turned-electronic music.",
+  "palette": [
+   "warm brown",
+   "tan",
+   "mustard yellow",
+   "mint green",
+   "navy",
+   "fluorescent green"
+  ],
+  "silhouettes": [
+   "elongated linear lines",
+   "low-rise ultra-short miniskirts",
+   "kick-flare slouchy trousers",
+   "layered tank tops and knit polos",
+   "oversized trench coats"
+  ],
+  "materials": [
+   "sheer chiffon and organza",
+   "ribbed tricot knits",
+   "slouchy suede and glazed leather",
+   "crisp tailoring wools",
+   "glossy geometric jacquards"
+  ],
+  "details": [
+   "oversized trapper hats",
+   "chunky stacked-heel square-toe loafers",
+   "PRADA NY 019 graphic branding"
+  ],
+  "sources": [
+   {
+    "url": "https://www.lofficielsingapore.com/fashion/show-report-prada-resort-2019-collection-by-miuccia-prada-the-piano-factory-new-york",
+    "title": "lofficielsingapore.com"
+   },
+   {
+    "url": "https://10magazine.com/prada-resort-2019/",
+    "title": "10magazine.com"
+   },
+   {
+    "url": "https://www.irmasworld.com/art-fashion-presenting-the-new-resort-2019-prada-collection-0516765",
+    "title": "irmasworld.com"
+   },
+   {
+    "url": "https://www.pradagroup.com/en/news-media/news-section/prada-reportage-resort-2019.html",
+    "title": "pradagroup.com"
+   },
+   {
+    "url": "https://whitewall.art/fashion/prada-resort-2019-staged-sunset-piano-factory/",
+    "title": "whitewall.art"
+   }
+  ],
+  "model": "gemini-3.8-flash",
+  "generatedAt": "2026-11-01T02:02:16.876Z"
+ },
+ "show-notes|v1|celine|summer|2024": {
+  "summary": "Celine debuted its Summer 2024 'Tomboy' collection via a cinematic film set within the historic Bibliothèque Nationale de France.",
+  "atmosphere": "Intellectual collegiate nostalgia meets edgy Parisian cool, set against grand neoclassical library halls to a punchy dance-punk LCD Soundsystem soundtrack.",
+  "palette": [
+   "black",
+   "cream",
+   "white",
+   "earthy browns",
+   "tan",
+   "faded denim blues"
+  ],
+  "silhouettes": [
+   "oversized sharp-shouldered blazers",
+   "low-rise flared jeans",
+   "midriff-baring tops",
+   "thigh-skimming chandelier cocktail dresses",
+   "baggy track pants"
+  ],
+  "materials": [
+   "shearling",
+   "leather",
+   "faded denim",
+   "tartan",
+   "crystal and sequined embroideries"
+  ],
+  "details": [
+   "Triomphe-embossed Master & Dynamic leather headphones",
+   "chunky tan shearling-lined boots",
+   "debut of the chain-strap Victoire bag"
+  ],
+  "sources": [
+   {
+    "url": "https://fashionista.com/2023/10/celine-summer-2024-review",
+    "title": "fashionista.com"
+   },
+   {
+    "url": "https://www.russh.com/celine-spring-summer-2024-womens-presentation/",
+    "title": "russh.com"
+   },
+   {
+    "url": "https://www.wmagazine.com/fashion/celine-summer-2024-hedi-slimane-video",
+    "title": "wmagazine.com"
+   },
+   {
+    "url": "https://vmagazine.com/article/celine-unveils-summer-2024-collection-runway-video/",
+    "title": "vmagazine.com"
+   },
+   {
+    "url": "https://fashionweekdaily.com/see-all-the-looks-from-the-celine-summer-24-collection/",
+    "title": "fashionweekdaily.com"
+   }
+  ],
+  "model": "gemini-3.8-flash",
+  "generatedAt": "2026-11-01T02:02:34.528Z"
+ },
+ "show-notes|v1|celine|winter|2023": {
+  "summary": "Hedi Slimane's Celine Winter 2023 presentations revived 2000s indie sleaze and rock decadence across two distinct, concert-fueled runway shows.",
+  "atmosphere": "Moody, hedonistic, and steeped in rock-and-roll decadence, staged across historic Art Deco venues with theatrical spotlights, neon lighting, and live rock concerts.",
+  "palette": [
+   "obsidian black",
+   "gold",
+   "silver",
+   "indigo denim",
+   "khaki",
+   "dark brown"
+  ],
+  "silhouettes": [
+   "low-rise skinny jeans and narrow leather pants",
+   "cropped tailored blazers",
+   "oversized boxy shearling coats",
+   "slender tailored menswear suits",
+   "bias-cut silk gowns"
+  ],
+  "materials": [
+   "lambskin and calfskin leather",
+   "fringed suede",
+   "sequins and crystal studs",
+   "English tweeds and houndstooth",
+   "shearling and faux fur"
+  ],
+  "details": [
+   "slouchy oversized leather shoulder bags",
+   "indoor dark aviator and bug-eye sunglasses",
+   "knee-high leather riding and slouchy buckle boots"
+  ],
+  "sources": [
+   {
+    "url": "https://www.thezoereport.com/fashion/celine-winter-2023-review",
+    "title": "thezoereport.com"
+   },
+   {
+    "url": "https://www.wallpaper.com/fashion-beauty/hedi-slimane-heads-to-hollywood-for-age-of-indieness-celine-show",
+    "title": "wallpaper.com"
+   },
+   {
+    "url": "https://www.reservedmagazine.com/celine-homme-winter-23-la-collection-du-palace-paris-syndrome/",
+    "title": "reservedmagazine.com"
+   },
+   {
+    "url": "https://theimpression.com/celine-homme-celine-at-le-palace-spring-2023-ad-campaign-review/",
+    "title": "theimpression.com"
+   },
+   {
+    "url": "https://www.highsnobiety.com/p/celine-winter-2023/",
+    "title": "highsnobiety.com"
+   }
+  ],
+  "model": "gemini-3.8-flash",
+  "generatedAt": "2026-11-01T02:02:59.730Z"
+ },
+ "show-notes|v1|balenciaga|autumn-winter|2022": {
+  "summary": "Balenciaga's Autumn/Winter 2022 show staged an apocalyptic simulated blizzard, presenting high-contrast silhouettes alongside poignant reflections on climate crisis and displaced refugees.",
+  "atmosphere": "Haunting and apocalyptic inside a 360-degree glass rotunda whiteout storm, where models trudged against artificial gale-force wind turbines and heavy fake snow.",
+  "palette": [
+   "black",
+   "white",
+   "yellow",
+   "bright sky blue"
+  ],
+  "silhouettes": [
+   "skin-skimming bodycon catsuits",
+   "oversized cocoon parkas",
+   "structured floor-grazing coats",
+   "billowing long train dresses",
+   "shrunken distressed hoodies"
+  ],
+  "materials": [
+   "EPHEA fungal mycelium leather alternative",
+   "technical spandex and stretch jersey",
+   "padded waterproof nylon",
+   "faux fur",
+   "distressed knitwear"
+  ],
+  "details": [
+   "trash pouch calfskin bags",
+   "sci-fi wrap-around visor sunglasses",
+   "cracked refurbished iPhone 6 invitations"
+  ],
+  "sources": [
+   {
+    "url": "https://vogue.sg/balenciaga-fall-winter-2022/",
+    "title": "vogue.sg"
+   },
+   {
+    "url": "https://www.dezeen.com/2022/03/15/balenciaga-autumn-winter-2022-fashion-show-design/",
+    "title": "dezeen.com"
+   },
+   {
+    "url": "https://sub.global/sub-bw22",
+    "title": "sub.global"
+   },
+   {
+    "url": "https://hypebeast.com/2022/3/balenciaga-winter-2022-360-collection",
+    "title": "hypebeast.com"
+   },
+   {
+    "url": "https://www.voguescandinavia.com/articles/5-things-to-know-about-balenciagas-snowstorm-aw22-show",
+    "title": "voguescandinavia.com"
+   }
+  ],
+  "model": "gemini-3.8-flash",
+  "generatedAt": "2026-11-01T02:03:25.043Z"
+ },
+ "show-notes|v1|prada|autumn-winter|1999": {
+  "summary": "Prada Autumn/Winter 1999 presented an intellectual, pragmatic collection fusing traditional Italian tailoring with utilitarian sportswear fabrics and functional tech details.",
+  "atmosphere": "The runway featured a deliberately stark, clinical, and austere industrial set designed to focus attention entirely on garment architecture.",
+  "palette": [
+   "charcoal",
+   "slate grey",
+   "deep navy",
+   "black",
+   "camel",
+   "optic white"
+  ],
+  "silhouettes": [
+   "knee-length pencil skirts",
+   "slender single-breasted coats",
+   "narrow-to-straight cropped trousers",
+   "boxy sleeveless vests",
+   "wrap-around midi skirts"
+  ],
+  "materials": [
+   "bonded wools",
+   "tailored twills",
+   "technical nylon",
+   "scuba neoprene",
+   "sheared Persian lamb"
+  ],
+  "details": [
+   "bungee cords and toggle fasteners",
+   "technical webbing buckle straps",
+   "cutout leather and suede leaf motifs"
+  ],
+  "sources": [
+   {
+    "url": "https://luxurygoodscommunityy.com/1999-prada-modern-style/",
+    "title": "luxurygoodscommunityy.com"
+   },
+   {
+    "url": "https://luxurygoodsnetworkks.com/prada-fall-winter-1999-smart-item/",
+    "title": "luxurygoodsnetworkks.com"
+   },
+   {
+    "url": "https://luxurygoodsreportt.com/1999-prada-luxury-look/",
+    "title": "luxurygoodsreportt.com"
+   },
+   {
+    "url": "https://luxurygoodsreportt.com/prada-collection-pret-a-porter-in-milan-for-men-1999-prime-design/",
+    "title": "luxurygoodsreportt.com"
+   },
+   {
+    "url": "https://www.1stdibs.com/buy/prada-1999/",
+    "title": "1stdibs.com"
+   }
+  ],
+  "model": "gemini-3.8-flash",
+  "generatedAt": "2026-11-01T02:03:51.692Z"
+ },
+ "show-notes|v1|prada|fall-winter|2024": {
+  "summary": "Prada's Fall/Winter 2024 collection, titled Instinctive Romance, juxtaposes masculine tailoring and everyday armor with delicate historical romance and fragile lingerie elements.",
+  "atmosphere": "A contemplative, emotionally charged mood set inside Fondazione Prada's Deposito, where models traversed a glass runway over a landscape with grass and streams.",
+  "palette": [
+   "charcoal grey",
+   "black",
+   "navy",
+   "emerald green",
+   "scarlet red",
+   "pastel pink"
+  ],
+  "silhouettes": [
+   "dual-faced front-to-back split garments",
+   "tailored column dresses",
+   "elongated shift dresses",
+   "slim midi skirt suits",
+   "oversized bomber and varsity jackets"
+  ],
+  "materials": [
+   "tailoring wool",
+   "distressed leather",
+   "sablé silk",
+   "sheer chiffon",
+   "velvet"
+  ],
+  "details": [
+   "satin ribbon bow embellishments",
+   "feathered pillbox hats and sailor caps",
+   "bags carried via elbow straps"
+  ],
+  "sources": [
+   {
+    "url": "https://www.pradagroup.com/en/news-media/news-section/24-02-22-prada-fw-24-womenswear-show.html",
+    "title": "pradagroup.com"
+   },
+   {
+    "url": "https://www.designscene.net/2024/02/prada-fw24-womenswear.html",
+    "title": "designscene.net"
+   },
+   {
+    "url": "https://dolcemag.com/fashion/prada-fall-winter-2024-womenswear-show/50115/",
+    "title": "dolcemag.com"
+   },
+   {
+    "url": "https://www.russh.com/prada-fall-winter-2024-show-review/",
+    "title": "russh.com"
+   },
+   {
+    "url": "https://www.thezoereport.com/fashion/prada-fall-winter-2024-review",
+    "title": "thezoereport.com"
+   }
+  ],
+  "model": "gemini-3.8-flash",
+  "generatedAt": "2026-11-01T02:04:16.330Z"
+ },
+ "show-notes|v1|raf-simons|autumn-winter-menswear|2019": {
+  "summary": "Raf Simons' Autumn/Winter 2019 menswear collection blended haute couture-inspired sweeping coats and chunky knits with rebellious punk accents and cinematic film references.",
+  "atmosphere": "Dramatic, tense, and reflective in a gilded, chandelier-lit hotel ballroom reminiscent of intimate couture salons, energized by Joy Division and live post-punk music.",
+  "palette": [
+   "black",
+   "navy",
+   "slate grey",
+   "white",
+   "bright yellow",
+   "emerald green"
+  ],
+  "silhouettes": [
+   "floor-skimming sweeping coats",
+   "strong slightly extended shoulders",
+   "capes and opera coats",
+   "bulky heavy-gauge sweaters",
+   "slim and straight-leg trousers"
+  ],
+  "materials": [
+   "heavyweight tailoring wools and meltons",
+   "glossy satins and duchesse silks",
+   "chunky knit wools",
+   "denim",
+   "leather"
+  ],
+  "details": [
+   "David Lynch film still patches",
+   "hanging metal flowers and broken-heart charms",
+   "hybrid helmet-style headwear"
+  ],
+  "sources": [
+   {
+    "url": "https://crackmagazine.net/2019/01/giant-swan-soundtracks-raf-simons-ss19-collection-at-paris-fashion-week/",
+    "title": "crackmagazine.net"
+   },
+   {
+    "url": "https://sevenonethreemag.com/2026/10/23/raf-simons-fall-2019-life-after-calvin-klein/",
+    "title": "sevenonethreemag.com"
+   },
+   {
+    "url": "https://hypebeast.com/2019/1/raf-simons-fall-winter-2019-runway-collection-paris-fashion-week",
+    "title": "hypebeast.com"
+   },
+   {
+    "url": "https://www.wallpaper.com/fashion/fashionweeks/menswear-aw-2019/paris/raf-simons-aw-2019-paris-fashion-week-mens",
+    "title": "wallpaper.com"
+   },
+   {
+    "url": "https://10magazine.com/raf-simons-menswear-aw19/",
+    "title": "10magazine.com"
+   }
+  ],
+  "model": "gemini-3.8-flash",
+  "generatedAt": "2026-11-01T02:04:36.473Z"
+ },
+ "show-notes|v1|wales-bonner|autumn-winter|2016": {
+  "summary": "Grace Wales Bonner's Autumn/Winter 2016 'Spirituals' collection offered a contemplative meditation on Black spirituality with sensual tailoring and subverted retro sportswear.",
+  "atmosphere": "Ethereal, reverent, and ritualistic, featuring a live acoustic performance on the West African kora by Tunde Jegede.",
+  "palette": [
+   "dusky camel",
+   "rich brown",
+   "deep ebony",
+   "bright red",
+   "faded blue denim",
+   "lime green"
+  ],
+  "silhouettes": [
+   "curved, cinched tailoring",
+   "1970s tailored flares puddling over shoes",
+   "fitted retro zip-front track tops",
+   "relaxed leather bomber jackets"
+  ],
+  "materials": [
+   "plush velvet",
+   "dusky suede",
+   "floating silks",
+   "bouclé wool",
+   "open-knit crochet"
+  ],
+  "details": [
+   "models paused to bow respectfully toward musician Tunde Jegede",
+   "Swarovski crystal embroideries and cowrie shell accents",
+   "floppy hand-crocheted lime green sun hats"
+  ],
+  "sources": [
+   {
+    "url": "https://i-d.co/article/exclusive-go-behind-the-scenes-at-man-autumnwinter-16-us-translation/",
+    "title": "i-d.co"
+   },
+   {
+    "url": "https://joshuas.io/london-collections-grace-wales-bonner/",
+    "title": "joshuas.io"
+   },
+   {
+    "url": "https://www.youtube.com/watch?v=-VQztR2JuFM",
+    "title": "youtube.com"
+   },
+   {
+    "url": "https://hero-magazine.com/shows/man-grace-wales-bonner-fw16",
+    "title": "hero-magazine.com"
+   },
+   {
+    "url": "https://www.twinfactory.co.uk/tag/aw16/",
+    "title": "twinfactory.co.uk"
+   }
+  ],
+  "model": "gemini-3.8-flash",
+  "generatedAt": "2026-11-01T02:04:59.346Z"
+ },
+ "show-notes|v1|burberry|autumn-winter|2013": {
+  "summary": "Burberry Prorsum Autumn/Winter 2013 blended classic British heritage tailoring with romantic heart motifs and subversive 1960s Christine Keeler-inspired details.",
+  "atmosphere": "Energetic, romantic, and emotionally charged in a custom Kensington Gardens marquee, culminating in a live piano and choir performance by Tom Odell.",
+  "palette": [
+   "Camel",
+   "Beige",
+   "Chocolate brown",
+   "Black",
+   "Oxblood",
+   "Metallic gold"
+  ],
+  "silhouettes": [
+   "Fitted double-breasted and single-breasted trench coats",
+   "High-waisted pencil skirts",
+   "Mod-influenced column-like silhouettes",
+   "Slim-fitting sheath dresses",
+   "Tailored striped trouser suits"
+  ],
+  "materials": [
+   "Translucent rubber and shiny latex",
+   "Glossy calfskin and pony skin",
+   "Double-faced wool",
+   "Tailored cashmeres",
+   "Supple leather"
+  ],
+  "details": [
+   "Heart motifs on blouses, knits, and coats",
+   "Polished gold metal belt bars and hardware",
+   "Pointed kitten heels and folded Crush bags"
+  ],
+  "sources": [
+   {
+    "url": "https://www.showstudio.com/collections/autumn-winter-2013/burberry_prorsum_aw_13_womenswear/show-report",
+    "title": "showstudio.com"
+   },
+   {
+    "url": "https://fashiondailymag.com/burberry-prorsum-aw-13-womenswear-trench-kisses/",
+    "title": "fashiondailymag.com"
+   },
+   {
+    "url": "https://timesofmalta.com/article/Trench-Kisses-from-Burberry-show.459178",
+    "title": "timesofmalta.com"
+   },
+   {
+    "url": "https://www.youtube.com/watch?v=1Fh-tgM3mLg",
+    "title": "youtube.com"
+   },
+   {
+    "url": "https://www.theguardian.com/fashion/2013/sep/04/christopher-bailey-music-burberry-fashion",
+    "title": "theguardian.com"
+   }
+  ],
+  "model": "gemini-3.8-flash",
+  "generatedAt": "2026-11-21T14:04:54.077Z"
+ }
+}

@@ -79,6 +79,19 @@ describe("pieces from Contentful", () => {
     expect(screen.getByRole("button", { name: "Camel" }).firstElementChild).toHaveStyle({ backgroundColor: "#c19a6b" });
   });
 
+  it("sets the piece in type instead of a photo, and a swatch changes the colour it names", async () => {
+    const { fireEvent } = await import("@testing-library/react");
+    const { container } = render(<ListenProductCard active songKey="a" />);
+    act(() => { vi.advanceTimersByTime(5000); });
+    const poster = () => container.querySelector(".ls-poster")!;
+    expect(container.querySelector("img")).toBeNull();
+    expect(poster()).toHaveTextContent("Aviator");
+    expect(poster()).toHaveTextContent("Tortoise");
+    fireEvent.click(screen.getByRole("button", { name: "Amber" }));
+    expect(poster()).toHaveTextContent("Amber");
+    expect(poster()).not.toHaveTextContent("Tortoise");
+  });
+
   it("starts from the first piece when the next song brings its own line-up", async () => {
     const { fireEvent } = await import("@testing-library/react");
     const { rerender } = render(<ListenProductCard active songKey="a" products={[piece("blazer", "Double-breasted blazer", ["S", "M"]), piece("shirt", "Silk camp-collar shirt")]} />);

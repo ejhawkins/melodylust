@@ -1,4 +1,4 @@
-import { useEffect, useId, useState, type CSSProperties } from "react";
+import { useEffect, useId, useState, type CSSProperties, type ReactNode } from "react";
 import { ArrowUpRight, ChevronRight, LoaderCircle, Pause, Play, RotateCcw } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { announcement, flowStrip, nowPlayingLine, rowStatus, type FlowAct, type FlowPlaylist, type SoundPhase } from "@/lib/playlist-flow";
@@ -10,7 +10,7 @@ const count = (n: number) => `${n} ${n === 1 ? "song" : "songs"}`;
 
 /** The Playlists tab's contents page: choose a playlist, then press Listen. Choosing never makes a sound; the strip under the
  *  list works the room's own player and says only what that player reports. */
-export function ListenKinetic({ playlists, chosen, onChoose, current, song, phase, silent = false, link, onAct, onSound }: {
+export function ListenKinetic({ playlists, chosen, onChoose, current, song, phase, silent = false, link, onAct, onSound, children }: {
   playlists: readonly FlowPlaylist[];
   chosen: string | null;
   onChoose: (id: string) => void;
@@ -26,6 +26,8 @@ export function ListenKinetic({ playlists, chosen, onChoose, current, song, phas
   onAct: (act: FlowAct["kind"], id: string) => void;
   /** Turns sound on in an in-app browser. */
   onSound?: () => void;
+  /** What comes after the strip: the search for a show. */
+  children?: ReactNode;
 }) {
   const id = useId();
   const picked = playlists.find(p => p.id === chosen);
@@ -80,6 +82,7 @@ export function ListenKinetic({ playlists, chosen, onChoose, current, song, phas
           </div>
         </div>
       </>}
+      {children}
     </section>
   );
 }

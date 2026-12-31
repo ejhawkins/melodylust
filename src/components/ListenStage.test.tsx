@@ -14,12 +14,12 @@ const song = (title: string, artist: string, n: string): MixSong => ({ caption: 
 const MIX: RoomPlaylist = { id: "mix", kind: "mix", source: "mix", title: "The Autumn Mix", dek: "The season, scored.", songs: [{ ...song("Bags", "Clairo", "a"), genres: ["Pop"] }, { ...song("Lucky", "BIA", "b"), genres: ["Hip-Hop"] }, { ...song("Nite", "Wale", "c"), genres: ["Pop"] }, song("Day", "ADÉLA", "d")] };
 const LONG: RoomPlaylist = { id: "runway", kind: "runway", source: "runway", title: "Runway Songs", songs: Array.from({ length: 11 }, (_, i) => song(`Song ${i + 1}`, "Artist", String.fromCharCode(101 + i))) };
 const EMPTY: RoomPlaylist = { id: "own-e", kind: "own", source: "e", title: "Mine", songs: [], why: "This playlist has no songs yet." };
-const onAct = vi.fn(), onPlaySong = vi.fn(), onShuffle = vi.fn();
+const onAct = vi.fn(), onPlaySong = vi.fn(), onShuffle = vi.fn(), onEdit = vi.fn();
 const STATIONS = stationPlaylists();
 
 function Stage({ start = null, current = null, phase = "idle", at = MIX.songs[0]!, compact = false }: { compact?: boolean; start?: string | null; current?: string | null; phase?: SoundPhase; at?: MixSong }) {
   const [chosen, setChosen] = useState<string | null>(start);
-  return <ListenStage playlists={[MIX, LONG, EMPTY]} stations={STATIONS} chosen={chosen} onChoose={setChosen} song={at} current={current} phase={phase} silent={false} onAct={onAct} onPlaySong={onPlaySong} onShuffle={onShuffle} compact={compact} />;
+  return <ListenStage playlists={[MIX, LONG, EMPTY]} stations={STATIONS} chosen={chosen} onChoose={setChosen} song={at} current={current} phase={phase} silent={false} onAct={onAct} onPlaySong={onPlaySong} onShuffle={onShuffle} onEdit={onEdit} compact={compact} />;
 }
 const quiet = () => { expect(onAct).not.toHaveBeenCalled(); expect(onPlaySong).not.toHaveBeenCalled(); expect(onShuffle).not.toHaveBeenCalled(); };
 
@@ -53,6 +53,15 @@ describe("Playlist home and a playlist's page", () => {
     expect(screen.getByRole("heading", { name: "Stations from Runway Radio" })).toHaveFocus();
     expect(screen.getByRole("button", { name: /Mod ’64/ })).toBeVisible();
     quiet();
+  });
+
+  it("sends a reader's own playlist to where its songs are added, and only their own", () => {
+    render(<Stage start="own-e" />);
+    fireEvent.click(screen.getByRole("button", { name: "Edit songs" }));
+    expect(onEdit).toHaveBeenCalledWith("e");
+    fireEvent.click(screen.getByRole("button", { name: "Playlist home" }));
+    fireEvent.click(screen.getByRole("button", { name: "The Autumn Mix" }));
+    expect(screen.queryByRole("button", { name: "Edit songs" })).toBeNull();
   });
 
   it("names the lead's shape from its genres, and the playing song's own shape while it plays", () => {
@@ -109,9 +118,9 @@ describe("Playlist home and a playlist's page", () => {
     quiet();
   });
 
-  it("explains an empty playlist and offers nothing to press on it", () => {
+  it("explains an empty playlist and offers only the way back and the way to add songs", () => {
     render(<Stage start="own-e" />);
     expect(screen.getByText("This playlist has no songs yet.")).toBeVisible();
-    expect(screen.getAllByRole("button")).toHaveLength(1);
+    expect(screen.getAllByRole("button").map(b => b.textContent)).toEqual(["Playlist home", "Edit songs"]);
   });
 });
