@@ -19,7 +19,6 @@ import { DuotoneFilter } from "@/components/DuotoneFilter";
 import { AnalyticsGate } from "@/components/AnalyticsGate";
 import { FashionMusicSearch } from "@/components/FashionMusicSearch";
 import { ListenLibrary, PhotoOr } from "@/components/ListenLibrary";
-import { ListenContents } from "@/components/ListenContents";
 import { ListenFavorites } from "@/components/ListenFavorites";
 import { ListenIssueDock, type IssueTab } from "@/components/ListenIssueDock";
 import { ListenLook } from "@/components/ListenLook";
@@ -32,6 +31,7 @@ import { ListenEdition } from "@/components/ListenEdition";
 import { ListenFeatured } from "@/components/ListenFeatured";
 import { ListenKinetic } from "@/components/ListenKinetic";
 import { ListenStage } from "@/components/ListenStage";
+import { RunwayFinder } from "@/components/RunwayFinder";
 import { ListenPlayer, type PlayerControls } from "@/components/ListenPlayer";
 import { ListenRunway, NoteCard, useRunwayNotes, useRunwaySongs } from "@/components/ListenRunway";
 import { ListenRunwayNote } from "@/components/ListenRunwayNote";
@@ -50,7 +50,11 @@ import { FitCompass } from "@/components/FitCompass";
 import { ListenFashion } from "@/components/ListenFashion";
 import { categories, iconicSongs, playlist, stories, type Story } from "@/data/home";
 import { fromRunway, step, toMix, type MixSong } from "@/lib/listening-room";
-import { runwayFromSearch, runwayShelf } from "@/lib/runway-shelf";
+import { homeQueue, roomQueue } from "@/lib/editorial-home";
+import { SAMPLER_TRACKS } from "@/lib/runway-sampler";
+import { noteId } from "@/lib/runway-notes";
+import { showSongs } from "@/lib/show-search";
+import { runwayFromSearch } from "@/lib/runway-shelf";
 import { getGenreStories } from "@/lib/contentful.functions";
 import { getSongLook } from "@/lib/contentful-looks.functions";
 import { getGoodReads } from "@/lib/good-reads.functions";
@@ -317,6 +321,8 @@ function usePhoneLayout() {
 /** What the feed shows: the edit itself, or the Want List, the profile, a moodboard, a song look, a music video or one of the reader's playlists opened from the library. */
 /** Runway Radio's stations, for the Playlists tab. */
 const STATIONS = stationPlaylists();
+/** The home page's records that aren't among the room's runway songs; the sampler's are, unless the reader hid them. */
+const HOME_RECORDS = homeQueue().filter(t => !SAMPLER_TRACKS.some(s => t.link.endsWith(s.spotifyId)));
 /** The songs in a new random order. */
 const shuffled = (songs: readonly MixSong[]) => songs.map(s => ({ s, at: Math.random() })).sort((a, b) => a.at - b.at).map(x => x.s);
 
@@ -400,6 +406,7 @@ function ListeningRoom() {
   const player = useRef<PlayerControls>(null);
   const studio = useStudio();
   const soundtracks = useMemo(() => flowPlaylists(mix, runwayMix, playlists, studio), [runwayMix, playlists, studio]);
+  const shows = useMemo(() => showSongs(runway, HOME_RECORDS), [runway]);
   const allSoundtracks = useMemo(() => [...soundtracks, ...STATIONS], [soundtracks]);
   const silent = useSilentMode();
   // The pieces Contentful links to this song (else its artist, else its genre). Asked for only once the phone's product
@@ -434,6 +441,13 @@ function ListeningRoom() {
     else if (list.kind === "own") playList(list.source, index);
     else playAs(list, list.songs, index);
   };
+  /** A song from "Find a designer": one of the runway songs, or a record only the home page holds. */
+  const playShowSong = (link: string) => {
+    const at = runwayMix.findIndex(s => s.link === link);
+    if (at >= 0) return playFrom("runway", at);
+    const records = roomQueue(), index = records.findIndex(s => s.link === link), record = records[index];
+    if (record) { askAgain(record); playStudio(records, index); }
+  };
   // Already the song in the player: nothing new loads, so it has to be asked to play.
   const askAgain = (next: MixSong) => { if (listening && next.link === song.link) player.current?.start(); };
   const playAs = (list: RoomPlaylist, songs: MixSong[], index: number) => { playStudio(songs, index); setStudioList(list.id); };
@@ -448,12 +462,15 @@ function ListeningRoom() {
   const onPlaylist = view.kind === "contents" && !phone && allSoundtracks.some(p => p.id === chosen);
   const passOpen = onPlaylist ? passOnPlaylist : wearingOpen;
   const choose = (id: string | null) => { setChosen(id); if (id === null) setPassOnPlaylist(false); };
-  // It leads the left panel beside the contents; on phones, or with that panel folded away, it opens the contents instead.
+  // It leads the left panel beside the playlist stage; on phones, or with that panel folded away, it opens the stage instead.
   const soundtrackLeft = view.kind === "contents" && !phone && libraryOpen;
   const soundtrackList = (
     <ListenKinetic playlists={allSoundtracks.map(p => ({ id: p.id, title: p.title, songs: p.songs.length, ...(p.why ? { why: p.why } : {}), ...(p.station ? { station: p.station } : {}) }))} chosen={chosen} onChoose={choose}
       current={inPlayer} song={song.title} phase={phase} silent={silent} onAct={soundtrackAct} onSound={() => setSoundChoice("sound")}
-      link={(chosen !== null && chosen === inPlayer ? song : allSoundtracks.find(p => p.id === chosen)?.songs[0])?.link ?? null} />
+      link={(chosen !== null && chosen === inPlayer ? song : allSoundtracks.find(p => p.id === chosen)?.songs[0])?.link ?? null}>
+      <RunwayFinder songs={shows} playing={listening ? song.link : null} phase={phase} onPlay={playShowSong} onPause={() => player.current?.pause()} onResume={() => player.current?.start()}
+        onNote={show => { const id = noteId(show); return runwayNoteList.some(n => n.id === id) ? () => open({ kind: "note", id }, `note-${id}`) : undefined; }} />
+    </ListenKinetic>
   );
   // Back to the top of the feed, once the new view is on the page. On phones the feed is part of the page (the hero leads it
   // on the feed, the rest of it under the library), so the page scrolls to wherever it now starts.
@@ -488,7 +505,7 @@ function ListeningRoom() {
   const video = view.kind === "video" ? moodVideos[view.index] : undefined;
   const ownList = view.kind === "playlist" ? playlists.find(p => p.id === view.id) : undefined;
   const note = view.kind === "note" ? runwayNoteList.find(n => n.id === view.id) : undefined;
-  // The latest Runway Note (the editor lists the newest first), as a card under Runway Songs in the contents.
+  // The latest Runway Note (the editor lists the newest first), as a card under Runway Songs in the library's contents.
   const latestNote = runwayNoteList[0];
   const latestIndex = latestNote?.lead?.songId ? runway.findIndex(s => s.id === latestNote.lead?.songId) : -1;
   const runwayCard = latestNote && <NoteCard note={latestNote} index={latestIndex} active={onRunway && latestIndex >= 0 && latestIndex === now} onPlay={playRunway} onOpen={id => open({ kind: "note", id }, `note-${id}`)} />;
@@ -502,10 +519,10 @@ function ListeningRoom() {
     requestAnimationFrame(() => document.getElementById("reading-room")?.scrollIntoView({ behavior: prefersReducedMotion() ? "auto" : "smooth", block: "start" }));
   };
   useEffect(() => { if (window.location.hash === "#reading-room") openReading(); }, []);
-  // A runway song handed over by the home page's listen shelf (/listening-room?runway=…) plays on in the player, with the shelf's
-  // running order (Thom Browne's featured first) as its queue; the address then drops it.
+  // A song handed over by the home page (/listening-room?runway=…), the lead story's record included, plays on in the player
+  // with the home page's running order as its queue; the address then drops it.
   useEffect(() => {
-    const queue = runwayShelf();
+    const queue = roomQueue();
     const index = runwayFromSearch(window.location.search, queue);
     if (index < 0) return;
     playStudio(queue, index);
@@ -569,7 +586,7 @@ function ListeningRoom() {
           onRead={story => { setActive(`story-${story.id}`); setArticle(story); }} />
 
         <main className="ls-center" ref={feed}>
-          {/* Every opened view (a Runway Note, a look, a video, a playlist, a moodboard, the Want List, the profile, the contents)
+          {/* Every opened view (a Runway Note, a look, a video, a playlist, a moodboard, the Want List, the profile, the playlists)
               gets the way back at the top too, pinned while it scrolls; each still ends with Back to the feed. */}
           {view.kind !== "feed" && <div className="ls-back-top"><Button variant="listenCategory" size="chip" onClick={goHome}><ArrowLeft aria-hidden />Back to the feed</Button></div>}
           {view.kind === "want" ? (
@@ -586,10 +603,8 @@ function ListeningRoom() {
             <div className="ls-contents-stage">
               {!soundtrackLeft && soundtrackList}
               <ListenStage playlists={soundtracks} stations={STATIONS} chosen={chosen} onChoose={choose} song={song} current={inPlayer} phase={phase} silent={silent}
-                onAct={soundtrackAct} onPlaySong={playFrom} onShuffle={shuffle} compact={!soundtrackLeft} />
+                onAct={soundtrackAct} onPlaySong={playFrom} onShuffle={shuffle} onEdit={id => open({ kind: "playlist", id }, `playlist-${id}`)} compact={!soundtrackLeft} />
               <ListenStudio onPlay={playStudio} nowPlaying={onStudio && listening ? song.caption : undefined} />
-              <ListenContents mix={mix} playlists={playlists} nowPlaying={listening ? song.caption : undefined} onPlayMix={play} onPlayList={playList}
-                onRunway={() => setCategory("Runway")} onReading={openReading} onPlaylist={id => open({ kind: "playlist", id }, `playlist-${id}`)} runwayCard={runwayCard} />
               <Button variant="listenCategory" size="chip" onClick={goHome}>Back to the feed</Button>
             </div>
           ) : view.kind === "profile" ? (

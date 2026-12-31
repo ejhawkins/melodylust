@@ -27,6 +27,7 @@ const buttonVariants = cva(
         listenFilter: "rounded-[2px] border border-cover-paper/30 bg-transparent text-cover-paper hover:border-cover-paper aria-pressed:bg-cover-paper aria-pressed:text-cover-type aria-pressed:border-cover-paper text-[13px]",
         listenCategory: "rounded-[2px] border border-cover-type/30 bg-transparent text-cover-type hover:border-cover-type aria-pressed:bg-cover-type aria-pressed:text-cover-paper aria-pressed:border-cover-type text-xs uppercase tracking-[0.14em]",
         listenSolid: "rounded-[2px] bg-cover-paper text-cover-type hover:bg-cover-paper/85 text-[13px] tracking-[0.04em]",
+        listenLink: "rounded-none bg-transparent text-chalk-white font-normal underline decoration-1 underline-offset-[5px] hover:decoration-2 text-[15px] min-h-11 [&_svg]:size-4 [&_svg]:stroke-[1.5]",
         listenOutline: "rounded-[2px] border border-cover-paper/30 bg-transparent text-cover-paper hover:border-cover-paper text-[13px] tracking-[0.04em]",
         // The soundtrack list's one action (ListenKinetic): lime for sound, in outline, its words in chalk.
         listenLime: "rounded-none border border-acid-lime bg-transparent text-chalk-white uppercase text-[12px] tracking-[0.12em] hover:bg-acid-lime hover:text-fig-black [&_svg]:text-acid-lime [&_svg]:fill-current hover:[&_svg]:text-fig-black aria-disabled:border-lilac-fog aria-disabled:hover:bg-transparent aria-disabled:hover:text-chalk-white aria-disabled:cursor-default",

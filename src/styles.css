@@ -3019,13 +3019,8 @@ h3.ls-toc-name { cursor: default; }
 @media (max-width: 900px) { .ls-left[data-open="true"] { flex-basis: auto; } .ls-toc-title { font-size: 64px; } .ls-toc-frame { width: 72px; } }
 @media (max-width: 900px) { .ls-left:has(.ls-toc) { max-height: 85svh; } }
 
-/* Playlists chosen: the contents spread front and center, on the feed's paper. */
+/* Playlists chosen: the playlist stage front and center, on the feed's paper. */
 .ls-contents-stage { padding: 16px 16px 32px; display: flex; flex-direction: column; align-items: flex-start; gap: 16px; }
-.ls-contents-stage .ls-toc { width: 100%; padding: 8px 8px 0; color: var(--ls-ink); }
-.ls-contents-stage .ls-toc-title { font-size: clamp(64px, 14cqi, 140px); }
-.ls-contents-stage :is(.ls-toc-mast, .ls-toc-chapter) { border-color: var(--ls-ink-line); }
-.ls-contents-stage :is(.ls-toc-kicker, .ls-toc-dek, .ls-toc-dekline, .ls-toc-song span, .ls-toc-page, .ls-toc-empty) { color: var(--ls-ink-muted); }
-.ls-contents-stage .ls-toc-dots { border-color: var(--ls-ink-line); }
 
 /* Fig & Acid Lime identity, scoped to the Listening Room only */
 .ls {
@@ -4378,7 +4373,7 @@ input::placeholder, textarea::placeholder { color: color-mix(in oklab, var(--col
 .rso-sent p { margin: 0; }
 
 /* Phones: no Reading Room in the Listening Room or contents entry leading to it. The selector skips Reading too. */
-@media (max-width: 600px) { .zine-section[data-tone="room"], .ls-toc-reading { display: none !important; } }
+@media (max-width: 600px) { .zine-section[data-tone="room"] { display: none !important; } }
 
 /* Silent mode (in-app browsers only): the card a Spotify embed becomes, and the one-time advisory. */
 .spotify-silent { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; min-height: 44px; padding: 8px 12px; border: 1px solid color-mix(in oklab, currentColor 35%, transparent); border-radius: 10px; font-size: 13px; line-height: 1.2; }
@@ -6137,6 +6132,47 @@ body:has(.sn-dialog) :is(.eh-dock, .eh-ticker) { z-index: 40; }
   .kp-wait { animation: spin 1.2s linear infinite; }
 }
 /* In the left panel it takes the panel's own ground and a narrower measure. */
+/* Find a designer: the Playlists tab's search of the runway archive */
+.kf { --kf-soft: color-mix(in oklab, var(--color-lilac-fog) 60%, var(--color-chalk-white)); display: block; padding-block: 28px 20px; border-top: 1px solid var(--color-fig-800); scroll-margin-top: 84px; font-family: var(--font-isidora); font-weight: 500; }
+.kf p { margin: 0; }
+.kf-kicker, .kf-field label { font-size: 12px; line-height: 1.4; letter-spacing: .14em; text-transform: uppercase; }
+.kf-title { margin: 14px 0 0; font-family: var(--font-juana); font-weight: 300; font-size: clamp(31px, 10cqi, 40px); line-height: 1.04; letter-spacing: -.025em; font-size-adjust: .515; text-wrap: balance; overflow-wrap: break-word; }
+.kf-title:focus { outline: none; } /* focus only lands here to say which step this is */
+.kf .kf-lede { margin-top: 12px; font-size: 16px; line-height: 1.45; }
+.kf-by { display: block; margin-top: 4px; font-size: 14px; color: var(--kf-soft); }
+.kf-form { display: grid; gap: 22px; margin-top: 26px; }
+.kf-field { display: grid; gap: 10px; min-width: 0; }
+.kf-hint, .kf-count, .kf-foot { font-size: 14px; line-height: 1.45; color: var(--kf-soft); }
+/* Outlined on the dark, by design: the one search that isn't white, hence the !important over the site-wide rule. */
+.kf-field :is(input, select) { inline-size: 100%; min-block-size: 54px; padding: 0 16px; border: 1px solid var(--color-lilac-fog); border-radius: 2px; background-color: transparent !important; color: var(--color-chalk-white) !important; caret-color: var(--color-chalk-white); color-scheme: dark; font: inherit; font-size: 16px; } /* 16px: a phone zooms in on anything smaller */
+.kf-field select { appearance: none; padding-inline-end: 44px; text-overflow: ellipsis; cursor: pointer; background: no-repeat right 18px center / 14px 8px url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 8' fill='none' stroke='%23FAF9F6' stroke-width='1.25'%3E%3Cpath d='m.5.5 6.5 6.5L13.5.5'/%3E%3C/svg%3E"); }
+.kf-field option { background: var(--color-fig-950); color: var(--color-chalk-white); }
+.kf-field input::-webkit-calendar-picker-indicator, .kf-field input::-webkit-search-cancel-button { display: none !important; } /* names are suggested while typing */
+.kf-field :is(input, select):focus-visible { border-color: var(--color-acid-lime); outline: 2px solid var(--color-acid-lime); outline-offset: 3px; }
+.kf-acts { display: grid; justify-items: center; gap: 8px; }
+/* Colours are set outright: on phones the search sits in the contents, where the buttons' paper and type swap over. */
+.kf .kf-go { background: var(--color-chalk-white); color: var(--color-fig-black); inline-size: 100%; min-block-size: 54px; gap: 8px; font-size: 16px; letter-spacing: 0; }
+.kf .kf-count { margin-top: 18px; }
+.kf-rows { margin: 14px 0 0; padding: 0; list-style: none; border-bottom: 1px solid var(--color-fig-800); }
+.kf-rows > li { border-top: 1px solid var(--color-fig-800); }
+.kf-show { padding-block: 22px 14px; }
+.kf-house { margin: 0; font-family: var(--font-juana); font-weight: 300; font-size: 32px; line-height: 1.08; letter-spacing: -.02em; font-size-adjust: .515; }
+.kf .kf-show .kf-season { margin: 6px 0 4px; font-size: 16px; line-height: 1.45; }
+.kf .kf-go:hover { background: color-mix(in oklab, var(--color-chalk-white) 86%, var(--color-fig-black)); }
+.kf :is(.kf-pick, .kf-song) { color: var(--color-chalk-white); }
+.kf :is(.kf-pick, .kf-song):hover { background: color-mix(in oklab, var(--color-chalk-white) 8%, transparent); }
+.kf .kf-pick { inline-size: 100%; min-block-size: 60px; padding: 10px 0; justify-content: space-between; font-family: inherit; font-weight: inherit; }
+.kf-pick .kf-house { min-width: 0; font-size: 26px; }
+.kf-pick .kf-season { flex: none; font-size: 14px; color: var(--kf-soft); }
+.kf .kf-song { inline-size: 100%; min-block-size: 60px; padding: 10px 0; font-family: inherit; font-weight: inherit; }
+.kf-song svg { flex: none; inline-size: 18px; block-size: 18px; stroke-width: 1.5; }
+.kf-song[data-live="true"] svg { color: var(--color-acid-lime); }
+.kf-song-text { min-width: 0; display: grid; gap: 2px; font-size: 14px; line-height: 1.35; color: var(--kf-soft); overflow-wrap: anywhere; }
+.kf-song-text b { font-weight: inherit; font-size: 16px; color: var(--color-chalk-white); }
+.kf-song-text em { font-style: normal; color: var(--color-chalk-white); }
+.kf-song[data-live="true"] em { color: var(--color-acid-lime); }
+.kf button:focus-visible { outline: 2px solid var(--color-chalk-white); outline-offset: 3px; }
+.kf .kf-foot { margin-top: 26px; padding-top: 16px; border-top: 1px solid var(--color-fig-800); }
 .ls-lib-soundtrack { container-type: inline-size; --kp-ground: var(--color-fig-950); }
 .ls-lib-soundtrack .kp { padding: 12px 8px 0; }
 .ls-lib-soundtrack .kp-title { font-size: 40px; }

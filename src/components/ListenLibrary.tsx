@@ -38,11 +38,11 @@ const songCount = (n: number) => (n === 1 ? "1 song" : `${n} songs`);
 export function ListenLibrary({ open, onOpenChange, mix, active, nowPlaying, onPlaySong, onPlayListSong, onPlayMix, onPlaylist, onWant, onProfile, onLook, onVideo, onBoard, onRead, onContents, contentsShown, soundtrack, onCapsule, onDay, runwayCard }: {
   /** The latest Runway Note's card, for the contents' Runway Songs chapter. */
   runwayCard?: ReactNode;
-  /** The feed already shows the contents spread, so the library skips its own copy. */
+  /** The Playlists tab is open, with "Choose your soundtrack" listing them, so the library skips its contents spread. */
   contentsShown?: boolean;
-  /** "Choose your soundtrack", which leads the panel while the feed shows the contents spread. */
+  /** "Choose your soundtrack", which leads the panel while the Playlists tab is open. */
   soundtrack?: ReactNode;
-  /** Playlists chosen: the contents spread opens front and center in the feed. */
+  /** Playlists chosen: the playlist stage opens front and center in the feed. */
   onContents?: () => void;
   open: boolean;
   onOpenChange: (open: boolean) => void;
