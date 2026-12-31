@@ -2,6 +2,7 @@ import { useEffect, useId, useMemo, useRef, useState, type ImgHTMLAttributes, ty
 import { useNavigate } from "@tanstack/react-router";
 import { Bookmark, Disc3, GitFork, Heart, ListMusic, Sunrise, PanelLeftClose, PanelLeftOpen, Plus, Shirt, SlidersHorizontal } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { FitCompassRail, FitCompassWidget } from "@/components/FitCompassWidget";
 import { GenreMark } from "@/components/GenreMark";
 import { ListenContents } from "@/components/ListenContents";
 import { moodVideos } from "@/components/RecordStack";
@@ -35,7 +36,9 @@ const songCount = (n: number) => (n === 1 ? "1 song" : `${n} songs`);
  *  than the whole catalogue, and Capsule holds the pieces saved to the Want List. A block with nothing added yet says how
  *  things get there. It folds down to a rail of
  *  the reader's favourites as thumbnails: everything they have hearted, newest first. */
-export function ListenLibrary({ open, onOpenChange, mix, active, nowPlaying, onPlaySong, onPlayListSong, onPlayMix, onPlaylist, onWant, onProfile, onLook, onVideo, onBoard, onRead, onContents, contentsShown, soundtrack, onCapsule, onDay, runwayCard }: {
+export function ListenLibrary({ open, onOpenChange, mix, active, nowPlaying, onPlaySong, onPlayListSong, onPlayMix, onPlaylist, onWant, onProfile, onLook, onVideo, onBoard, onRead, onContents, contentsShown, soundtrack, onCapsule, onDay, onMatrix, runwayCard }: {
+  /** Opens the full Style Matrix in the feed. */
+  onMatrix: () => void;
   /** The latest Runway Note's card, for the contents' Runway Songs chapter. */
   runwayCard?: ReactNode;
   /** The Playlists tab is open, with "Choose your soundtrack" listing them, so the library skips its contents spread. */
@@ -154,6 +157,8 @@ export function ListenLibrary({ open, onOpenChange, mix, active, nowPlaying, onP
           </div>
         </div>
         <div className="ls-scroll">
+        {/* The Playlists tab is a contents page of its own, so the matrix steps aside there. */}
+        {(kind === "Looks" || (!kind && !contentsShown)) && <FitCompassWidget onOpen={onMatrix} />}
         {soundtrack && (!kind || kind === "Playlists") && <div className="ls-lib-soundtrack">{soundtrack}</div>}
         {!contentsShown && (!kind || kind === "Playlists") && <ListenContents mix={mix} playlists={playlists} nowPlaying={nowPlaying} onPlayMix={onPlaySong} onPlayList={onPlayListSong}
           onRunway={() => void navigate({ to: "/runway-songs" })} onPlaylist={onPlaylist} footer={<NewPlaylist onCreated={onPlaylist} />} runwayCard={runwayCard} />}
@@ -171,6 +176,7 @@ export function ListenLibrary({ open, onOpenChange, mix, active, nowPlaying, onP
         <div className="ls-rail-head">
           <Button variant="listenIcon" size="round" aria-label="Expand your library" title="Expand your library" onClick={() => onOpenChange(true)}><PanelLeftOpen /></Button>
           <button type="button" className="ls-rail-label" tabIndex={-1} aria-hidden="true" onClick={() => onOpenChange(true)}>Runway Report</button>
+          <FitCompassRail onOpen={onMatrix} />
           <Button variant="listenSolid" size="bar" className="ls-want-btn ls-style-btn ls-show-sm" aria-expanded={active === "profile"} onClick={onProfile}><span>Style profile</span></Button>
         </div>
         {favourites.length > 0

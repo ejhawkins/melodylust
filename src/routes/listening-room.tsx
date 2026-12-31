@@ -536,6 +536,15 @@ function ListeningRoom() {
       panel?.scrollIntoView({ behavior: prefersReducedMotion() ? "auto" : "smooth", block: "start" });
     });
   };
+  // The library's Style Matrix widget opens the full board: back to the feed if needed, its section open, then to it.
+  const openMatrix = () => {
+    flushSync(() => { setView({ kind: "feed" }); setActive("mix"); setShelf("style"); });
+    requestAnimationFrame(() => {
+      const heading = document.getElementById("ls-notes");
+      heading?.focus({ preventScroll: true });
+      heading?.scrollIntoView({ behavior: prefersReducedMotion() ? "auto" : "smooth", block: "start" });
+    });
+  };
   const pickIssue = (tab: IssueTab) => {
     if (tab === "reading") return openReading();
     if (tab === "featured" || tab === "beat" || tab === "boards") {
@@ -576,6 +585,7 @@ function ListeningRoom() {
           onWant={openWant}
           onCapsule={() => open({ kind: "capsule" }, "capsule")}
           onDay={() => open({ kind: "day" }, "day")}
+          onMatrix={openMatrix}
           onContents={() => open({ kind: "contents" }, "mix")}
           contentsShown={view.kind === "contents"}
           soundtrack={soundtrackLeft ? soundtrackList : undefined}
@@ -681,7 +691,7 @@ function ListeningRoom() {
                 }}>{label}</Button>)}
             </div>
             {shelf === "style" && <section className="ls-section" aria-labelledby="ls-notes">
-              <div className="ls-section-head"><h2 id="ls-notes">+ Style matrix notes</h2><span>Fashion. Music. A point of view.</span></div>
+              <div className="ls-section-head"><h2 id="ls-notes" tabIndex={-1}>+ Style matrix notes</h2><span>Fashion. Music. A point of view.</span></div>
               <FitCompass compact />
               {notes.length === 0 ? <p className="ls-empty">Nothing filed under {category} yet.</p> : (
                 <ul className="ls-notes">

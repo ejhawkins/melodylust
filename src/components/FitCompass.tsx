@@ -5,7 +5,7 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { addWish, removeWish, useWishlist } from "@/lib/wishlist";
 import { STYLE_GENRES, type StyleGenre } from "@/lib/style-profile";
-import { AXES, FIT_ITEMS, fitWishName, newVoterId, quadrantPoles, voteShares, type FitLook, type Quadrant } from "@/lib/fit-compass";
+import { AXES, FIT_ITEMS, fitWish, newVoterId, savedFitWish, quadrantPoles, voteShares, type FitLook, type Quadrant } from "@/lib/fit-compass";
 import { castStyleVote, getStyleVotes } from "@/lib/style-votes.functions";
 
 import { SpotifyFrame } from "@/components/SpotifyFrame";
@@ -111,7 +111,7 @@ export function FitCompass({ compact = false }: { compact?: boolean }) {
 
   const { shares, total, leader } = voteShares(votes.counts, looks.map(l => l.id));
   const dim = (l: FitLook) => filter.length > 0 && !l.genres.some(g => filter.includes(g));
-  const wishId = (l: FitLook) => wishes.find(w => w.kind === "piece" && w.name === fitWishName(item, l) && w.from === "Style matrix")?.id;
+  const wishId = (l: FitLook) => savedFitWish(wishes, item, l)?.id;
 
   const pick = (l: FitLook) => {
     setActiveId(l.id);
@@ -130,7 +130,7 @@ export function FitCompass({ compact = false }: { compact?: boolean }) {
   const toggleWish = (l: FitLook) => {
     const id = wishId(l);
     if (id) { removeWish(id); toast("Removed from your Want List"); return; }
-    addWish({ kind: "piece", name: fitWishName(item, l), detail: `${l.num} — ${l.line}`, link: "", note: `Song: ${l.song.title} · ${l.song.artist}`, from: "Style matrix", ...(l.images[0] ? { image: l.images[0].src } : {}) });
+    addWish(fitWish(item, l));
     // Wanting a look is the strongest signal, so it also counts as this reader's vote for the Readers' pick.
     if (votes.mine !== l.id) { void vote(l, false); toast("Saved to your Want List · counted as your pick", { description: `${l.title} · ${item.name}` }); }
     else toast("Saved to your Want List", { description: `${l.title} · ${item.name}` });

@@ -6340,3 +6340,42 @@ body:has(.sn-dialog) :is(.eh-dock, .eh-ticker) { z-index: 40; }
 @keyframes lk-arrive { from { translate: -50% 0; } } /* four of the eight copies, so it rests with one in full view */
 @keyframes lk-arrive-back { from { translate: -50% 0; } 0% { opacity: 0; } 20% { opacity: 1; } }
 @keyframes lk-loop { to { translate: -50% 0; } }
+
+/* ===== The Style Matrix in the library =====
+   FitCompassWidget: the full board (.fc) cut down to the left panel's width. Lime only for the picked tile's line, the focus
+   ring and the saved tick. Sized by its own box, so it holds at any panel width, on phones and tablets too. */
+.fcw { --fcw-line: color-mix(in srgb, var(--color-chalk-white) 12%, transparent); --fcw-soft: color-mix(in srgb, var(--color-chalk-white) 62%, transparent);
+  container-type: inline-size; margin: 0 0 20px; padding: 0 clamp(8px, 11% - 20px, 16px) 14px; border-bottom: 1px solid var(--fcw-line); font-family: var(--font-isidora); color: var(--color-chalk-white); }
+#ls-notes { scroll-margin-top: 92px; outline: none; } /* the widget brings the full board here: clear of the pinned pill row */
+.fcw :focus-visible { outline: 2px solid var(--color-acid-lime); outline-offset: 2px; box-shadow: none; }
+.fcw-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.fcw-kicker { margin: 0; min-width: 0; font: 500 11px/1.5 var(--font-isidora); letter-spacing: .18em; text-transform: uppercase; }
+.fcw-kicker span { display: block; letter-spacing: .12em; color: var(--fcw-soft); }
+.fcw-open { flex: none; min-width: 44px; min-height: 44px; justify-content: flex-end; }
+.fcw-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; margin-top: 8px; }
+.fcw-tile { position: relative; aspect-ratio: 1; padding: 0; border: 0; overflow: hidden; background: var(--color-fig-900); cursor: pointer; }
+.fcw-tile img { position: absolute; max-width: none; height: auto; opacity: .75; } /* placed by the look's crop */
+.fcw-tile:is(:hover, [aria-checked="true"]) img { opacity: 1; }
+.fcw-tile[aria-checked="true"]:not(:focus-visible) { outline: 1px solid var(--color-acid-lime); outline-offset: 0; }
+.fcw-tile::after { content: ""; position: absolute; inset: auto 0 0; height: 36px; background: linear-gradient(to top, color-mix(in srgb, var(--color-fig-black) 80%, transparent), transparent); pointer-events: none; }
+.fcw-tile span { position: absolute; z-index: 1; left: 8px; bottom: 7px; font-size: 10px; font-weight: 500; line-height: 1; letter-spacing: .1em; }
+.fcw-axis { margin: 12px 0; font-size: 12px; line-height: 1.4; text-transform: capitalize; color: var(--fcw-soft); }
+.fcw-axis [data-on="true"] { color: var(--color-chalk-white); }
+.fcw-foot { display: flex; align-items: center; gap: 10px; padding-top: 12px; border-top: 1px solid var(--fcw-line); }
+.fcw-art { flex: none; display: grid; place-items: center; width: 40px; height: 40px; background: var(--color-fig-900); color: var(--fcw-soft); }
+.fcw-art img { width: 100%; height: 100%; object-fit: cover; } .fcw-art svg { width: 18px; height: 18px; }
+.fcw-text { flex: 1; min-width: 0; }
+.fcw-text p { margin: 0; }
+.fcw-title { font-family: var(--font-juana); font-weight: 300; font-size: 21px; line-height: 1.15; letter-spacing: -.03em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size-adjust: .515; }
+.fcw-song { min-height: 2.7em; font-size: 12px; line-height: 1.35; color: var(--fcw-soft); text-wrap: pretty; overflow-wrap: break-word; } /* two lines held, so the row stays still from look to look */
+@container (min-width: 480px) { /* the panel across a tablet: the board on the left, its words beside it */
+  .fcw-in { display: grid; grid-template-columns: 240px minmax(0, 1fr); grid-template-rows: auto 1fr auto; column-gap: 28px; }
+  .fcw-grid { grid-area: 1 / 1 / 4 / 2; margin-top: 0; } .fcw-head { align-items: start; } .fcw-open { margin-top: -12px; } .fcw-axis { align-self: end; }
+}
+@media (max-width: 480px) { /* the folded bar holds the matrix button too, so everything in it closes up and the heart hint gives way */
+  .ls .ls-left[data-open="false"] .ls-rail-head { gap: 0; padding-inline: 4px; }
+  .ls .ls-left[data-open="false"] .ls-rail-head .ls-want-btn { padding-inline: 10px; }
+  .ls .ls-left[data-open="false"] .ls-rail-label { letter-spacing: .1em; }
+  .ls .ls-left[data-open="false"] .ls-rail-empty { display: none; }
+}
+@media (prefers-reduced-motion: no-preference) { .fcw-tile img { transition: opacity .2s ease-out; } }
