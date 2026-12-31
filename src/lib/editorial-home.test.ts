@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { clock, coverArt, deckOf, featureTrack, flipDelay, homeQueue, housesOf, leadStory, leadTrack, nn, ringItem, ringStep, runwayFormula, smallCover, soundStyles, splitWord, spotifyUri, swipeRest } from "./editorial-home";
+import { clock, coverArt, deckOf, featureTrack, flipDelay, homeQueue, housesOf, leadStory, leadTrack, nn, ringItem, ringStep, roomQueue, runwayFormula, smallCover, soundStyles, splitWord, spotifyUri, swipeRest } from "./editorial-home";
+import { runwayFromSearch, runwayRoomLink } from "./runway-shelf";
 
 describe("editorial home edit", () => {
   it("leads with the runway story", () => {
@@ -22,6 +23,12 @@ describe("editorial home edit", () => {
     expect(queue.at(-1)).toEqual(featureTrack);
     expect(queue.filter(t => t.link === featureTrack.link)).toHaveLength(1);
     for (const t of queue) expect(spotifyUri(t.link)).toMatch(/^spotify:track:[A-Za-z0-9]{22}$/);
+  });
+
+  it("carries every home page record to the Listening Room, the lead story's included", () => {
+    const room = roomQueue();
+    expect(room[0]).toMatchObject({ title: leadTrack.title, artist: leadTrack.artist, art: leadTrack.art });
+    homeQueue().forEach((t, i) => expect(runwayFromSearch(runwayRoomLink(t).replace("/listening-room", ""), room), t.title).toBe(i));
   });
 
   it("reads Spotify track links only", () => {

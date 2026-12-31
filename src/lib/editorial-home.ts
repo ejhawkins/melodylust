@@ -1,6 +1,7 @@
 // The editorial home's edit: which story leads, which record the wardrobe is dressed to, and the runway queue the
 // player walks through. Pure and browser-safe, so the selection is unit-tested without a browser or a Spotify embed.
 import { stories, type Story } from "@/data/home";
+import type { MixSong } from "./listening-room";
 import { SAMPLER_TRACKS } from "./runway-sampler";
 import { runwayShelf, type ShelfSong } from "./runway-shelf";
 
@@ -115,6 +116,10 @@ export function homeQueue(): HomeTrack[] {
   const shelf = runwayShelf().map(fromShelf).filter(t => t.link !== featureTrack.link && t.link !== leadTrack.link);
   return [leadTrack, ...shelf, featureTrack];
 }
+
+/** The same queue as the Listening Room's player takes it, so any record on the home page can be carried over there. */
+export const roomQueue = (): MixSong[] => homeQueue().map(({ title, artist, link, art, house, show }) =>
+  ({ caption: `${title} — ${artist}`, title, artist, link, art: art ?? "", alt: `${house} ${show}`.trim() }));
 
 /** Spotify's player URI for an open.spotify.com track link, or null for any other link. */
 export function spotifyUri(link: string): string | null {
