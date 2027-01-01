@@ -37,6 +37,7 @@ export const SAMPLER_SOURCES: SamplerSource[] = [
   { id: 'SRC-008', title: 'Rolling Stone: Celine at The Wiltern', url: 'https://www.rollingstone.com/product-recommendations/lifestyle/celine-fashion-show-wiltern-los-angeles-iggy-pop-strokes-1234644788/', checked: 'excerpt' },
   { id: 'SRC-009', title: 'Wallpaper: Celine Homme “show that never was”', url: 'https://wallpaper.com/fashion-beauty/hedi-slimane-celine-homme-ss-2024', checked: 'excerpt' },
   { id: 'SRC-010', title: 'Harper’s Bazaar Singapore: Loewe Spring Summer 2021', url: 'https://www.harpersbazaar.com.sg/fashion/watch-the-loewe-spring-summer-2021-collection-here', checked: 'excerpt' },
+  { id: 'SRC-011', title: 'Refinery29 (21 Feb 2013): Tom Odell on his Burberry Prorsum moment', url: 'https://refinery29.com/tom-odell', checked: 'read' },
 ];
 
 export type SamplerTrack = {
@@ -69,6 +70,7 @@ export const SAMPLER_TRACKS: SamplerTrack[] = [
   { id: 'mad-world', title: 'Mad World', artist: 'Gary Jules', bpm: 87, category: 'D', house: 'Prada', show: 'Resort 2019', sourceIds: ['SRC-005'], spotifyId: '3JOVTQ5h8HGFnDdp4VT3MP' },
   { id: 'wake-up', title: 'Wake Up', artist: 'Mad Season', bpm: 78, category: 'D', house: 'Prada', show: 'Resort 2019', sourceIds: ['SRC-005'], spotifyId: '5xhQOnyRJfRywbEwpkgoTy' },
   { id: 'love-in-e-minor', title: 'Love in E Minor', artist: 'BFRND, Gustave Rudman', bpm: null, category: 'D', house: 'Balenciaga', show: 'AW22 couture', sourceIds: ['SRC-003'], spotifyId: '06yaQUWxlYOrSibtN0ffxI' },
+  { id: 'hold-me', title: 'Hold Me', artist: 'Tom Odell', bpm: 88, bpmNote: 'Marked on the published sheet music; not measured from the recording.', category: 'D', house: 'Burberry', show: 'Prorsum AW13 womenswear', sourceIds: ['SRC-011'], spotifyId: '1A6zTrzjh0w1rFyDqhxww6', versionNote: 'Tom Odell sang it live at the show with gospel singers; this is the studio recording.' },
 ];
 
 /** Open questions the sampler doesn't answer yet; shown so nothing reads as more certain than it is. */

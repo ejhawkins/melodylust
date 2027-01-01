@@ -38,6 +38,7 @@ export const DESIGNERS = {
     name: 'Hedi Slimane', wikipedia: 'https://en.wikipedia.org/wiki/Hedi_Slimane',
     photo: { src: 'https://upload.wikimedia.org/wikipedia/commons/6/6f/Hedi_Slimane_in_2015.jpg', credit: 'Yann Rzepka', licence: 'CC BY-SA 4.0', source: commons('Hedi_Slimane_in_2015.jpg') },
   },
+  bailey: { name: 'Christopher Bailey', wikipedia: 'https://en.wikipedia.org/wiki/Christopher_Bailey_(fashion_designer)', photo: null },
 } satisfies Record<string, Designer>;
 
 type DesignerId = keyof typeof DESIGNERS;
@@ -56,6 +57,7 @@ export const SHOWS: Record<string, { season: string; year: number; designers: De
   'mad-world': { season: 'Resort', year: 2019, designers: ['prada'] },
   'wake-up': { season: 'Resort', year: 2019, designers: ['prada'] },
   'love-in-e-minor': { season: 'Autumn/Winter', year: 2022, designers: ['demna'] },
+  'hold-me': { season: 'Autumn/Winter', year: 2013, designers: ['bailey'] },
 };
 
 /** Pill labels: the one word that tells the four catwalk energies apart. */

@@ -91,6 +91,7 @@ export const COVER_ART: Readonly<Record<string, string>> = {
   "3JOVTQ5h8HGFnDdp4VT3MP": "7948eec521c67e76cafe30a0", // Mad World — Gary Jules
   "5xhQOnyRJfRywbEwpkgoTy": "5ca15b4deb48ca0a9b6c9070", // Wake Up — Mad Season
   "06yaQUWxlYOrSibtN0ffxI": "d7b6bb84bf842266e2a4b2da", // Love in E Minor — BFRND, Gustave Rudman
+  "1A6zTrzjh0w1rFyDqhxww6": "1b51f809c31f0d98f67c0b7d", // Hold Me — Tom Odell (read 1 Jan 2027)
 };
 
 /** The 640px cover for an open.spotify.com track link, or undefined when none is on file. */

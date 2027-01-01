@@ -9,9 +9,10 @@ describe('Runway Songs queue', () => {
 
   it('plays the sourced running order as Spotify tracks, with the release parenthetical split off', () => {
     const songs = runwaySongs(resolveSampler(emptySamplerEdits()));
-    expect(songs).toHaveLength(12);
+    expect(songs).toHaveLength(SAMPLER_TRACKS.length);
     expect(songs[0]).toMatchObject({ name: 'Spem in alium', house: 'Loewe', season: 'Spring/Summer', year: 2021, category: 'D', spotifyUri: 'spotify:track:4XAvUh7v5cy7I5YIewJCCR' });
     expect(songs.find(song => song.id === 'gimme-more-bfrnd')).toMatchObject({ name: 'Gimme More', version: 'BFRND Remix' });
+    expect(songs.find(song => song.id === 'hold-me')).toMatchObject({ artist: 'Tom Odell', house: 'Burberry', season: 'Autumn/Winter', year: 2013, designers: [{ name: 'Christopher Bailey' }] });
   });
 
   it('follows the reader’s edits: hidden tracks drop out, moved categories carry over, manual picks are skipped', () => {
@@ -19,7 +20,7 @@ describe('Runway Songs queue', () => {
     edits = withTrackEdit(edits, 'runway', { category: 'C' });
     edits = withManualTrack(edits, { title: 'Pick', artist: 'Someone', show: '', category: 'B', bpm: null, sourceUrl: null, note: '' });
     const songs = runwaySongs(resolveSampler(edits));
-    expect(songs).toHaveLength(11);
+    expect(songs).toHaveLength(SAMPLER_TRACKS.length - 1);
     expect(songs[0]?.id).toBe('sin-thetik');
     expect(songs.find(song => song.id === 'runway')?.category).toBe('C');
   });

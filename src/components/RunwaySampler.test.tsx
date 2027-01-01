@@ -4,7 +4,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 const lookupTrackDetails = vi.fn();
 vi.mock('@/lib/freqblog.functions', () => ({ lookupTrackDetails: (...args: unknown[]) => lookupTrackDetails(...args) }));
 const { RunwaySampler } = await import('./RunwaySampler');
-const { MAX_PICKS } = await import('@/lib/runway-sampler');
+const { MAX_PICKS, SAMPLER_TRACKS } = await import('@/lib/runway-sampler');
 
 const editForm = (title: string) => screen.getByRole('form', { name: `Edit ${title}` });
 const row = (title: string) => screen.getByRole('heading', { level: 3, name: title }).closest('li')!;
@@ -15,7 +15,7 @@ describe('Runway Sound Sampler page', () => {
   it('shows the playlist player and the sourced running order', () => {
     render(<RunwaySampler />);
     expect(screen.getByTitle(/Spotify playlist/)).toHaveAttribute('src', expect.stringContaining('open.spotify.com/embed/playlist/1lcqw2N8tBqiXRbEQ6iAlg'));
-    expect(screen.getAllByRole('heading', { level: 3 })).toHaveLength(12);
+    expect(screen.getAllByRole('heading', { level: 3 })).toHaveLength(SAMPLER_TRACKS.length);
     expect(within(row('Work Bitch')).getByText('2 over band')).toBeInTheDocument();
     expect(within(row('Work Bitch')).getByRole('link', { name: 'SRC-006' })).toHaveAttribute('href', expect.stringContaining('anothermag.com'));
   });
@@ -99,6 +99,6 @@ describe('Runway Sound Sampler page', () => {
     fireEvent.change(within(form).getByLabelText('Source link'), { target: { value: 'http://example.com/show' } });
     fireEvent.click(within(form).getByRole('button', { name: 'Add to running order' }));
     expect(within(form).getByRole('alert')).toHaveTextContent('https://');
-    expect(screen.getAllByRole('heading', { level: 3 })).toHaveLength(12);
+    expect(screen.getAllByRole('heading', { level: 3 })).toHaveLength(SAMPLER_TRACKS.length);
   });
 });
