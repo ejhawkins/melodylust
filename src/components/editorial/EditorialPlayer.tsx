@@ -36,8 +36,17 @@ export function usePlayer() {
   return player;
 }
 
-/** The player where there is one: the Want List is also drawn on pages without it. */
+/** The player where there is one: Style Notes are also drawn on pages without it. */
 export const usePlayerIfAny = () => useContext(PlayerContext);
+
+/** What the Want List needs of a player. The Listening Room has its own player bar and lends it through ListPlayerContext;
+ *  on the Editorial Home it is this page's player. Null on a page with neither. */
+export type ListPlayer = Pick<PlayerState, "track" | "playing" | "positionMs" | "toggle" | "playList">;
+export const ListPlayerContext = createContext<ListPlayer | null>(null);
+export function useListPlayer(): ListPlayer | null {
+  const lent = useContext(ListPlayerContext), own = useContext(PlayerContext);
+  return lent ?? own;
+}
 
 /** The player as the runway queue's own controls see it: silent while Runway Radio or My Songs has the player, so a
  *  sleeve or a row never says it's playing somebody else's record. */

@@ -13,7 +13,7 @@ import { blendName, mixGenres, type GenreWeights } from "@/lib/genre-shapes";
 import { useLikes } from "@/lib/likes";
 import { NAME_MAX, createPlaylist, usePlaylists } from "@/lib/playlists";
 import { useStudio } from "@/lib/studio";
-import { useWishlist } from "@/lib/wishlist";
+import { useWantList } from "@/lib/want-songs";
 
 const KINDS = ["Playlists", "Moodboards", "Looks", "Videos", "Stories", "Capsule"] as const;
 type Kind = typeof KINDS[number];
@@ -70,7 +70,7 @@ export function ListenLibrary({ open, onOpenChange, mix, active, nowPlaying, onP
   onRead: (story: Story) => void;
 }) {
   const [kind, setKind] = useState<Kind | null>(null);
-  const saved = useWishlist();
+  const saved = useWantList();
   const likes = useLikes();
   const playlists = usePlaylists();
   const studio = useStudio();

@@ -12,7 +12,7 @@ const playback = { paused: true, positionMs: 0, durationMs: 0, stalled: false, f
 const toggle = vi.fn(() => true), loaded = vi.fn();
 vi.mock("@/lib/spotify-embed", () => ({ useSpotifyEmbed: (uri: string | null) => { loaded(uri); return { host: { current: null }, playback, toggle, seek: vi.fn() }; } }));
 Element.prototype.scrollIntoView = vi.fn(); // jsdom has no layout to scroll
-const { EditorialPlayer } = await import("./EditorialPlayer");
+const { EditorialPlayer, ListPlayerContext } = await import("./EditorialPlayer");
 const { Wishlist } = await import("@/components/Wishlist");
 
 const stored = () => JSON.parse(window.localStorage.getItem("ml-wishlist") ?? "[]") as { kind: string; name: string; note: string; image?: string }[];
@@ -125,6 +125,20 @@ describe("songs on the Play List", () => {
     expect(screen.getAllByText("Playing")).toHaveLength(2); // the poster and its row in My Songs agree
     fireEvent.click(screen.getAllByRole("button", { name: "Pause Ivy" })[0]!);
     expect(toggle).toHaveBeenCalledTimes(2);
+  });
+
+  it("plays through the player a page lends it, as the Listening Room does", () => {
+    saveSong(ivy);
+    const lent = { track: { title: "", artist: "", link: "", house: "", show: "" }, playing: false, positionMs: 0, toggle: vi.fn(), playList: vi.fn() };
+    const room = (player: typeof lent) => <ListPlayerContext value={player}><Wishlist posters /></ListPlayerContext>;
+    const view = render(room(lent));
+    expect(screen.queryByText("In the player")).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Play Ivy" }));
+    expect(lent.playList).toHaveBeenCalledWith([expect.objectContaining({ title: "Ivy", link: `https://open.spotify.com/track/${ivy.spotify}` })], 0);
+    view.rerender(room({ ...lent, playing: true, track: { ...lent.track, title: "Ivy", artist: ivy.artist, house: "My Songs", link: `https://open.spotify.com/track/${ivy.spotify}` } }));
+    expect(screen.getAllByText("Playing")).toHaveLength(2);
+    fireEvent.click(screen.getAllByRole("button", { name: "Pause Ivy" })[0]!);
+    expect(lent.toggle).toHaveBeenCalledOnce();
   });
 
   it("takes a saved song off for good, and brings it back on Undo", async () => {

@@ -2800,24 +2800,6 @@ main .iconic-card.fu .iconic-caption, main .iconic-card.fu .iconic-listen { opac
 .ls-want, .ls-profile { padding: 20px 24px 40px; display: flex; flex-direction: column; align-items: flex-start; gap: 24px; }
 /* Focus rings on their black blocks. */
 .ls-center :is(.wishlist, .dossier-head) :focus-visible { outline-color: var(--ls-paper); }
-/* The Want List in the room, on the fig identity. It is coloured only by setting the section's own tokens from the palette.
-   It used to borrow the room's ink and paper, and the dark feed turns ink chalk white, which left a white panel under
-   white type. Pairs are chosen for contrast: chalk on fig 900 for type, lilac fog for muted type and for rules (they are
-   also the fields' edges, so they clear 3:1), dark type on a chalk field, and a placeholder mixed to clear 4.5:1 on it. */
-.ls-want .wishlist { width: 100%; box-sizing: border-box; border-radius: 2px; padding: 40px 24px 48px;
-  --want-paper: var(--color-fig-900); --want-ink: var(--color-chalk-white); --want-muted: var(--color-lilac-fog); --want-rule: var(--color-lilac-fog);
-  --want-green: var(--color-acid-lime); --want-green-hover: var(--color-acid-muted);
-  --want-field: var(--color-chalk-white); --want-field-ink: var(--color-fig-black); --want-field-muted: color-mix(in oklab, var(--color-fig-800) 70%, var(--color-chalk-white));
-  --want-panel: var(--color-fig-950); --want-well: var(--color-chalk-white);
-  --foreground: var(--want-ink); --muted-foreground: var(--want-muted); --border: var(--want-rule);
-  /* The room's type in place of the journal's: Isidora for the reading and small type, WTF Hammer for the headline. */
-  --font-editorial: var(--font-isidora); --font-iconic: var(--font-isidora); --font-cover: var(--font-hammer); }
-.ls-want :is(.want-deck, .wish-empty) { font-style: normal; }
-.ls-want :is(.want-row-number, .want-look h4, .want-playlist-heading h3, .want-signals h4) { font-family: var(--font-hammer); text-transform: uppercase; letter-spacing: .01em; line-height: 1; }
-.ls-want .want-heading { font-size: clamp(72px, 18cqi, 198px); }
-.ls-want .want-playlist li { border-bottom-color: var(--want-rule); }
-@container (max-width: 900px) { .ls-want .want-output-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .ls-want .want-playlist { grid-column: 1 / -1; } }
-@container (max-width: 560px) { .ls-want .want-output-grid { grid-template-columns: minmax(0, 1fr); } .ls-want .wishlist { padding: 32px 16px 40px; } }
 /* Each view's closing Back to the feed sits on the room's dark ground, so its outline button takes chalk ink. */
 .ls-profile, .ls-want, .ls-contents-stage, .ls-board { --cover-type: var(--color-chalk-white); --cover-paper: var(--color-fig-black); }
 /* The dossier's solid buttons are "foreground ground, background type"; the room's background token is transparent,
@@ -4489,6 +4471,7 @@ input::placeholder, textarea::placeholder { color: color-mix(in oklab, var(--col
   --eh-ease: cubic-bezier(0.16, 1, 0.3, 1);
   --eh-hair: 1px solid rgba(20, 7, 19, 0.08);
   --eh-hair-dark: 1px solid rgba(250, 249, 246, 0.10);
+  --eh-vw: 1vw; /* the Want List measures by this, so the Listening Room can size it to its column */
   --eh-pad: clamp(20px, 4.4vw, 88px);
   --eh-max: 1760px;
   --eh-dock: 56px;
@@ -5164,15 +5147,15 @@ body:has(.eh) .eh-quiz :focus-visible { outline: 2px solid var(--color-fig-black
 /* The Want List on the Editorial Home: the same component, re-coloured through its own --want-* tokens into the home's
    chalk paper, fig ink and hairlines. Its amber accent becomes fig ink (acid lime is kept for live sound only), and its
    type moves to the home's faces: Hammer XXX for the title like STYLUST, Bodoni for titles, Isidora for small type. */
-.eh .wishlist { max-width: var(--eh-max); margin: 0 auto; box-sizing: border-box; padding: clamp(28px, 3vw, 48px) var(--eh-pad) clamp(40px, 5vw, 96px);
+.eh .wishlist { max-width: var(--eh-max); margin: 0 auto; box-sizing: border-box; padding: clamp(28px, 3 * var(--eh-vw), 48px) var(--eh-pad) clamp(40px, 5 * var(--eh-vw), 96px);
   --want-paper: var(--color-chalk-white); --want-ink: var(--color-ink-body); --want-muted: var(--color-ink-muted); --want-rule: rgba(20, 7, 19, .12);
   --want-green: var(--color-ink-mark); --want-green-hover: var(--color-ink-body);
   --want-field: transparent; --want-field-ink: var(--color-ink-body); --want-field-muted: var(--color-ink-muted);
   --want-panel: #F2EEE6; --want-well: #F2EEE6;
   --foreground: var(--color-ink-body); --muted-foreground: var(--color-ink-muted); --border: rgba(20, 7, 19, .12); --primary: var(--color-ink-mark);
   --font-editorial: var(--font-bodoni); --font-iconic: var(--font-isidora); font-family: var(--font-isidora); }
-.eh .want-masthead { border-bottom: 1px solid var(--color-ink-body); padding-bottom: clamp(16px, 2vw, 28px); margin-bottom: clamp(24px, 3vw, 40px); }
-.eh .wishlist .want-heading { margin: 0; text-align: left; font-family: var(--font-hammer-xxx); font-style: normal; font-weight: 400; font-size: clamp(56px, 7vw, 132px); line-height: .8; letter-spacing: 0; text-transform: uppercase; color: var(--color-ink-mark); }
+.eh .want-masthead { border-bottom: 1px solid var(--color-ink-body); padding-bottom: clamp(16px, 2 * var(--eh-vw), 28px); margin-bottom: clamp(24px, 3 * var(--eh-vw), 40px); }
+.eh .wishlist .want-heading { margin: 0; text-align: left; font-family: var(--font-hammer-xxx); font-style: normal; font-weight: 400; font-size: clamp(56px, 7 * var(--eh-vw), 132px); line-height: .8; letter-spacing: 0; text-transform: uppercase; color: var(--color-ink-mark); }
 .eh .wishlist .want-heading-want { font-family: var(--font-hammer); }
 .eh .wishlist .want-heading-list { font-family: var(--font-hammer-xxx); }
 .eh :is(.want-section-label, .want-look-meta, .want-look-image > span, .want-playlist-heading > span, .want-playlist-note, .want-footer, .want-artist > span, .want-song-panel label > span, .wish-col-title, .wish-meta, .wish-num, .wish-kind button) { font-family: var(--font-isidora); font-weight: 500; font-size: 11px; letter-spacing: var(--tracking-kicker); }
@@ -5209,26 +5192,26 @@ body:has(.eh) .eh-quiz :focus-visible { outline: 2px solid var(--color-fig-black
    Two posters at the top of the home's Want List: every saved item is one full-width line, and the picked one stands tall.
    Fashion is Juana Light with the product in Bold; a song is Hammer into Condensed XXX. Music sits on fig-mid, so the two
    lists never read as one. Type is sized once by the component, then only moved and stretched. */
-.wp-lists { margin: 0 calc(var(--eh-pad) * -1) clamp(40px, 5vw, 80px); }
+.wp-lists { margin: 0 calc(var(--eh-pad) * -1) clamp(40px, 5 * var(--eh-vw), 80px); }
 .wp { --ground: var(--color-fig-black); --rest: #8E788C; }
-.wp[data-kind="song"] { --ground: var(--color-ink-deck); --rest: #A08C9D; margin-top: clamp(30px, 5vw, 80px); }
-.wp-mast { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; padding: 0 var(--eh-pad) clamp(18px, 2vw, 30px); color: var(--color-ink-mark); }
-.wp-mast h2 { margin: 0; padding-top: .1em; display: flex; gap: .1em; font: 400 clamp(88px, 15vw, 270px)/.7 var(--font-hammer); text-transform: uppercase; white-space: nowrap; }
+.wp[data-kind="song"] { --ground: var(--color-ink-deck); --rest: #A08C9D; margin-top: clamp(30px, 5 * var(--eh-vw), 80px); }
+.wp-mast { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; padding: 0 var(--eh-pad) clamp(18px, 2 * var(--eh-vw), 30px); color: var(--color-ink-mark); }
+.wp-mast h2 { margin: 0; padding-top: .1em; display: flex; gap: .1em; font: 400 clamp(min(88px, 19 * var(--eh-vw)), 15 * var(--eh-vw), 270px)/.7 var(--font-hammer); text-transform: uppercase; white-space: nowrap; }
 .wp-mast h2 span { display: inline-block; transform-origin: 50% .6em; }
 .wp-mast h2 span + span { font-family: var(--font-hammer-xxx); }
-.wp-mast p { margin: 0; text-align: right; text-wrap: balance; font: italic 300 clamp(18px, 2vw, 32px)/1.15 var(--font-juana); }
-.wp-mast b { display: block; font: 400 clamp(38px, 5vw, 84px)/.9 var(--font-hammer); }
+.wp-mast p { margin: 0; text-align: right; text-wrap: balance; font: italic 300 clamp(18px, 2 * var(--eh-vw), 32px)/1.15 var(--font-juana); }
+.wp-mast b { display: block; font: 400 clamp(38px, 5 * var(--eh-vw), 84px)/.9 var(--font-hammer); }
 /* The faces, by letter. */
 .wp [data-face="light"] { font-family: var(--font-juana); font-weight: 300; }
 .wp [data-face="bold"] { font-family: var(--font-juana); font-weight: 700; }
 .wp [data-face="hammer"] { font-family: var(--font-hammer); font-weight: 400; }
 .wp [data-face="xxx"] { font-family: var(--font-hammer-xxx); font-weight: 400; }
 /* The sentence that adds something. */
-.wp-say { margin: 0 var(--eh-pad); padding: 14px 0 12px; border-block: 1px solid var(--color-ink-mark); display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: clamp(10px, 1.4vw, 22px); color: var(--color-ink-mark); }
-.wp-say > i { font: italic 300 clamp(28px, 4vw, 62px)/1 var(--font-juana); white-space: nowrap; }
-.wp-write { position: relative; display: block; height: clamp(44px, 5vw, 76px); overflow: hidden; }
+.wp-say { margin: 0 var(--eh-pad); padding: 14px 0 12px; border-block: 1px solid var(--color-ink-mark); display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: clamp(10px, 1.4 * var(--eh-vw), 22px); color: var(--color-ink-mark); }
+.wp-say > i { font: italic 300 clamp(28px, 4 * var(--eh-vw), 62px)/1 var(--font-juana); white-space: nowrap; }
+.wp-write { position: relative; display: block; height: clamp(44px, 5 * var(--eh-vw), 76px); overflow: hidden; }
 .wp-write input { position: absolute; inset: 0; width: 100%; opacity: 0; font-size: 20px; cursor: text; }
-.wp-ghost { position: absolute; inset: 0; display: flex; align-items: center; pointer-events: none; overflow: hidden; font-size: clamp(34px, 4.6vw, 70px); line-height: 1; text-transform: uppercase; white-space: pre; }
+.wp-ghost { position: absolute; inset: 0; display: flex; align-items: center; pointer-events: none; overflow: hidden; font-size: clamp(34px, 4.6 * var(--eh-vw), 70px); line-height: 1; text-transform: uppercase; white-space: pre; }
 .wp-ghost[data-long="true"] { justify-content: flex-end; }
 .wp-hint { color: var(--color-ink-muted); font: italic 300 .84em/1 var(--font-juana); text-transform: none; }
 .wp-ghost u { flex: none; width: 3px; height: .74em; margin-inline: 4px; background: currentColor; opacity: 0; }
@@ -5236,12 +5219,12 @@ body:has(.eh) .eh-quiz :focus-visible { outline: 2px solid var(--color-fig-black
 .wp-btn.wp-btn { height: 52px; padding: 0 16px; letter-spacing: 0; } .wp-btn .eh-mix { font-size: 26px; } .wp-btn .eh-mix i { font-size: 19px; }
 .wp-message { margin: 14px var(--eh-pad) 0; color: var(--color-ink-body); font-size: 14px; }
 /* The poster. */
-.wp-poster { margin-top: clamp(18px, 2vw, 30px); padding: clamp(16px, 2vw, 30px) var(--eh-pad) 26px; background: var(--ground); color: var(--color-chalk-white); }
+.wp-poster { margin-top: clamp(18px, 2 * var(--eh-vw), 30px); padding: clamp(16px, 2 * var(--eh-vw), 30px) var(--eh-pad) 26px; background: var(--ground); color: var(--color-chalk-white); }
 .wp-bar { display: flex; justify-content: space-between; align-items: center; min-height: 44px; margin-bottom: 14px; color: #C9BCC7; }
 .wp-bar span, .wp-hold, .wp-card small { font: 500 11px/1.6 var(--font-isidora); letter-spacing: var(--tracking-kicker); text-transform: uppercase; }
 .wp-hold { min-height: 44px; padding: 0 2px; color: var(--color-chalk-white); cursor: pointer; } .wp-hold:hover { text-decoration: underline; text-underline-offset: 4px; }
 .wp-all { margin-top: 10px; }
-.wp-empty { margin: 0; padding: 40px 0 60px; font: italic 300 clamp(30px, 5vw, 72px)/1.05 var(--font-juana); text-wrap: balance; }
+.wp-empty { margin: 0; padding: 40px 0 60px; font: italic 300 clamp(30px, 5 * var(--eh-vw), 72px)/1.05 var(--font-juana); text-wrap: balance; }
 .wp-lines { position: relative; list-style: none; margin: 0; padding: 0; }
 .wp-lines li { position: absolute; inset: 0 0 auto; height: 0; }
 .wp-line { position: absolute; left: 0; top: 0; display: block; width: max-content; padding: 0; line-height: .73; white-space: pre; text-align: left; text-transform: uppercase; transform-origin: 0 0; color: var(--rest); cursor: pointer; }
@@ -5251,10 +5234,10 @@ body:has(.eh) .eh-quiz :focus-visible { outline: 2px solid var(--color-fig-black
 .wp-lines [data-on="true"] .wp-line { color: var(--color-chalk-white); }
 .wp-lines li::after { content: ""; position: absolute; inset: calc(var(--mid, 0px) - 3px) 0 auto; height: 6px; background: var(--color-chalk-white); transform: scaleX(0); transform-origin: 0 50%; pointer-events: none; }
 .wp-lines li[data-leaving]::after { transform: none; }
-.wp-card { margin-top: 24px; padding-top: 16px; border-top: 1px solid rgba(250, 249, 246, .28); display: grid; grid-template-columns: auto minmax(0, 1fr) minmax(0, 1fr) auto; gap: 8px clamp(16px, 2.4vw, 44px); align-items: center; }
+.wp-card { margin-top: 24px; padding-top: 16px; border-top: 1px solid rgba(250, 249, 246, .28); display: grid; grid-template-columns: auto minmax(0, 1fr) minmax(0, 1fr) auto; gap: 8px clamp(16px, 2.4 * var(--eh-vw), 44px); align-items: center; }
 @media (min-width: 761px) { .wp-card[data-sounds] { grid-template-columns: auto minmax(0, 1fr) auto minmax(0, 1fr) auto; } }
 .wp-no { font: 400 46px/1 var(--font-hammer); }
-.wp-card p { margin: 0; font: italic 300 clamp(18px, 1.7vw, 25px)/1.25 var(--font-juana); overflow-wrap: anywhere; } .wp-card small { display: block; font-style: normal; color: #C9BCC7; }
+.wp-card p { margin: 0; font: italic 300 clamp(18px, 1.7 * var(--eh-vw), 25px)/1.25 var(--font-juana); overflow-wrap: anywhere; } .wp-card small { display: block; font-style: normal; color: #C9BCC7; }
 .wp-card a { display: inline-flex; align-items: center; gap: 4px; font: 500 13px/1 var(--font-isidora); text-decoration: underline; text-underline-offset: 4px; padding-block: 16px; margin-block: -8px; } .wp-card a svg { width: 14px; height: 14px; }
 .wp-card textarea { display: block; width: 100%; min-height: 52px; padding: 14px 16px; border: 0; border-radius: 0; font: 500 16px/1.45 var(--font-isidora); field-sizing: content; resize: none; }
 .wp-card mark { background: none; color: inherit; } .wp-card mark[data-live] { padding: 1px 5px; background: var(--color-acid-lime); color: var(--color-fig-black); }
@@ -5264,8 +5247,8 @@ body:has(.eh) .eh-quiz :focus-visible { outline: 2px solid var(--color-fig-black
 .wp-card .wp-sample { font: 500 14px/1.5 var(--font-isidora); color: #C9BCC7; }
 .eh .wp :is(button, input, textarea, a, .wp-track):focus-visible { outline: 2px solid currentColor; outline-offset: 4px; }
 /* The same pieces as squares: swipe one to the middle and its line stands; tap a line and its square slides here. */
-.wp-rail { position: relative; padding: clamp(28px, 4vw, 60px) 0 clamp(10px, 2vw, 30px); }
-.wp-track { --w: min(76vw, 480px); position: relative; list-style: none; margin: 0; padding: 0 calc(50% - var(--w) / 2); display: flex; gap: clamp(8px, 2vw, 34px); overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scrollbar-width: none; }
+.wp-rail { position: relative; padding: clamp(28px, 4 * var(--eh-vw), 60px) 0 clamp(10px, 2 * var(--eh-vw), 30px); }
+.wp-track { --w: min(76 * var(--eh-vw), 480px); position: relative; list-style: none; margin: 0; padding: 0 calc(50% - var(--w) / 2); display: flex; gap: clamp(8px, 2 * var(--eh-vw), 34px); overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scrollbar-width: none; }
 .wp-track::-webkit-scrollbar { display: none; }
 .wp-square { flex: 0 0 var(--w); scroll-snap-align: center; cursor: pointer; }
 .wp-sq { position: relative; aspect-ratio: 1; padding: 7%; display: flex; flex-direction: column; gap: 6%; overflow: clip; transform-origin: 50% 100%; background: var(--color-fig-black); color: var(--color-chalk-white); }
@@ -5276,21 +5259,21 @@ body:has(.eh) .eh-quiz :focus-visible { outline: 2px solid var(--color-fig-black
 .wp-word { display: block; width: max-content; line-height: .81; } .wp-word span { display: inline-block; transform-origin: 50% .74em; }
 .wp-sq .wp-show { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0 12px; min-height: 0; margin-bottom: -2%; padding-bottom: 3%; border-bottom: 1px solid color-mix(in oklab, currentColor 35%, transparent); overflow: visible; }
 .wp-show b { font-family: var(--font-juana); font-weight: 300; font-size: 1.75em; line-height: 1.1; letter-spacing: -.02em; }
-.wp-sq p { margin: 0; min-height: 2.9em; font-size: clamp(13px, 1.25vw, 16px); line-height: 1.45; text-wrap: pretty; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; }
+.wp-sq p { margin: 0; min-height: 2.9em; font-size: clamp(13px, 1.25 * var(--eh-vw), 16px); line-height: 1.45; text-wrap: pretty; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; }
 .wp-arrows { position: absolute; inset: calc(50% - 26px) var(--eh-pad) auto; display: flex; justify-content: space-between; pointer-events: none; }
 .wp-arrow.wp-arrow { pointer-events: auto; width: 52px; height: 52px; padding: 0; background: var(--color-chalk-white); color: var(--color-ink-mark); }
 @media (hover: hover) { .wp-arrow.wp-arrow:hover { background: var(--color-ink-mark); color: var(--color-chalk-white); } }
 /* Style my list: the search results as a stylist's checklist. Lime (amber in the Listening Room) marks only what is ticked. */
 .want-check { --tick: var(--want-green); --check: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='20 6 9 17 4 12'/%3E%3C/svg%3E"); }
 .eh .want-check { --tick: var(--color-acid-lime); }
-.want-check > header { display: grid; gap: 14px; margin-bottom: clamp(24px, 2.6vw, 44px); } .want-check > header p { margin: 0; max-width: 52ch; font-size: 15px; line-height: 1.5; }
-.wishlist .want-check h4 { margin: 0; font-size: clamp(44px, 7.4vw, 136px); line-height: .9; font-weight: 400; color: var(--want-ink); }
+.want-check > header { display: grid; gap: 14px; margin-bottom: clamp(24px, 2.6 * var(--eh-vw), 44px); } .want-check > header p { margin: 0; max-width: 52ch; font-size: 15px; line-height: 1.5; }
+.wishlist .want-check h4 { margin: 0; font-size: clamp(44px, 7.4 * var(--eh-vw), 136px); line-height: .9; font-weight: 400; color: var(--want-ink); }
 .want-check h4 > span { display: flex; flex-wrap: wrap; align-items: baseline; } .want-check h4 i { margin-right: .22em; font-family: var(--font-juana); font-style: normal; font-weight: 300; letter-spacing: -.03em; }
 .want-check h4 b { font-family: var(--font-hammer); font-weight: 400; text-transform: uppercase; letter-spacing: 0; } .want-check h4 b[data-face="xxx"] { font-family: var(--font-hammer-xxx); }
-.want-check-grid { display: grid; gap: 40px clamp(20px, 2.4vw, 44px); } .want-check-grid > * { min-width: 0; }
+.want-check-grid { display: grid; gap: 40px clamp(20px, 2.4 * var(--eh-vw), 44px); } .want-check-grid > * { min-width: 0; }
 .wishlist .want-check .sd-rail { overflow: hidden; background: var(--want-panel); color: var(--want-ink); } .want-check .sd-rail svg { display: block; width: 100%; height: auto; }
 .want-check-count { margin: 14px 0 0; font-size: 13px; } .want-check-count mark { padding: 3px 8px; background: transparent; color: inherit; box-shadow: inset 0 0 0 1px var(--want-rule); font-variant-numeric: tabular-nums; } .want-check-count mark[data-on="true"] { background: var(--tick); color: var(--color-ink-mark); box-shadow: none; }
-.want-check-racks { display: grid; gap: 36px clamp(20px, 2.4vw, 44px); margin-top: 28px; } .want-check-racks section { min-width: 0; }
+.want-check-racks { display: grid; gap: 36px clamp(20px, 2.4 * var(--eh-vw), 44px); margin-top: 28px; } .want-check-racks section { min-width: 0; }
 .wishlist .want-check h5 { display: flex; justify-content: space-between; gap: 12px; margin: 0; padding-bottom: 10px; border-bottom: 1px solid var(--want-ink); font-family: var(--font-isidora); font-size: 11px; font-weight: 500; letter-spacing: var(--tracking-kicker); text-transform: uppercase; color: var(--want-ink); } .want-check h5 span { color: var(--want-muted); font-variant-numeric: tabular-nums; }
 .want-check-racks ul { list-style: none; margin: 0; padding: 0; } .want-check-racks li { padding: 8px 0 16px; border-bottom: 1px solid var(--want-rule); }
 .want-check label { display: flex; align-items: center; gap: 14px; min-height: 52px; cursor: pointer; }
@@ -5309,10 +5292,10 @@ body:has(.eh) .eh-quiz :focus-visible { outline: 2px solid var(--color-fig-black
 @media (forced-colors: active) { .want-check input[type="checkbox"]::before { background: CanvasText; } }
 /* Paste a link, in one line of the same type as "I want…". */
 .eh .link-paste--short { display: block; margin: 0 0 12px; padding: 0; border: 0; } .eh .link-paste--short .wp-say { margin: 0; } .eh .link-paste--short .wp-say + .wp-say { border-top: 0; }
-.eh .link-paste--short input { width: 100%; min-width: 0; height: clamp(44px, 5vw, 76px); padding: 0; border: 0; background: transparent; color: var(--color-ink-mark); font: 300 clamp(24px, 3.4vw, 52px)/1 var(--font-juana); letter-spacing: -.02em; }
+.eh .link-paste--short input { width: 100%; min-width: 0; height: clamp(44px, 5 * var(--eh-vw), 76px); padding: 0; border: 0; background: transparent; color: var(--color-ink-mark); font: 300 clamp(24px, 3.4 * var(--eh-vw), 52px)/1 var(--font-juana); letter-spacing: -.02em; }
 .eh .wishlist .link-paste--short input:focus-visible { outline: none; box-shadow: inset 0 -3px var(--color-ink-mark); }
 .eh .link-paste--short input::placeholder { color: var(--color-ink-muted); opacity: 1; font-style: italic; } .link-short-finish p { grid-column: 1 / -1; margin: 0; font-size: 13px; color: var(--color-ink-muted); }
-.link-short-line { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 20px; margin: 12px 0 0; font-size: 13px; } .link-short-name { font: 300 clamp(28px, 3.4vw, 52px)/1.05 var(--font-juana); letter-spacing: -.02em; } .link-short-name b { font-weight: 700; }
+.link-short-line { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 20px; margin: 12px 0 0; font-size: 13px; } .link-short-name { font: 300 clamp(28px, 3.4 * var(--eh-vw), 52px)/1.05 var(--font-juana); letter-spacing: -.02em; } .link-short-name b { font-weight: 700; }
 
 /* One Share button: what goes in the link, then the link. */
 .want-share { width: calc(100% - 24px); max-width: 860px; max-height: 94dvh; overflow-y: auto; gap: 18px; padding: 20px; background: var(--color-chalk-white); color: var(--color-ink-mark); border: 1px solid var(--color-ink-mark); border-radius: 0; font-family: var(--font-isidora); }
@@ -5334,12 +5317,29 @@ body:has(.want-share[data-state="open"]) .eh-dock { visibility: hidden; }
 @media (min-width: 760px) { .want-share { grid-template-columns: minmax(0, 330px) minmax(0, 1fr); gap: 32px; padding: 28px; } .want-share-page { height: min(78dvh, 660px); margin-top: 0; } .want-share-choose { padding-top: 14px; } }
 .want-share-pictures { display: flex; flex-wrap: wrap; align-items: center; gap: 0 18px; font-size: 13px; } .want-share-pictures span { color: var(--color-ink-muted); } .want-share-pictures button { color: var(--color-ink-mark); text-decoration: underline; text-underline-offset: 4px; }
 
+.eh .wish-export { flex-wrap: wrap; } .eh .wish-export > * { flex: 0 0 auto; } @media (max-width: 560px) { .eh .wish-export > * { flex: 1 0 auto; } } /* never narrower than their words */
 .eh .want-plain { margin-top: 0; } .want-plain .wish-grid { padding: 20px 0 28px; }
 @media (max-width: 760px) {
   .wp-say { grid-template-columns: auto minmax(0, 1fr); } .wp-say .wp-btn { grid-column: 1 / -1; }
   .wp-card { grid-template-columns: auto minmax(0, 1fr); } .wp-card :is(textarea, .wp-btn, .wp-sample) { grid-column: 1 / -1; }
   .wp-arrows { position: static; justify-content: center; gap: 10px; margin-top: 20px; }
 }
+/* The same Want List in the Listening Room (.ls-want-home). It fills the feed's column edge to edge, so it measures by that
+   column (cqi), and the screen-width rules above are asked again of the column. */
+.ls .ls-want { padding: 0 0 40px; } .ls-want > button { margin-inline: 24px; }
+.ls .ls-want-home { --font-hammer: "WTF Hammer Compressed", "Archivo", "Helvetica Neue", Arial, sans-serif; --font-hammer-xxx: "WTF Hammer XXX Compressed", "WTF Hammer Compressed", "Archivo", "Helvetica Neue", Arial, sans-serif; } /* the room sets its posters in Juana; this list keeps the home page's faces */
+.ls main .ls-want-home .ls-studio.ms { margin: 0; padding: 0; background: none; border: 0; }
+.ls .ls-want-home .ms-head h2 { font-family: var(--font-hammer); font-weight: 400; letter-spacing: .005em; font-size-adjust: none; }
+.eh.ls-want-home { --eh-vw: 1cqi; --eh-pad: clamp(20px, 4.4cqi, 88px); --eh-dock: 0px; width: 100%; min-height: 0; padding-bottom: 0; }
+@media (max-width: 900px) { .eh.ls-want-home { --eh-dock: 80px; } } /* phones: My Songs' Add a song rests on the player bar */
+@container (max-width: 900px) { .ls-want-home .wish-form { grid-template-columns: 1fr 1fr; } .ls-want-home :is(.wish-kind, .wish-photo) { grid-column: 1 / -1; } .ls-want-home .wish-grid { grid-template-columns: 1fr; gap: 40px; } }
+@container (max-width: 760px) {
+  .ls-want-home .wp-say { grid-template-columns: auto minmax(0, 1fr); } .ls-want-home .wp-say .wp-btn { grid-column: 1 / -1; }
+  .ls-want-home .wp-card.wp-card { grid-template-columns: auto minmax(0, 1fr); } .ls-want-home .wp-card :is(textarea, .wp-btn, .wp-sample) { grid-column: 1 / -1; }
+  .ls-want-home .wp-arrows { position: static; justify-content: center; gap: 10px; margin-top: 20px; }
+}
+@container (max-width: 639px) { .ls-want-home .want-check-racks { grid-template-columns: minmax(0, 1fr); } }
+@container (max-width: 560px) { .ls-want-home .wish-form { grid-template-columns: 1fr; } .ls-want-home .wish-form > button[type="submit"] { grid-column: 1 / -1; } .ls-want-home .wish-list li[data-photo] { grid-template-columns: 28px 56px 1fr auto; } .ls-want-home .wish-thumb { width: 56px; } }
 @media (prefers-reduced-motion: no-preference) {
   .wp-mast h2 span { transition: transform .8s var(--eh-ease); }
   .wp-lines[data-ready="true"] :is(li, .wp-line) { transition: transform .85s var(--eh-ease), color .4s; }
@@ -5700,7 +5700,7 @@ body:has(.eh-dock[data-shown="false"]) .eh-ticker { bottom: env(safe-area-inset-
   --ms-serif: "Juana", "Bodoni Moda", "Didot", serif; --ms-serif-alt: "Juana Alt", var(--ms-serif);
   color: var(--ms-ink); font-family: var(--font-isidora); font-weight: 500;
 }
-body:has(main.eh) .ms {
+body:has(:is(main.eh, .ls-want-home)) .ms {
   --ms-ink: var(--color-ink-mark); --ms-paper: var(--color-chalk-white); --ms-raised: var(--color-chalk-white);
   --ms-live: var(--color-fig-black); --ms-live-ground: var(--color-acid-lime);
 }
@@ -5750,8 +5750,8 @@ body:has(main.eh) .ms {
 .ms-row[data-land]:focus { outline: none; background: color-mix(in oklab, var(--ms-ink) 8%, transparent); }
 .ms-state { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 14px; margin-top: 7px !important; font-size: 13px; }
 .ms-here { color: var(--ms-live); }
-body:has(main.eh) .ms-here:not([data-live]) { color: var(--ms-soft); }
-body:has(main.eh) .ms-here[data-live] { padding: 1px 6px; background: var(--ms-live-ground); }
+body:has(:is(main.eh, .ls-want-home)) .ms-here:not([data-live]) { color: var(--ms-soft); }
+body:has(:is(main.eh, .ls-want-home)) .ms-here[data-live] { padding: 1px 6px; background: var(--ms-live-ground); }
 .ms-row-acts { display: flex; align-items: center; }
 .ms-none { max-width: 60px; font-size: 12px; line-height: 1.2; text-align: right; color: var(--ms-soft); }
 
@@ -5852,7 +5852,7 @@ body:has(main.eh) .ms-here[data-live] { padding: 1px 6px; background: var(--ms-l
 
 /* On the Editorial Home it is the Want List's input: flush with the section, two songs to a line where there's room, and Add a
    song resting on the dock while the list is on screen. */
-.eh .want-songs { container-type: inline-size; padding-top: clamp(28px, 4vw, 56px); }
+.eh .want-songs { container-type: inline-size; padding-top: clamp(28px, 4 * var(--eh-vw), 56px); }
 .eh .ls-studio.ms { --ms-pad: 0px; padding: 0; animation: none; }
 .eh .ms-head h2 { font-family: var(--font-hammer); font-weight: 400; font-size: clamp(76px, 13cqi, 184px); line-height: .84; letter-spacing: .005em; text-transform: uppercase; }
 .eh .ms-add { bottom: calc(var(--eh-dock) + var(--eh-ticker) + env(safe-area-inset-bottom)); border-bottom: 1px solid var(--ms-line); }
