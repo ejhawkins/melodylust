@@ -43,6 +43,9 @@ import { StyleProfileQuiz } from "@/components/StyleProfileQuiz";
 import { useStyleProfile } from "@/lib/use-style-profile";
 import { StoryDialog } from "@/components/StoryDialog";
 import { Wishlist } from "@/components/Wishlist";
+import { ListPlayerContext, type ListPlayer } from "@/components/editorial/EditorialPlayer";
+import { spotifyTrackId } from "@/lib/album-art";
+import { SAMPLE_WISH } from "@/lib/featured-note";
 import { ListenWantShelf } from "@/components/ListenWantShelf";
 import { ListenStudio } from "@/components/ListenStudio";
 import { moodboards } from "@/components/StyleMatrix";
@@ -457,6 +460,17 @@ function ListeningRoom() {
     askAgain(songs[0]);
     playAs(list, songs, 0);
   };
+  // The player bar as the Want List sees it, so a saved song can say Playing or Paused and its button works the bar.
+  const songId = listening ? spotifyTrackId(song.link) : null;
+  const listPlayer: ListPlayer = {
+    track: { title: song.title, artist: song.artist, link: songId ? `https://open.spotify.com/track/${songId}` : "", house: songId ? "My Songs" : "", show: "" },
+    playing: phase === "playing", positionMs: phase === "paused" ? 1 : 0,
+    toggle: () => { if (phase === "playing") player.current?.pause(); else player.current?.start(); },
+    playList: (tracks, at) => {
+      const songs = tracks.map(({ title, artist, link, art }): MixSong => ({ caption: `${title} — ${artist}`, title, artist, art: art ?? "", alt: "", link })), next = songs[at];
+      if (next) { askAgain(next); playStudio(songs, at); }
+    },
+  };
   // A playlist's own page takes the room: the right side is away while one is open, and its button in the bar brings it back
   // for as long as the reader stays with the playlists. Everywhere else it is as they left it. Phones have no right side.
   const onPlaylist = view.kind === "contents" && !phone && allSoundtracks.some(p => p.id === chosen);
@@ -528,13 +542,11 @@ function ListeningRoom() {
     playStudio(queue, index);
     window.history.replaceState(window.history.state, "", window.location.pathname + window.location.hash);
   }, []);
-  // "Read the report" opens the Runway Report panel (the library) and brings it into view, on phones too.
+  // "Read the report" opens the latest Runway Note in the feed; with none filed, the Runway Report panel, on phones too.
   const openReport = () => {
+    if (latestNote) return open({ kind: "note", id: latestNote.id }, `note-${latestNote.id}`);
     setLibraryOpen(true);
-    requestAnimationFrame(() => {
-      const panel = document.getElementById("ls-runway-report");
-      panel?.scrollIntoView({ behavior: prefersReducedMotion() ? "auto" : "smooth", block: "start" });
-    });
+    requestAnimationFrame(() => document.getElementById("ls-runway-report")?.scrollIntoView({ behavior: prefersReducedMotion() ? "auto" : "smooth", block: "start" }));
   };
   // The library's Style Matrix widget opens the full board: back to the feed if needed, its section open, then to it.
   const openMatrix = () => {
@@ -545,7 +557,13 @@ function ListeningRoom() {
       heading?.scrollIntoView({ behavior: prefersReducedMotion() ? "auto" : "smooth", block: "start" });
     });
   };
+  // The Fashion screen (the matrix, the capsule, the swivel), from the library's Moodboards or the issue's Fashion tile.
+  const openFashion = () => {
+    flushSync(() => { setView({ kind: "feed" }); setActive("mix"); setShelf("fashion"); });
+    requestAnimationFrame(() => document.querySelector(".ls-fashion")?.scrollIntoView({ behavior: prefersReducedMotion() ? "auto" : "smooth", block: "start" }));
+  };
   const pickIssue = (tab: IssueTab) => {
+    if (tab === "fashion") return openFashion();
     if (tab === "reading") return openReading();
     if (tab === "featured" || tab === "beat" || tab === "boards") {
       setView({ kind: "feed" }); setShelf(tab);
@@ -554,9 +572,9 @@ function ListeningRoom() {
     if (tab === "playlists") return open({ kind: "contents" }, "mix");
     if (tab === "want") return openWant();
     setView({ kind: "feed" });
-    setShelf(tab === "notes" ? "style" : tab === "runway" ? "runway" : "fashion");
-    // Fashion and Runway Songs open above the pill row, so go to the section itself; the notes open right under the row.
-    requestAnimationFrame(() => document.querySelector(tab === "fashion" ? ".ls-fashion" : tab === "runway" ? "section[aria-labelledby='ls-runway']" : ".ls-shelf-pills")?.scrollIntoView({ behavior: "smooth", block: "start" }));
+    setShelf(tab === "notes" ? "style" : "runway");
+    // Runway Songs opens above the pill row, so go to the section itself; the notes open right under the row.
+    requestAnimationFrame(() => document.querySelector(tab === "runway" ? "section[aria-labelledby='ls-runway']" : ".ls-shelf-pills")?.scrollIntoView({ behavior: "smooth", block: "start" }));
   };
 
   return (
@@ -586,6 +604,7 @@ function ListeningRoom() {
           onCapsule={() => open({ kind: "capsule" }, "capsule")}
           onDay={() => open({ kind: "day" }, "day")}
           onMatrix={openMatrix}
+          onFashion={openFashion}
           onContents={() => open({ kind: "contents" }, "mix")}
           contentsShown={view.kind === "contents"}
           soundtrack={soundtrackLeft ? soundtrackList : undefined}
@@ -600,9 +619,9 @@ function ListeningRoom() {
               gets the way back at the top too, pinned while it scrolls; each still ends with Back to the feed. */}
           {view.kind !== "feed" && <div className="ls-back-top"><Button variant="listenCategory" size="chip" onClick={goHome}><ArrowLeft aria-hidden />Back to the feed</Button></div>}
           {view.kind === "want" ? (
-            // The home page's Want List, loaded right here and re-inked black and white.
+            // The home page's own Want List, the same in every way but its width; its songs play in the room's player.
             <div className="ls-want">
-              <Wishlist />
+              <ListPlayerContext value={listPlayer}><div className="eh ls-want-home"><Wishlist sample={SAMPLE_WISH} posters /></div></ListPlayerContext>
               <Button variant="listenCategory" size="chip" onClick={goHome}>Back to the feed</Button>
             </div>
           ) : view.kind === "day" ? (
@@ -721,7 +740,7 @@ function ListeningRoom() {
 
       <ListenPlayer song={song} listening={listening} onListen={() => (onRunway ? playRunway(now) : onStudio && studioQueue ? playStudio(studioQueue, now) : onList && listId ? playList(listId, now) : play(now))}
         onPrev={() => go(step(queue.length, now, -1))} onNext={() => go(step(queue.length, now, 1))}
-        wearingOpen={passOpen} onWearingChange={onPlaylist ? setPassOnPlaylist : setWearingOpen} sheet={phone} autoOpen={shelf !== "featured" && view.kind !== "contents"}
+        wearingOpen={passOpen} onWearingChange={onPlaylist ? setPassOnPlaylist : setWearingOpen} sheet={phone} autoOpen={shelf !== "featured" && view.kind !== "contents" && view.kind !== "want"}
         controls={player} onPhase={(phase, link) => setHeard({ phase, link })} onEnded={() => { if (now < queue.length - 1) go(now + 1); }}
         shop={<ListenProductCard active={phone && listening} songKey={song.caption} {...(songLook?.pieces.length ? { products: songLook.pieces } : {})} />} />
 

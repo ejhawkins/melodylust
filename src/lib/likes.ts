@@ -3,14 +3,14 @@ import { useEffect, useState } from "react";
 /** A quick favourite: a look, music video, moodboard or story the reader hearted, so it sits in the listening room's
  *  library. Kept on this device, like the Want List; the key is the item's own stable id (a song caption, a YouTube id,
  *  a moodboard id or a story id), never its position in a list. */
-export type LikeKind = "look" | "video" | "board" | "story" | "playlist" | "runway" | "fashion";
+export type LikeKind = "look" | "video" | "board" | "story" | "playlist" | "runway" | "fashion" | "house";
 /** title/sub/image: a snapshot so the Favourites shelf can show the item without looking it up again. */
 export type LikeMeta = { title?: string; sub?: string; image?: string };
 export type Like = { kind: LikeKind; key: string; at: number } & LikeMeta;
 
 const KEY = "ml-likes";
 const EVT = "ml-likes-change";
-const KINDS: readonly LikeKind[] = ["look", "video", "board", "story", "playlist", "runway", "fashion"];
+const KINDS: readonly LikeKind[] = ["look", "video", "board", "story", "playlist", "runway", "fashion", "house"];
 
 const isLike = (value: unknown): value is Like => {
   const v = value as Partial<Like> | null;

@@ -6,10 +6,10 @@ import { ListenStudio } from "@/components/ListenStudio";
 import { songQueue, songSound } from "@/lib/editorial-home";
 import { fileListedSongs, removeSong } from "@/lib/want-songs";
 import { useWishlist } from "@/lib/wishlist";
-import { usePlayerIfAny } from "./EditorialPlayer";
+import { useListPlayer } from "./EditorialPlayer";
 
 export function MySongs() {
-  const player = usePlayerIfAny(), wishes = useWishlist();
+  const player = useListPlayer(), wishes = useWishlist();
   // Songs put on the Want List any other way are saved here too, each tried once per visit so a full browser can't loop.
   const tried = useRef(new Set<string>());
   useEffect(() => { fileListedSongs(tried.current); }, [wishes]);

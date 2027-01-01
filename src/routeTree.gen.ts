@@ -24,6 +24,7 @@ import { Route as ApiIndexRouteImport } from './routes/api.index'
 import { Route as ApiCatalogRouteImport } from './routes/api.catalog'
 import { Route as ApiProductsRouteImport } from './routes/api.products'
 import { Route as BoardIdRouteImport } from './routes/board.$id'
+import { Route as HouseIdRouteImport } from './routes/house.$id'
 import { Route as InfluencerIdRouteImport } from './routes/influencer.$id'
 import { Route as SongIdRouteImport } from './routes/song.$id'
 
@@ -102,6 +103,11 @@ const BoardIdRoute = BoardIdRouteImport.update({
   path: '/board/$id',
   getParentRoute: () => rootRouteImport,
 } as any)
+const HouseIdRoute = HouseIdRouteImport.update({
+  id: '/house/$id',
+  path: '/house/$id',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const InfluencerIdRoute = InfluencerIdRouteImport.update({
   id: '/influencer/$id',
   path: '/influencer/$id',
@@ -128,6 +134,7 @@ export interface FileRoutesByFullPath {
   '/api/catalog': typeof ApiCatalogRoute
   '/api/products': typeof ApiProductsRoute
   '/board/$id': typeof BoardIdRoute
+  '/house/$id': typeof HouseIdRoute
   '/influencer/$id': typeof InfluencerIdRoute
   '/song/$id': typeof SongIdRoute
   '/api/': typeof ApiIndexRoute
@@ -147,6 +154,7 @@ export interface FileRoutesByTo {
   '/api/catalog': typeof ApiCatalogRoute
   '/api/products': typeof ApiProductsRoute
   '/board/$id': typeof BoardIdRoute
+  '/house/$id': typeof HouseIdRoute
   '/influencer/$id': typeof InfluencerIdRoute
   '/song/$id': typeof SongIdRoute
   '/api': typeof ApiIndexRoute
@@ -167,6 +175,7 @@ export interface FileRoutesById {
   '/api/catalog': typeof ApiCatalogRoute
   '/api/products': typeof ApiProductsRoute
   '/board/$id': typeof BoardIdRoute
+  '/house/$id': typeof HouseIdRoute
   '/influencer/$id': typeof InfluencerIdRoute
   '/song/$id': typeof SongIdRoute
   '/api/': typeof ApiIndexRoute
@@ -188,6 +197,7 @@ export interface FileRouteTypes {
     | '/api/catalog'
     | '/api/products'
     | '/board/$id'
+    | '/house/$id'
     | '/influencer/$id'
     | '/song/$id'
     | '/api/'
@@ -207,6 +217,7 @@ export interface FileRouteTypes {
     | '/api/catalog'
     | '/api/products'
     | '/board/$id'
+    | '/house/$id'
     | '/influencer/$id'
     | '/song/$id'
     | '/api'
@@ -226,6 +237,7 @@ export interface FileRouteTypes {
     | '/api/catalog'
     | '/api/products'
     | '/board/$id'
+    | '/house/$id'
     | '/influencer/$id'
     | '/song/$id'
     | '/api/'
@@ -246,6 +258,7 @@ export interface RootRouteChildren {
   ApiCatalogRoute: typeof ApiCatalogRoute
   ApiProductsRoute: typeof ApiProductsRoute
   BoardIdRoute: typeof BoardIdRoute
+  HouseIdRoute: typeof HouseIdRoute
   InfluencerIdRoute: typeof InfluencerIdRoute
   SongIdRoute: typeof SongIdRoute
   ApiIndexRoute: typeof ApiIndexRoute
@@ -358,6 +371,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof BoardIdRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/house/$id': {
+      id: '/house/$id'
+      path: '/house/$id'
+      fullPath: '/house/$id'
+      preLoaderRoute: typeof HouseIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/influencer/$id': {
       id: '/influencer/$id'
       path: '/influencer/$id'
@@ -390,6 +410,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiCatalogRoute: ApiCatalogRoute,
   ApiProductsRoute: ApiProductsRoute,
   BoardIdRoute: BoardIdRoute,
+  HouseIdRoute: HouseIdRoute,
   InfluencerIdRoute: InfluencerIdRoute,
   SongIdRoute: SongIdRoute,
   ApiIndexRoute: ApiIndexRoute,

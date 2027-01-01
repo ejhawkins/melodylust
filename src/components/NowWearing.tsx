@@ -2,7 +2,7 @@ import { Link } from "@tanstack/react-router";
 import { Button } from "@/components/ui/button";
 
 /** "Now wearing", the listening room's right panel: three front-row calls to action, headlines in light Juana and controls
- *  in Isidora. The runway report opens the room's Runway Report panel (the library on the left), Runway Radio opens /radio
+ *  in Isidora. The runway report opens the latest Runway Note in the feed, Runway Radio opens /radio
  *  and the profile opens the Style profile in the feed.
  *  The player bar's Now wearing button still opens and closes this panel. */
 export function NowWearing({ onProfile, onReport }: { onProfile: () => void; onReport: () => void }) {
@@ -14,7 +14,7 @@ export function NowWearing({ onProfile, onReport }: { onProfile: () => void; onR
         <span className="ls-wear-num">01 · The runway report</span>
         <h2 id="ls-wear-report" className="ls-wear-title"><span>Hear what</span> <span>played.</span></h2>
         <p className="ls-wear-copy">The season's shows, read for the sound behind the clothes. A zine worth keeping.</p>
-        <Button variant="listenSolid" size="bar" className="ls-wear-btn" aria-controls="ls-runway-report" onClick={onReport}>Read the report</Button>
+        <Button variant="listenSolid" size="bar" className="ls-wear-btn" onClick={onReport}>Read the report</Button>
       </section>
 
       <section className="ls-wear-cta" aria-labelledby="ls-wear-radio">

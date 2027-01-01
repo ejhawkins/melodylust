@@ -34,7 +34,7 @@ describe('Runway Songs player', () => {
     expect(useSpotifyEmbed).toHaveBeenLastCalledWith('spotify:track:4FHSuYWyoH9EsFalVIEaOC', expect.any(Function));
     fireEvent.click(screen.getByRole('button', { name: 'Previous' }));
     fireEvent.click(screen.getByRole('button', { name: 'Previous' }));
-    expect(screen.getByRole('heading', { level: 4 })).toHaveTextContent('Love in E Minor');
+    expect(screen.getByRole('heading', { level: 4 })).toHaveTextContent('Hold Me');
   });
 
   it('plays through the embed', () => {

@@ -5,7 +5,7 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { addWish, removeWish, useWishlist } from "@/lib/wishlist";
 import { STYLE_GENRES, type StyleGenre } from "@/lib/style-profile";
-import { AXES, FIT_ITEMS, fitWish, newVoterId, savedFitWish, quadrantPoles, voteShares, type FitLook, type Quadrant } from "@/lib/fit-compass";
+import { AXES, FIT_ITEMS, fitLikeKey, fitWish, newVoterId, savedFitWish, quadrantPoles, voteShares, type FitLook, type Quadrant } from "@/lib/fit-compass";
 import { castStyleVote, getStyleVotes } from "@/lib/style-votes.functions";
 
 import { SpotifyFrame } from "@/components/SpotifyFrame";
@@ -198,7 +198,7 @@ export function FitCompass({ compact = false }: { compact?: boolean }) {
           <div className="fc-palette" aria-label={`${active.title} palette`}>{active.palette.map(c => <span key={c} style={{ background: c }} title={c} />)}</div>
           <p className="fc-tags">{active.genres.join(" · ")}</p>
           <div className="fc-actions">
-            <LikeButton kind="fashion" id={`fit-${item.id}-${active.id}`} name={active.title} sub={item.name} {...(active.images[0] ? { image: active.images[0].src } : {})} />
+            <LikeButton kind="fashion" id={fitLikeKey(item, active)} name={active.title} sub={item.name} {...(active.images[0] ? { image: active.images[0].src } : {})} />
             <Button size="sm" variant={wishId(active) ? "secondary" : "default"} aria-pressed={!!wishId(active)} onClick={() => toggleWish(active)}>
               {wishId(active) ? <Check /> : <Plus />}{wishId(active) ? "In Want List" : "Want it · counts as my pick"}</Button>
             <Button size="sm" variant="secondary" disabled={voting} aria-pressed={votes.mine === active.id} onClick={() => void vote(active)}>

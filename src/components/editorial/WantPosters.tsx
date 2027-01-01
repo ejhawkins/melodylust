@@ -15,7 +15,7 @@ import { playable, playlistsWith, setInPlaylists, useStudio } from "@/lib/studio
 import { noteOnList, takeOffList, type WantItem } from "@/lib/want-songs";
 import { posterLines, type PosterLine } from "@/lib/want-posters";
 import { addWish, type WishItem } from "@/lib/wishlist";
-import { usePlayerIfAny } from "./EditorialPlayer";
+import { useListPlayer } from "./EditorialPlayer";
 
 const useIsoLayoutEffect = typeof window === "undefined" ? useEffect : useLayoutEffect;
 const nn = (n: number) => String(n).padStart(2, "0");
@@ -179,7 +179,7 @@ function Board({ kind, items, sample }: { kind: WishItem["kind"]; items: WantIte
   const [finding, setFinding] = useState<{ start: string; from: HTMLElement | null; had: number } | null>(null);
   const [filing, setFiling] = useState<{ item: WantItem; from: HTMLElement | null } | null>(null);
   const [landed, setLanded] = useState<string | null>(null);
-  const player = usePlayerIfAny();
+  const player = useListPlayer();
   const studio = useStudio();
   const touched = useRef(false);
   const root = useRef<HTMLElement>(null);

@@ -1,6 +1,6 @@
 // The editorial home's one player: a hidden Spotify embed (src/lib/spotify-embed.ts) that the utility rail, the
 // needle drop, the track feed and the dock all drive. Acid lime appears only while it is actually playing.
-import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from "react";
 import { ExternalLink, Pause, Play, SkipForward } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useSpotifyEmbed } from "@/lib/spotify-embed";
@@ -36,8 +36,17 @@ export function usePlayer() {
   return player;
 }
 
-/** The player where there is one: the Want List is also drawn on pages without it. */
+/** The player where there is one: Style Notes are also drawn on pages without it. */
 export const usePlayerIfAny = () => useContext(PlayerContext);
+
+/** What the Want List needs of a player. The Listening Room has its own player bar and lends it through ListPlayerContext;
+ *  on the Editorial Home it is this page's player. Null on a page with neither. */
+export type ListPlayer = Pick<PlayerState, "track" | "playing" | "positionMs" | "toggle" | "playList">;
+export const ListPlayerContext = createContext<ListPlayer | null>(null);
+export function useListPlayer(): ListPlayer | null {
+  const lent = useContext(ListPlayerContext), own = useContext(PlayerContext);
+  return lent ?? own;
+}
 
 /** The player as the runway queue's own controls see it: silent while Runway Radio or My Songs has the player, so a
  *  sleeve or a row never says it's playing somebody else's record. */
@@ -46,8 +55,9 @@ export function useRunwayPlayer(): PlayerState {
   return player.era ? { ...player, track: player.queue[player.index]!, playing: false, positionMs: 0, durationMs: 0, blocked: false } : player;
 }
 
-export function EditorialPlayer({ children }: { children: ReactNode }) {
-  const queue = useMemo(() => homeQueue(), []);
+/** `queue`: the page's own records, when they aren't the home page's. It is read once, when the player mounts. */
+export function EditorialPlayer({ children, queue: own }: { children: ReactNode; queue?: HomeTrack[] }) {
+  const [queue] = useState(() => own ?? homeQueue());
   const [index, setIndex] = useState(0);
   const [era, setEra] = useState<{ tracks: readonly HomeTrack[]; at: number } | null>(null);
   const track = era?.tracks[era.at] ?? queue[index] ?? queue[0]!;

@@ -3,7 +3,7 @@ import { LikeButton } from "@/components/LikeButton";
 import { stories, type Story } from "@/data/home";
 import { useLikes, type LikeKind } from "@/lib/likes";
 
-const LABEL: Record<LikeKind, string> = { look: "Song", video: "Video", board: "Moodboard", story: "Story", playlist: "Playlist", runway: "Runway", fashion: "Fashion" };
+const LABEL: Record<LikeKind, string> = { look: "Song", video: "Video", board: "Moodboard", story: "Story", playlist: "Playlist", runway: "Runway", fashion: "Fashion", house: "House" };
 
 /** Every hearted item on the home page in one story-style shelf; stored on this device with the rest of the likes. */
 export function ListenFavorites({ onStory }: { onStory: (s: Story) => void }) {
