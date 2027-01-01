@@ -95,3 +95,7 @@ export function newVoterId(source: { randomUUID?: () => string; getRandomValues:
   if (typeof source.randomUUID === "function") return source.randomUUID();
   return Array.from(source.getRandomValues(new Uint8Array(16)), byte => byte.toString(16).padStart(2, "0")).join("");
 }
+
+/** A look's key among the reader's likes. They are kept as "fashion" likes, so the prefix is what files them under Moodboards. */
+export const fitLikeKey = (item: FitItem, look: FitLook) => `fit-${item.id}-${look.id}`;
+export const isFitLike = (like: { kind: string; key: string }) => like.kind === "fashion" && like.key.startsWith("fit-");

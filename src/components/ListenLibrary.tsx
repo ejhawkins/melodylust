@@ -10,6 +10,7 @@ import { moodboards } from "@/components/StyleMatrix";
 import { stories, type Story } from "@/data/home";
 import type { MixSong } from "@/lib/listening-room";
 import { blendName, mixGenres, type GenreWeights } from "@/lib/genre-shapes";
+import { isFitLike } from "@/lib/fit-compass";
 import { useLikes } from "@/lib/likes";
 import { NAME_MAX, createPlaylist, usePlaylists } from "@/lib/playlists";
 import { useStudio } from "@/lib/studio";
@@ -33,12 +34,14 @@ const songCount = (n: number) => (n === 1 ? "1 song" : `${n} songs`);
 /** "Your Library", the listening room's left panel, in titled blocks. Playlists: the mix, Runway Songs (its own page) and
  *  the reader's own playlists, with New playlist under them. Looks: the Want List, the style profile and liked looks.
  *  Moodboards, Videos and Stories hold only what the reader has liked (newest first), so it is their own shelf rather
- *  than the whole catalogue, and Capsule holds the pieces saved to the Want List. A block with nothing added yet says how
+ *  than the whole catalogue, with the Style Matrix leading Moodboards, and Capsule holds the pieces saved to the Want List. A block with nothing added yet says how
  *  things get there. It folds down to a rail of
  *  the reader's favourites as thumbnails: everything they have hearted, newest first. */
-export function ListenLibrary({ open, onOpenChange, mix, active, nowPlaying, onPlaySong, onPlayListSong, onPlayMix, onPlaylist, onWant, onProfile, onLook, onVideo, onBoard, onRead, onContents, contentsShown, soundtrack, onCapsule, onDay, onMatrix, runwayCard }: {
+export function ListenLibrary({ open, onOpenChange, mix, active, nowPlaying, onPlaySong, onPlayListSong, onPlayMix, onPlaylist, onWant, onProfile, onLook, onVideo, onBoard, onRead, onContents, contentsShown, soundtrack, onCapsule, onDay, onMatrix, onFashion, runwayCard }: {
   /** Opens the full Style Matrix in the feed. */
   onMatrix: () => void;
+  /** Moodboards chosen, or a hearted one tapped: the Fashion screen opens in the feed. */
+  onFashion: () => void;
   /** The latest Runway Note's card, for the contents' Runway Songs chapter. */
   runwayCard?: ReactNode;
   /** The Playlists tab is open, with "Choose your soundtrack" listing them, so the library skips its contents spread. */
@@ -118,6 +121,8 @@ export function ListenLibrary({ open, onOpenChange, mix, active, nowPlaying, onP
         const board = moodboards.find(b => b.id === like.key);
         return board ? [{ id: `board-${board.id}`, kind: "Moodboards", title: board.title, meta: `Moodboard · ${board.genres.join(", ")}`, ...(board.images[0] ? { art: board.images[0].src, focus: board.images[0].focus } : {}), ...(board.palette[0] ? { swatch: board.palette[0] } : {}), round: true, own: true, act: () => onBoard(board.id) }] : [];
       }
+      // A look hearted on the full Style Matrix is a moodboard too, and its row opens the Fashion screen, which leads with the matrix.
+      if (isFitLike(like)) return [{ id: `fav-${like.kind}-${like.key}`, kind: "Moodboards", title: like.title ?? like.key, meta: like.sub ? `Moodboard · ${like.sub}` : "Moodboard", ...(like.image ? { art: like.image } : {}), icon: <Heart />, round: true, own: true, act: onFashion }];
       // Hearted playlists and runway songs sit with Playlists, hearted fashion with Looks; each opens Your favourites.
       if (like.kind === "playlist" || like.kind === "runway" || like.kind === "fashion") {
         const label = like.kind === "playlist" ? "Saved playlist" : like.kind === "runway" ? "Runway" : "Fashion";
@@ -153,12 +158,10 @@ export function ListenLibrary({ open, onOpenChange, mix, active, nowPlaying, onP
             <Button variant="listenSolid" size="bar" className="ls-want-btn ls-style-btn ls-show-sm" aria-expanded={active === "profile"} onClick={onProfile}><span>Style profile</span></Button>
           </div>
           <div className="ls-filters" role="group" aria-label="Filter your library">
-            {KINDS.map(k => <Button key={k} variant="listenFilter" size="chip" aria-pressed={kind === k} onClick={() => { if (k === "Playlists" && kind !== k) onContents?.(); setKind(current => (current === k ? null : k)); }}>{k}</Button>)}
+            {KINDS.map(k => <Button key={k} variant="listenFilter" size="chip" aria-pressed={kind === k} onClick={() => { if (k === "Playlists" && kind !== k) onContents?.(); if (k === "Moodboards" && kind !== k) onFashion(); setKind(current => (current === k ? null : k)); }}>{k}</Button>)}
           </div>
         </div>
         <div className="ls-scroll">
-        {/* The Playlists tab is a contents page of its own, so the matrix steps aside there. */}
-        {(kind === "Looks" || (!kind && !contentsShown)) && <FitCompassWidget onOpen={onMatrix} />}
         {soundtrack && (!kind || kind === "Playlists") && <div className="ls-lib-soundtrack">{soundtrack}</div>}
         {!contentsShown && (!kind || kind === "Playlists") && <ListenContents mix={mix} playlists={playlists} nowPlaying={nowPlaying} onPlayMix={onPlaySong} onPlayList={onPlayListSong}
           onRunway={() => void navigate({ to: "/runway-songs" })} onPlaylist={onPlaylist} footer={<NewPlaylist onCreated={onPlaylist} />} runwayCard={runwayCard} />}
@@ -166,6 +169,7 @@ export function ListenLibrary({ open, onOpenChange, mix, active, nowPlaying, onP
           {groups.map(group => (group.kind === "Playlists" ? { ...group, rows: group.rows.filter(row => row.id.startsWith("studio-") || row.id.startsWith("fav-")) } : group)).filter(group => group.kind !== "Playlists" || group.rows.length > 0).map(group => (
             <li key={group.kind} className="ls-lib-group">
               <h3 className="ls-lib-kind">{group.kind}</h3>
+              {group.kind === "Moodboards" && <FitCompassWidget onOpen={onMatrix} />}
               {group.rows.length > 0 && <ul>{group.rows.map(row => item(row, false))}</ul>}
               {group.kind !== "Playlists" && !group.rows.some(row => row.own) && <p className="ls-lib-hint">{EMPTY[group.kind]}</p>}
             </li>

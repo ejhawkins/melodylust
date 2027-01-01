@@ -557,7 +557,13 @@ function ListeningRoom() {
       heading?.scrollIntoView({ behavior: prefersReducedMotion() ? "auto" : "smooth", block: "start" });
     });
   };
+  // The Fashion screen (the matrix, the capsule, the swivel), from the library's Moodboards or the issue's Fashion tile.
+  const openFashion = () => {
+    flushSync(() => { setView({ kind: "feed" }); setActive("mix"); setShelf("fashion"); });
+    requestAnimationFrame(() => document.querySelector(".ls-fashion")?.scrollIntoView({ behavior: prefersReducedMotion() ? "auto" : "smooth", block: "start" }));
+  };
   const pickIssue = (tab: IssueTab) => {
+    if (tab === "fashion") return openFashion();
     if (tab === "reading") return openReading();
     if (tab === "featured" || tab === "beat" || tab === "boards") {
       setView({ kind: "feed" }); setShelf(tab);
@@ -566,9 +572,9 @@ function ListeningRoom() {
     if (tab === "playlists") return open({ kind: "contents" }, "mix");
     if (tab === "want") return openWant();
     setView({ kind: "feed" });
-    setShelf(tab === "notes" ? "style" : tab === "runway" ? "runway" : "fashion");
-    // Fashion and Runway Songs open above the pill row, so go to the section itself; the notes open right under the row.
-    requestAnimationFrame(() => document.querySelector(tab === "fashion" ? ".ls-fashion" : tab === "runway" ? "section[aria-labelledby='ls-runway']" : ".ls-shelf-pills")?.scrollIntoView({ behavior: "smooth", block: "start" }));
+    setShelf(tab === "notes" ? "style" : "runway");
+    // Runway Songs opens above the pill row, so go to the section itself; the notes open right under the row.
+    requestAnimationFrame(() => document.querySelector(tab === "runway" ? "section[aria-labelledby='ls-runway']" : ".ls-shelf-pills")?.scrollIntoView({ behavior: "smooth", block: "start" }));
   };
 
   return (
@@ -598,6 +604,7 @@ function ListeningRoom() {
           onCapsule={() => open({ kind: "capsule" }, "capsule")}
           onDay={() => open({ kind: "day" }, "day")}
           onMatrix={openMatrix}
+          onFashion={openFashion}
           onContents={() => open({ kind: "contents" }, "mix")}
           contentsShown={view.kind === "contents"}
           soundtrack={soundtrackLeft ? soundtrackList : undefined}
@@ -612,7 +619,7 @@ function ListeningRoom() {
               gets the way back at the top too, pinned while it scrolls; each still ends with Back to the feed. */}
           {view.kind !== "feed" && <div className="ls-back-top"><Button variant="listenCategory" size="chip" onClick={goHome}><ArrowLeft aria-hidden />Back to the feed</Button></div>}
           {view.kind === "want" ? (
-            // The home page's Want List, loaded right here and re-inked black and white.
+            // The home page's own Want List, the same in every way but its width; its songs play in the room's player.
             <div className="ls-want">
               <ListPlayerContext value={listPlayer}><div className="eh ls-want-home"><Wishlist sample={SAMPLE_WISH} posters /></div></ListPlayerContext>
               <Button variant="listenCategory" size="chip" onClick={goHome}>Back to the feed</Button>

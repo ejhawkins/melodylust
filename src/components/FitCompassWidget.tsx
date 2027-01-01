@@ -1,5 +1,5 @@
 import { useState, type KeyboardEvent } from "react";
-import { ArrowUpRight, Check, Disc3, Grid2x2, Plus } from "lucide-react";
+import { ArrowUpRight, Check, Disc3, Grid2x2, MoveHorizontal, Plus } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { useAlbumArt } from "@/lib/album-art";
@@ -7,7 +7,7 @@ import { AXES, FIT_ITEMS, fitWish, inQuadrants, quadrantPoles, quadrantStep, sav
 import { songTitle } from "@/lib/want-posters";
 import { addWish, removeWish, useWishlist } from "@/lib/wishlist";
 
-/** The Style Matrix in the library's width: its four looks where the full board has them, the picked one's song, and its
+/** The Style Matrix in the library's width, leading its Moodboards: its four looks where the full board has them, the picked one's song, and its
  *  place on the Want List. Picking never plays anything, and saving here isn't a vote: those belong to the full board. */
 export function FitCompassWidget({ onOpen }: { onOpen: () => void }) {
   const item = FIT_ITEMS[0]!, looks = inQuadrants(item);
@@ -35,7 +35,7 @@ export function FitCompassWidget({ onOpen }: { onOpen: () => void }) {
     <section className="fcw" aria-labelledby="fcw-title">
       <div className="fcw-in">
         <header className="fcw-head">
-          <h3 id="fcw-title" className="fcw-kicker">Style Matrix <span>{item.name.replace(/^The /, "")}</span></h3>
+          <h4 id="fcw-title" className="fcw-kicker">Style Matrix <span>{item.name.replace(/^The /, "")}</span></h4>
           <Button variant="listenText" size="none" className="fcw-open" aria-label="Open the full Style Matrix" onClick={onOpen}>Open<ArrowUpRight aria-hidden /></Button>
         </header>
         <div className="fcw-grid" role="radiogroup" aria-label={`Four ways to wear ${item.name}`} onKeyDown={onKeyDown}>
@@ -48,7 +48,7 @@ export function FitCompassWidget({ onOpen }: { onOpen: () => void }) {
             </button>;
           })}
         </div>
-        <p className="fcw-axis"><span data-on={poles.x === AXES.left}>{AXES.left}</span> ↔ <span data-on={poles.x === AXES.right}>{AXES.right}</span> · <span data-on>{poles.y}</span></p>
+        <p className="fcw-axis"><span data-on={poles.x === AXES.left}>{AXES.left}</span> <MoveHorizontal aria-hidden /> <span data-on={poles.x === AXES.right}>{AXES.right}</span> · <span data-on>{poles.y}</span></p>
         <div className="fcw-foot">
           <span className="fcw-art">{art ? <img src={art} alt="" /> : <Disc3 aria-hidden />}</span>
           <div className="fcw-text">

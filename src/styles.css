@@ -6360,6 +6360,7 @@ body:has(.sn-dialog) :is(.eh-dock, .eh-ticker) { z-index: 40; }
 .fcw-tile::after { content: ""; position: absolute; inset: auto 0 0; height: 36px; background: linear-gradient(to top, color-mix(in srgb, var(--color-fig-black) 80%, transparent), transparent); pointer-events: none; }
 .fcw-tile span { position: absolute; z-index: 1; left: 8px; bottom: 7px; font-size: 10px; font-weight: 500; line-height: 1; letter-spacing: .1em; }
 .fcw-axis { margin: 12px 0; font-size: 12px; line-height: 1.4; text-transform: capitalize; color: var(--fcw-soft); }
+.fcw-axis svg { display: inline-block; width: 14px; height: 14px; vertical-align: -2px; stroke-width: 1.5; } /* drawn, not typed: iPads turn a typed ↔ into an emoji */
 .fcw-axis [data-on="true"] { color: var(--color-chalk-white); }
 .fcw-foot { display: flex; align-items: center; gap: 10px; padding-top: 12px; border-top: 1px solid var(--fcw-line); }
 .fcw-art { flex: none; display: grid; place-items: center; width: 40px; height: 40px; background: var(--color-fig-900); color: var(--fcw-soft); }
