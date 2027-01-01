@@ -4,7 +4,8 @@ import { FIT_ITEMS, fitLikeKey } from "@/lib/fit-compass";
 import { toggleLike } from "@/lib/likes";
 import { ListenLibrary } from "./ListenLibrary";
 
-vi.mock("@tanstack/react-router", () => ({ useNavigate: () => () => {} }));
+const go = vi.hoisted(() => vi.fn());
+vi.mock("@tanstack/react-router", () => ({ useNavigate: () => go }));
 vi.mock("@/lib/album-art", () => ({ useAlbumArt: () => null }));
 vi.mock("@/components/ListenContents", () => ({ ListenContents: () => null }));
 
@@ -58,5 +59,12 @@ describe("the library's Moodboards", () => {
     library();
     act(() => { toggleLike("fashion", "a-coat", { title: "A coat" }); });
     expect(within(screen.getByRole("heading", { name: "Looks" }).closest("li")!).getByText("A coat")).toBeVisible();
+  });
+
+  it("lists a saved house, which opens its page", () => {
+    toggleLike("house", "levis", { title: "Levi’s", sub: "Runway & films" });
+    library();
+    fireEvent.click(screen.getByRole("button", { name: /Levi’s House · Runway & films/ }));
+    expect(go).toHaveBeenCalledWith({ to: "/house/$id", params: { id: "levis" } });
   });
 });

@@ -128,6 +128,8 @@ export function ListenLibrary({ open, onOpenChange, mix, active, nowPlaying, onP
         const label = like.kind === "playlist" ? "Saved playlist" : like.kind === "runway" ? "Runway" : "Fashion";
         return [{ id: `fav-${like.kind}-${like.key}`, kind: like.kind === "fashion" ? "Looks" : "Playlists", title: like.title ?? like.key, meta: like.sub ? `${label} · ${like.sub}` : label, ...(like.image ? { art: like.image } : {}), icon: <Heart />, own: true, act: toFavourites }];
       }
+      // A saved house opens its own page.
+      if (like.kind === "house") return [{ id: `fav-house-${like.key}`, kind: "Looks", title: like.title ?? like.key, meta: like.sub ? `House · ${like.sub}` : "House", icon: <Bookmark />, own: true, act: () => void navigate({ to: "/house/$id", params: { id: like.key } }) }];
       const story = stories.find(st => String(st.id) === like.key);
       return story ? [{ id: `story-${story.id}`, kind: "Stories", title: story.title, meta: `Story · ${story.category}`, art: story.image, own: true, act: () => onRead(story) }] : [];
   }
