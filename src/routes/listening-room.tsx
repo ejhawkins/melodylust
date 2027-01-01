@@ -542,13 +542,11 @@ function ListeningRoom() {
     playStudio(queue, index);
     window.history.replaceState(window.history.state, "", window.location.pathname + window.location.hash);
   }, []);
-  // "Read the report" opens the Runway Report panel (the library) and brings it into view, on phones too.
+  // "Read the report" opens the latest Runway Note in the feed; with none filed, the Runway Report panel, on phones too.
   const openReport = () => {
+    if (latestNote) return open({ kind: "note", id: latestNote.id }, `note-${latestNote.id}`);
     setLibraryOpen(true);
-    requestAnimationFrame(() => {
-      const panel = document.getElementById("ls-runway-report");
-      panel?.scrollIntoView({ behavior: prefersReducedMotion() ? "auto" : "smooth", block: "start" });
-    });
+    requestAnimationFrame(() => document.getElementById("ls-runway-report")?.scrollIntoView({ behavior: prefersReducedMotion() ? "auto" : "smooth", block: "start" }));
   };
   // The library's Style Matrix widget opens the full board: back to the feed if needed, its section open, then to it.
   const openMatrix = () => {
